@@ -1,4 +1,10 @@
 export const ENDPOINTS = {
+  // Первинне налаштування системи. Публічні маршрути: доступні лише поки
+  // в системі немає жодного користувача, далі бекенд віддає 409.
+  SETUP: {
+    STATUS: '/setup/status',
+    ADMINISTRATOR: '/setup/administrator',
+  },
   AUTH: {
     LOGIN: '/auth/login',
     REGISTER: '/auth/register',

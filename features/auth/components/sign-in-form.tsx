@@ -9,6 +9,7 @@ import { Eye, EyeOff, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
+import { useSetupStatus } from '@/features/setup/api'
 import { Field, FieldDescription, FieldGroup, FieldLabel, FieldSeparator } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
@@ -30,6 +31,14 @@ export function SignInForm({ className, ...props }: React.ComponentProps<'form'>
   const [showPassword, setShowPassword] = useState(false)
   const { isTwoFactorRequired, twoFactorMessage } = useAuthStore()
   const login = useLogin()
+
+  // На порожній системі входити нікому: ведемо на первинне налаштування.
+  // Якщо запит статусу впав (напр. 429 або бекенд недоступний) — лишаємось
+  // на формі входу, а не блокуємо користувача.
+  const setupStatus = useSetupStatus()
+  useEffect(() => {
+    if (setupStatus.data?.needsSetup) router.replace('/setup')
+  }, [setupStatus.data?.needsSetup, router])
 
   // Показуємо помилку якщо OAuth редірект повернув ?error=...
   useEffect(() => {

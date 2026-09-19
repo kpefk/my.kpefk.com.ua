@@ -19,6 +19,11 @@ export interface BulkProvisionResult {
 		personFIO: string
 		message: string
 	}>
+	credentials: Array<{
+		personFIO: string
+		email: string
+		password: string
+	}>
 }
 
 /** Стан навчання — єдиний фільтр, що застосовується на сервері. */
@@ -77,9 +82,34 @@ export function useProvisionAllStudentEmails() {
 		onSuccess: result => {
 			queryClient.invalidateQueries({ queryKey: studentKeys.all })
 
+			if (result.credentials.length > 0) {
+				const lines = [
+					'Корпоративні акаунти студентів',
+					'Збережіть цей файл у безпечному місці та видаліть після передачі паролів.',
+					'',
+					...result.credentials.flatMap(credential => [
+						`ПІБ: ${credential.personFIO}`,
+						`Логін: ${credential.email}`,
+						`Пароль: ${credential.password}`,
+						''
+					])
+				]
+				const blob = new Blob([`\uFEFF${lines.join('\r\n')}`], {
+					type: 'text/plain;charset=utf-8'
+				})
+				const url = URL.createObjectURL(blob)
+				const link = document.createElement('a')
+				link.href = url
+				link.download = `student-accounts-${new Date().toISOString().slice(0, 10)}.txt`
+				document.body.appendChild(link)
+				link.click()
+				link.remove()
+				setTimeout(() => URL.revokeObjectURL(url), 0)
+			}
+
 			if (result.failed > 0) {
 				toast.warning(
-					`Готово: створено ${result.provisioned}, пропущено ${result.skipped}, помилок ${result.failed}.`
+					`Готово: створено ${result.provisioned}, пропущено ${result.skipped}, помилок ${result.failed}. TXT завантажено.`
 				)
 				return
 			}
@@ -87,7 +117,9 @@ export function useProvisionAllStudentEmails() {
 			toast.success(
 				result.total === 0
 					? 'У всіх студентів уже є корпоративна пошта'
-					: `Готово: створено ${result.provisioned}, уже існувало ${result.skipped}.`
+					: result.credentials.length > 0
+						? `Готово: створено ${result.provisioned}, уже існувало ${result.skipped}. TXT з логінами та паролями завантажено.`
+						: `Нових акаунтів не створено. Уже існувало: ${result.skipped}.`
 			)
 		},
 		onError: (error: unknown) => {

@@ -25,6 +25,18 @@ export interface AdminDashboardStats {
     archived: number
     withoutCurator: number
   }
+  /** Лічильники чек-листа первинного налаштування; 0 = крок не виконано. */
+  setup: {
+    university: number
+    classrooms: number
+    specialties: number
+    educationalPrograms: number
+    publishedCurriculumVersions: number
+    groupCurriculumAssignments: number
+    workingCurricula: number
+    confirmedTeacherLoad: number
+    publishedSchedules: number
+  }
 }
 
 /** Навчальний рік у форматі `2025-2026` (вересень — межа переходу). */

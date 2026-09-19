@@ -20,6 +20,7 @@ import { USER_ROLE_COLORS, USER_ROLE_LABELS, type UserRole } from '@/lib/types/u
 
 import { useAdminDashboardStats } from '../api'
 import { DashboardSection, EmptyHint, QuickLinks, StatCard } from './dashboard-ui'
+import { SetupGuide } from './SetupGuide'
 
 const QUICK_LINKS = [
   { href: '/users', label: 'Користувачі', icon: UserSearch },
@@ -79,6 +80,9 @@ export function AdminDashboard() {
           Не вдалося завантажити зведену статистику. Спробуйте оновити сторінку.
         </div>
       )}
+
+      {/* Чек-лист первинного налаштування — вище за KPI, поки щось не доналаштовано */}
+      {stats && <SetupGuide stats={stats} />}
 
       {/* KPI */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
