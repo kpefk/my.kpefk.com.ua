@@ -1,16 +1,18 @@
 export interface TeacherDto {
   id: string
   userId: string | null
-  personId: number
+  // Особисті поля бекенд віддає лише керівництву (HEAD_OF_DEPARTMENT,
+  // DEPUTY_DIRECTOR, DIRECTOR, ADMINISTRATOR); для інших ролей їх немає.
+  personId?: number
   staffId: number
 
   // Personal
   lastName: string
   firstName: string
   middleName: string | null
-  birthday: string | null
-  countryName: string | null
-  personSexName: string | null
+  birthday?: string | null
+  countryName?: string | null
+  personSexName?: string | null
 
   // Position
   isActive: boolean
