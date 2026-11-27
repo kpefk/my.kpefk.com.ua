@@ -21,6 +21,8 @@ const OAUTH_ERRORS: Record<string, string> = {
   account_not_found: 'Акаунт з цим Google-обліковим записом не знайдено. Зверніться до адміністратора.',
   account_inactive: 'Ваш акаунт деактивовано. Зверніться до адміністратора.',
   oauth_failed: 'Помилка авторизації через Google. Спробуйте ще раз.',
+  two_factor_required:
+    'Для акаунтів із двофакторною автентифікацією вхід через Google недоступний. Увійдіть за email, паролем і кодом підтвердження.',
 }
 
 const GOOGLE_OAUTH_URL = `${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000'}/auth/oauth/connect/google`
