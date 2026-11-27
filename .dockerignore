@@ -1,0 +1,30 @@
+# Залежності та артефакти — збираються всередині образу
+node_modules
+.next
+out
+build
+coverage
+*.tsbuildinfo
+next-env.d.ts
+
+# Env-файли: значення передаються як build args, не файлами
+.env
+.env.*
+!.env.example
+*.pem
+
+# VCS, CI, IDE, агенти
+.git
+.gitignore
+.gitattributes
+.github
+.idea
+.vscode
+.claude
+
+# Документація та Docker-файли
+docs
+*.md
+Dockerfile
+.dockerignore
+npm-debug.log*
