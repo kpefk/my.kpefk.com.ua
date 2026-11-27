@@ -1,12 +1,54 @@
 'use client'
 
-import { Users } from 'lucide-react'
-
 import { Preloader } from '@/components/preloader'
 import { Skeleton } from '@/components/ui/skeleton'
 
 import { useMyGroups, useGroupStudents } from '../api'
 import { GroupStudentTable } from './GroupStudentTable'
+
+function pluralStudents(n: number): string {
+  const mod10 = n % 10
+  const mod100 = n % 100
+  if (mod10 === 1 && mod100 !== 11) return 'студент'
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'студенти'
+  return 'студентів'
+}
+
+function StateMessage({ title, text }: { title: string; text: string }) {
+  return (
+    <div className="flex h-full flex-col items-center justify-center gap-1 px-4 py-24 text-center">
+      <p className="text-base font-medium text-foreground">{title}</p>
+      <p className="max-w-xs text-sm text-muted-foreground">{text}</p>
+    </div>
+  )
+}
+
+function ParentInfoProgress({ filled, total }: { filled: number; total: number }) {
+  const pct = total > 0 ? Math.round((filled / total) * 100) : 0
+  return (
+    <div className="w-full space-y-2 sm:w-64">
+      <div className="flex items-baseline justify-between gap-4 text-sm">
+        <span className="text-muted-foreground">Дані батьків</span>
+        <span className="tabular-nums text-foreground">
+          {filled} <span className="text-muted-foreground">з {total}</span>
+        </span>
+      </div>
+      <div
+        className="h-1 overflow-hidden rounded-full bg-foreground/10"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={total}
+        aria-valuenow={filled}
+        aria-label="Заповнено дані батьків"
+      >
+        <div
+          className="h-full rounded-full bg-primary transition-[width] duration-300 ease-out"
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+    </div>
+  )
+}
 
 export function MyGroupClient() {
   const { data: groups, isLoading: groupsLoading, isError } = useMyGroups()
@@ -20,55 +62,45 @@ export function MyGroupClient() {
 
   if (isError) {
     return (
-      <div className="flex flex-col items-center justify-center h-full py-24 gap-4 text-center px-4">
-        <div className="w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center">
-          <Users size={28} className="text-destructive" />
-        </div>
-        <div className="space-y-1 max-w-xs">
-          <p className="font-semibold text-foreground">Не вдалося завантажити дані</p>
-          <p className="text-sm text-muted-foreground">
-            Перевірте підключення до сервера або оновіть сторінку.
-          </p>
-        </div>
-      </div>
+      <StateMessage
+        title="Не вдалося завантажити дані"
+        text="Перевірте підключення до сервера або оновіть сторінку"
+      />
     )
   }
 
   if (!groups || groups.length === 0 || !group) {
     return (
-      <div className="flex flex-col items-center justify-center h-full py-24 gap-4 text-center px-4">
-        <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center">
-          <Users size={28} className="text-muted-foreground" />
-        </div>
-        <div className="space-y-1 max-w-xs">
-          <p className="font-semibold text-foreground">Групу не призначено</p>
-          <p className="text-sm text-muted-foreground">
-            Вас ще не призначено куратором жодної групи. Зверніться до адміністратора.
-          </p>
-        </div>
-      </div>
+      <StateMessage
+        title="Групу не призначено"
+        text="Вас ще не призначено куратором жодної групи. Зверніться до адміністратора"
+      />
     )
   }
 
+  const filledCount = detail?.students.filter((s) => s.hasParentInfo).length ?? 0
+
   return (
     <div className="space-y-6 p-6">
-      <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-          <Users size={20} className="text-primary" />
-        </div>
-        <div>
-          <h1 className="text-xl font-semibold">
-            Моя група: <span className="text-primary">{group.name}</span>
-          </h1>
+      <header className="flex flex-wrap items-end justify-between gap-6">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-medium tracking-tight">{group.name}</h1>
           <p className="text-sm text-muted-foreground">
-            {group.speciality ?? '—'} · {group.studentCount} студентів
+            {group.speciality ?? '—'} ·{' '}
+            <span className="tabular-nums">{group.studentCount}</span>{' '}
+            {pluralStudents(group.studentCount)}
           </p>
         </div>
-      </div>
+        {detail ? (
+          <ParentInfoProgress filled={filledCount} total={detail.students.length} />
+        ) : (
+          <Skeleton className="h-8 w-64" />
+        )}
+      </header>
 
       {detailLoading || !detail ? (
-        <div className="space-y-3">
-          <Skeleton className="h-10 w-72" />
+        <div className="space-y-4">
+          <Skeleton className="h-9 w-64" />
           <Skeleton className="h-56 w-full" />
         </div>
       ) : (

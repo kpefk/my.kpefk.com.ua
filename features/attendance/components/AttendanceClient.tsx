@@ -6,7 +6,9 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  CloudOff,
   Loader2,
+  RotateCw,
 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -31,12 +33,12 @@ function shiftDay(ymd: string, delta: number): string {
   return toYMD(d)
 }
 
+/** «Пʼятниця, 6 листопада» — місяць у родовому відмінку, з малої літери. */
 function formatUaDate(ymd: string): string {
   const d = new Date(`${ymd}T00:00:00`)
-  const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
-  const month = new Intl.DateTimeFormat('uk-UA', { month: 'long' }).format(d)
   const weekday = new Intl.DateTimeFormat('uk-UA', { weekday: 'long' }).format(d)
-  return `${d.getDate()} ${cap(month)}, ${cap(weekday)}`
+  const dayMonth = new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'long' }).format(d)
+  return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)}, ${dayMonth}`
 }
 
 const TODAY = toYMD(new Date())
@@ -46,7 +48,7 @@ export function AttendanceClient() {
   const [selectedSessionId, setSelectedSessionId] = useState('')
   const [selectedEntryId, setSelectedEntryId] = useState('')
 
-  const { data: lessons = [], isLoading } = useLessons(date)
+  const { data: lessons = [], isLoading, isError, isFetching, refetch } = useLessons(date)
   const openSession = useOpenSession()
 
   function changeDate(next: string) {
@@ -76,22 +78,28 @@ export function AttendanceClient() {
       {/* ── Заголовок + навігація днями ── */}
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Відвідуваність</h1>
-          <p className="text-muted-foreground text-sm mt-0.5">{formatUaDate(date)}</p>
+          <h1 className="text-2xl font-semibold tracking-tight">Відвідуваність</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{formatUaDate(date)}</p>
         </div>
-        <div className="flex items-center gap-1.5">
-          <Button variant="outline" size="icon" onClick={() => changeDate(shiftDay(date, -1))}>
-            <ChevronLeft className="w-4 h-4" />
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label="Попередній день"
+            onClick={() => changeDate(shiftDay(date, -1))}
+          >
+            <ChevronLeft />
           </Button>
           <input
             type="date"
             value={date}
             max={TODAY}
             onChange={(e) => e.target.value && changeDate(e.target.value)}
-            className="h-9 rounded-md border border-border bg-background px-2 text-sm"
+            aria-label="Дата"
+            className="h-8 rounded-lg border border-border bg-background px-2.5 text-sm tabular-nums outline-none transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:border-input dark:bg-input/30"
           />
           {date !== TODAY && (
-            <Button variant="outline" size="sm" onClick={() => changeDate(TODAY)}>
+            <Button variant="outline" onClick={() => changeDate(TODAY)}>
               Сьогодні
             </Button>
           )}
@@ -99,9 +107,10 @@ export function AttendanceClient() {
             variant="outline"
             size="icon"
             disabled={nextDisabled}
+            aria-label="Наступний день"
             onClick={() => changeDate(shiftDay(date, 1))}
           >
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight />
           </Button>
         </div>
       </div>
@@ -109,15 +118,31 @@ export function AttendanceClient() {
       {/* ── Тіло ── */}
       {isLoading ? (
         <Skeleton className="h-24 w-full" />
-      ) : lessons.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-24 gap-4 text-center px-4">
-          <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center">
-            <Calendar size={28} className="text-muted-foreground" />
+      ) : isError ? (
+        <div className="flex flex-col items-center justify-center gap-4 px-4 py-24 text-center">
+          <div className="flex size-12 items-center justify-center rounded-full bg-muted">
+            <CloudOff className="size-5 text-muted-foreground" strokeWidth={1.5} />
           </div>
-          <div className="space-y-1 max-w-sm">
-            <p className="font-semibold text-foreground">Немає занять</p>
+          <div className="flex max-w-sm flex-col gap-1">
+            <p className="font-medium text-foreground">Не вдалося завантажити заняття</p>
             <p className="text-sm text-muted-foreground">
-              На цей день у Вас немає занять. Якщо вважаєте, що це помилка — зверніться
+              Сервер повернув помилку. Спробуйте ще раз або зверніться до адміністратора.
+            </p>
+          </div>
+          <Button variant="outline" onClick={() => refetch()} disabled={isFetching}>
+            {isFetching ? <Loader2 className="animate-spin" /> : <RotateCw />}
+            Спробувати ще раз
+          </Button>
+        </div>
+      ) : lessons.length === 0 ? (
+        <div className="flex flex-col items-center justify-center gap-4 px-4 py-24 text-center">
+          <div className="flex size-12 items-center justify-center rounded-full bg-muted">
+            <Calendar className="size-5 text-muted-foreground" strokeWidth={1.5} />
+          </div>
+          <div className="flex max-w-sm flex-col gap-1">
+            <p className="font-medium text-foreground">Немає занять</p>
+            <p className="text-sm text-muted-foreground">
+              На цей день у вас немає занять. Якщо вважаєте, що це помилка — зверніться
               до диспетчера розкладу.
             </p>
           </div>
@@ -135,20 +160,30 @@ export function AttendanceClient() {
                     key={l.scheduleEntryId}
                     variant={active ? 'default' : 'outline'}
                     onClick={() => selectSlot(l.scheduleEntryId, l.sessionId)}
-                    className="flex-col items-start h-auto py-2"
+                    className="h-auto flex-col items-start gap-1 px-3 py-2"
                   >
-                    <span className="flex items-center gap-1.5 text-xs font-semibold">
-                      {opening ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      ) : (
-                        <Calendar className="w-3.5 h-3.5" />
-                      )}
+                    <span className="flex items-center gap-1.5 font-mono text-xs font-medium tabular-nums">
                       {l.startTime}–{l.endTime}
-                      {l.hasSession && (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-green-500" />
+                      {opening ? (
+                        <Loader2 className="size-3.5 animate-spin" />
+                      ) : (
+                        l.hasSession && (
+                          <CheckCircle2
+                            aria-label="Журнал заповнено"
+                            className={cn(
+                              'size-3.5',
+                              active ? 'opacity-80' : 'text-emerald-600 dark:text-emerald-400',
+                            )}
+                          />
+                        )
                       )}
                     </span>
-                    <span className="text-[11px] font-normal opacity-80 max-w-[160px] truncate">
+                    <span
+                      className={cn(
+                        'max-w-40 truncate text-xs font-normal',
+                        !active && 'text-muted-foreground',
+                      )}
+                    >
                       {l.subjectName}
                       {l.subgroupNumber ? ` · ${l.subgroupNumber} підгр.` : ''}
                     </span>
@@ -163,7 +198,7 @@ export function AttendanceClient() {
             <LessonJournal sessionId={selectedSessionId} />
           ) : (
             <p className="text-sm text-muted-foreground">
-              Оберіть заняття, щоб відмітити відвідуваність.
+              Оберіть заняття, щоб відмітити відвідуваність
             </p>
           )}
         </>

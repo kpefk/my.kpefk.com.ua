@@ -81,7 +81,9 @@ api.interceptors.response.use(
       }
     }
 
-    return Promise.reject(new ApiError(normalizedMessage, status, errors))
+    // `data` передаємо цілком: структуровані деталі помилки (напр.
+    // blockingConflicts при публікації розкладу) інакше губляться тут.
+    return Promise.reject(new ApiError(normalizedMessage, status, errors, data))
   }
 )
 

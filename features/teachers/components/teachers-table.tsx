@@ -170,14 +170,7 @@ export function TeachersTable({ teachers, isLoading, onRowClick }: TeachersTable
                   {formatStage(teacher.stage)}
                 </TableCell>
                 <TableCell>
-                  <Badge
-                    variant={teacher.isActive ? 'default' : 'destructive'}
-                    className={
-                      teacher.isActive
-                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 hover:bg-emerald-100'
-                        : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 hover:bg-red-100'
-                    }
-                  >
+                  <Badge variant={teacher.isActive ? 'success' : 'destructive'}>
                     {teacher.isActive ? 'Працює' : 'Звільнений'}
                   </Badge>
                 </TableCell>

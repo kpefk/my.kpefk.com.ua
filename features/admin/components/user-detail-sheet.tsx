@@ -5,9 +5,7 @@ import {
   KeyRound,
   Link as LinkIcon,
   Loader2,
-  Mail,
   ShieldOff,
-  Smartphone,
   Unlink,
   UserCheck,
   UserX,
@@ -24,7 +22,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
-import { Badge } from '@/components/ui/badge'
+import { StatusMark } from '@/components/common/status-mark'
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -41,7 +39,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
-import { USER_ROLE_COLORS, USER_ROLE_LABELS, type UserRole } from '@/lib/types/user-role.types'
+import { USER_ROLE_LABELS, type UserRole } from '@/lib/types/user-role.types'
 
 import { useAdminReset2FA } from '@/features/auth/api/security'
 import {
@@ -56,23 +54,28 @@ import { Combobox, toTeacherOptions } from './combobox'
 
 function InfoSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="space-y-2">
-      <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{title}</h3>
-      <div className="grid grid-cols-2 gap-x-4 gap-y-3">{children}</div>
+    <div className="space-y-3">
+      <h3 className="text-sm font-medium">{title}</h3>
+      <div className="grid grid-cols-2 gap-x-4 gap-y-4">{children}</div>
     </div>
   )
 }
 
 function InfoField({ label, value, span }: { label: string; value: React.ReactNode; span?: boolean }) {
   return (
-    <div className={span ? 'col-span-2' : ''}>
+    <div className={span ? 'col-span-2 space-y-1' : 'space-y-1'}>
       <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="text-sm font-medium break-words">{value ?? '—'}</p>
+      <div className="break-words text-sm">{value ?? '—'}</div>
     </div>
   )
 }
 
 const ALL_ROLES = Object.entries(USER_ROLE_LABELS) as [UserRole, string][]
+
+const TWO_FACTOR_LABELS: Record<string, string> = {
+  TOTP: 'Застосунок-автентифікатор',
+  EMAIL: 'Код на пошту',
+}
 
 interface UserDetailSheetProps {
   user: AdminUserDto | null
@@ -136,24 +139,20 @@ export function UserDetailSheet({ user, open, onClose }: UserDetailSheetProps) {
 
   return (
     <Sheet open={open} onOpenChange={(v) => { if (!v) { setSelectedRole(null); setTeacherId(''); onClose() } }}>
-      <SheetContent side="right" className="w-full sm:w-[520px] sm:max-w-[520px] flex flex-col gap-0 p-0 overflow-y-auto">
+      <SheetContent side="right" className="flex w-full flex-col gap-0 overflow-y-auto p-0 sm:w-[520px] sm:max-w-[520px]">
 
         <SheetHeader className="px-6 pt-6 pb-4 border-b border-border">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <SheetTitle className="text-base leading-snug font-mono">{user.email}</SheetTitle>
+              <SheetTitle className="break-all text-lg font-medium leading-snug">{user.email}</SheetTitle>
               {displayName !== user.email && (
                 <SheetDescription className="mt-0.5">{displayName}</SheetDescription>
               )}
             </div>
             {user.isActive ? (
-              <Badge className="shrink-0 bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 hover:bg-emerald-100">
-                Активний
-              </Badge>
+              <StatusMark tone="solid" className="shrink-0 pt-1">Активний</StatusMark>
             ) : (
-              <Badge className="shrink-0 bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 hover:bg-red-100">
-                Деактивований
-              </Badge>
+              <StatusMark tone="destructive" className="shrink-0 pt-1">Деактивований</StatusMark>
             )}
           </div>
         </SheetHeader>
@@ -163,20 +162,16 @@ export function UserDetailSheet({ user, open, onClose }: UserDetailSheetProps) {
           <InfoSection title="Акаунт">
             <InfoField
               label="Роль"
-              value={
-                <Badge className={`${USER_ROLE_COLORS[user.role]} hover:${USER_ROLE_COLORS[user.role]} mt-1`}>
-                  {USER_ROLE_LABELS[user.role]}
-                </Badge>
-              }
+              value={USER_ROLE_LABELS[user.role]}
             />
             <InfoField
-              label="2FA"
+              label="Двофакторна автентифікація"
               value={
-                user.twoFactorMethod === 'TOTP'
-                  ? <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400"><Smartphone size={14} /> Authenticator</span>
-                  : user.twoFactorMethod === 'EMAIL'
-                    ? <span className="flex items-center gap-1 text-blue-600 dark:text-blue-400"><Mail size={14} /> Пошта</span>
-                    : <span className="flex items-center gap-1 text-muted-foreground"><ShieldOff size={14} /> Вимкнено</span>
+                TWO_FACTOR_LABELS[user.twoFactorMethod] ? (
+                  <StatusMark tone="solid">{TWO_FACTOR_LABELS[user.twoFactorMethod]}</StatusMark>
+                ) : (
+                  <StatusMark tone="hollow">Вимкнено</StatusMark>
+                )
               }
             />
             <InfoField label="Перший вхід" value={user.isFirstLogin ? 'Ще не входив' : 'Вхід виконано'} />
@@ -193,13 +188,11 @@ export function UserDetailSheet({ user, open, onClose }: UserDetailSheetProps) {
 
           {/* Прив'язка картки викладача (ЄДЕБО) — для викладацьких і керівних ролей */}
           {teacherLinkAllowed ? (
-            <div className="space-y-2">
-              <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-                Профіль викладача
-              </h3>
+            <div className="space-y-3">
+              <h3 className="text-sm font-medium">Профіль викладача</h3>
 
               {user.teacher ? (
-                <div className="rounded-md border border-border p-3 flex items-start justify-between gap-3">
+                <div className="flex items-start justify-between gap-3 rounded-lg border border-border p-3">
                   <div className="min-w-0">
                     <p className="text-sm font-medium break-words">{teacherFullName}</p>
                     <p className="text-xs text-muted-foreground break-words">
@@ -209,20 +202,20 @@ export function UserDetailSheet({ user, open, onClose }: UserDetailSheetProps) {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="gap-1.5 shrink-0"
+                    className="shrink-0"
                     onClick={handleUnlinkTeacher}
                     disabled={linkTeacher.isPending}
                   >
                     {linkTeacher.isPending ? (
-                      <Loader2 size={14} className="animate-spin" />
+                      <Loader2 size={16} strokeWidth={1.5} className="animate-spin" />
                     ) : (
-                      <Unlink size={14} />
+                      <Unlink size={16} strokeWidth={1.5} />
                     )}
                     Відв&apos;язати
                   </Button>
                 </div>
               ) : (
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   Картку викладача не прив&apos;язано. Оберіть викладача зі списку.
                 </p>
               )}
@@ -233,7 +226,7 @@ export function UserDetailSheet({ user, open, onClose }: UserDetailSheetProps) {
                     options={toTeacherOptions(unlinkedTeachers)}
                     value={teacherId}
                     onChange={setTeacherId}
-                    placeholder="Пошук за прізвищем або посадою…"
+                    placeholder="Прізвище або посада"
                     emptyText="Всі викладачі вже мають акаунти"
                     loading={teachersLoading}
                     clearable
@@ -241,14 +234,14 @@ export function UserDetailSheet({ user, open, onClose }: UserDetailSheetProps) {
                 </div>
                 <Button
                   size="sm"
-                  className="gap-1.5 shrink-0"
+                  className="shrink-0"
                   onClick={handleLinkTeacher}
                   disabled={!teacherId || linkTeacher.isPending}
                 >
                   {linkTeacher.isPending ? (
-                    <Loader2 size={14} className="animate-spin" />
+                    <Loader2 size={16} strokeWidth={1.5} className="animate-spin" />
                   ) : (
-                    <LinkIcon size={14} />
+                    <LinkIcon size={16} strokeWidth={1.5} />
                   )}
                   {user.teacher ? 'Змінити' : "Прив'язати"}
                 </Button>
@@ -264,8 +257,8 @@ export function UserDetailSheet({ user, open, onClose }: UserDetailSheetProps) {
           )}
 
           {/* Зміна ролі */}
-          <div className="space-y-2">
-            <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Змінити роль</h3>
+          <div className="space-y-3">
+            <h3 className="text-sm font-medium">Змінити роль</h3>
             <div className="flex gap-2">
               <Select value={currentRole} onValueChange={(v) => handleRoleChange(v as UserRole)}>
                 <SelectTrigger className="flex-1 bg-background">
@@ -282,7 +275,8 @@ export function UserDetailSheet({ user, open, onClose }: UserDetailSheetProps) {
                 disabled={!roleChanged || updateUser.isPending}
                 onClick={handleSaveRole}
               >
-                {updateUser.isPending ? <Loader2 size={14} className="animate-spin" /> : 'Зберегти'}
+                {updateUser.isPending && <Loader2 size={16} strokeWidth={1.5} className="animate-spin" />}
+                Зберегти
               </Button>
             </div>
           </div>
@@ -294,8 +288,8 @@ export function UserDetailSheet({ user, open, onClose }: UserDetailSheetProps) {
           {user.twoFactorMethod !== 'NONE' && (
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button variant="outline" size="sm" className="gap-1.5 flex-1" disabled={reset2FA.isPending}>
-                  {reset2FA.isPending ? <Loader2 size={14} className="animate-spin" /> : <ShieldOff size={14} />}
+                <Button variant="outline" size="sm" className="flex-1" disabled={reset2FA.isPending}>
+                  {reset2FA.isPending ? <Loader2 size={16} strokeWidth={1.5} className="animate-spin" /> : <ShieldOff size={16} strokeWidth={1.5} />}
                   Скинути 2FA
                 </Button>
               </AlertDialogTrigger>
@@ -320,14 +314,14 @@ export function UserDetailSheet({ user, open, onClose }: UserDetailSheetProps) {
           {/* Скинути пароль */}
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button variant="outline" size="sm" className="gap-1.5 flex-1" disabled={resetPassword.isPending}>
-                {resetPassword.isPending ? <Loader2 size={14} className="animate-spin" /> : <KeyRound size={14} />}
+              <Button variant="outline" size="sm" className="flex-1" disabled={resetPassword.isPending}>
+                {resetPassword.isPending ? <Loader2 size={16} strokeWidth={1.5} className="animate-spin" /> : <KeyRound size={16} strokeWidth={1.5} />}
                 Скинути пароль
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Скинути пароль</AlertDialogTitle>
+                <AlertDialogTitle>Скинути пароль?</AlertDialogTitle>
                 <AlertDialogDescription>
                   Буде згенеровано новий тимчасовий пароль та надіслано на{' '}
                   <span className="font-medium text-foreground">{user.email}</span>.
@@ -346,8 +340,8 @@ export function UserDetailSheet({ user, open, onClose }: UserDetailSheetProps) {
           {user.isActive ? (
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button variant="destructive" size="sm" className="gap-1.5 flex-1" disabled={deactivateUser.isPending}>
-                  {deactivateUser.isPending ? <Loader2 size={14} className="animate-spin" /> : <UserX size={14} />}
+                <Button variant="destructive" size="sm" className="flex-1" disabled={deactivateUser.isPending}>
+                  {deactivateUser.isPending ? <Loader2 size={16} strokeWidth={1.5} className="animate-spin" /> : <UserX size={16} strokeWidth={1.5} />}
                   Деактивувати
                 </Button>
               </AlertDialogTrigger>
@@ -368,13 +362,12 @@ export function UserDetailSheet({ user, open, onClose }: UserDetailSheetProps) {
             </AlertDialog>
           ) : (
             <Button
-              variant="outline"
               size="sm"
-              className="gap-1.5 flex-1 border-emerald-500 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/20"
+              className="flex-1"
               onClick={handleActivate}
               disabled={updateUser.isPending}
             >
-              {updateUser.isPending ? <Loader2 size={14} className="animate-spin" /> : <UserCheck size={14} />}
+              {updateUser.isPending ? <Loader2 size={16} strokeWidth={1.5} className="animate-spin" /> : <UserCheck size={16} strokeWidth={1.5} />}
               Активувати
             </Button>
           )}

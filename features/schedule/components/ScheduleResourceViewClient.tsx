@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { CalendarRange, DoorOpen, User } from 'lucide-react'
+import { CalendarDays, CalendarRange, DoorOpen, User } from 'lucide-react'
 
 import { Combobox, type ComboboxOption } from '@/components/ui/combobox'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -17,6 +17,9 @@ import {
   LESSON_TYPE_COLOR,
   LESSON_TYPE_LABELS,
   WORKING_DAYS,
+  SATURDAY,
+  SATURDAY_DAY,
+  describeSaturdayRange,
   isVisibleOnParity,
   type CrossScheduleEntryDto,
 } from '../types'
@@ -72,7 +75,9 @@ export function ScheduleResourceViewClient() {
   const cellIndex = useMemo(() => {
     const map = new Map<string, CrossScheduleEntryDto[]>()
     for (const e of entries) {
-      if (!isVisibleOnParity(e.weekParity, parityView)) continue
+      // Суботні пари прив'язані до дат, не до парності: тижнів тут не гортають,
+      // тож показуємо всі разом із датами на картці.
+      if (e.dayOfWeek !== SATURDAY && !isVisibleOnParity(e.weekParity, parityView)) continue
       const key = `${e.dayOfWeek}:${e.slotNumber}`
       const arr = map.get(key) ?? []
       arr.push(e)
@@ -80,6 +85,11 @@ export function ScheduleResourceViewClient() {
     }
     return map
   }, [entries, parityView])
+
+  const days = entries.some((e) => e.dayOfWeek === SATURDAY)
+    ? [...WORKING_DAYS, SATURDAY_DAY]
+    : WORKING_DAYS
+  const cols = { gridTemplateColumns: `64px repeat(${days.length}, minmax(0, 1fr))` }
 
   return (
     <div className="flex flex-col gap-6">
@@ -186,10 +196,10 @@ export function ScheduleResourceViewClient() {
         <Skeleton className="h-[420px] w-full" />
       ) : (
         <div className="overflow-x-auto rounded-lg border border-border">
-          <div className="min-w-[820px]">
-            <div className="grid grid-cols-[64px_repeat(5,1fr)] border-b border-border bg-muted/40">
+          <div className={days.length > 5 ? 'min-w-[960px]' : 'min-w-[820px]'}>
+            <div className="grid border-b border-border bg-muted/40" style={cols}>
               <div className="px-2 py-3 text-xs font-medium text-muted-foreground">Пара</div>
-              {WORKING_DAYS.map((d) => (
+              {days.map((d) => (
                 <div
                   key={d.day}
                   className="px-2 py-3 text-center text-sm font-semibold border-l border-border"
@@ -200,17 +210,14 @@ export function ScheduleResourceViewClient() {
             </div>
 
             {BELL_TIMES.map((b) => (
-              <div
-                key={b.slot}
-                className="grid grid-cols-[64px_repeat(5,1fr)] border-b border-border"
-              >
+              <div key={b.slot} className="grid border-b border-border" style={cols}>
                 <div className="px-2 py-2 flex flex-col items-center justify-center text-center">
                   <span className="text-sm font-bold">{b.slot}</span>
-                  <span className="text-[10px] text-muted-foreground tabular-nums">
-                    {b.start}
-                  </span>
+                  {/* Часу тут не показуємо: в один ряд можуть потрапити групи
+                      різних змін, у яких «2-га пара» — це різний час (Фаза 6). */}
+                  <span className="text-[10px] text-muted-foreground">пара</span>
                 </div>
-                {WORKING_DAYS.map((d) => {
+                {days.map((d) => {
                   const cell = cellIndex.get(`${d.day}:${b.slot}`) ?? []
                   return (
                     <div
@@ -241,6 +248,12 @@ export function ScheduleResourceViewClient() {
                                 {LESSON_TYPE_LABELS[e.lessonType]}
                               </span>
                             </div>
+                            {e.dateFrom && (
+                              <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                                <CalendarDays className="w-3 h-3 shrink-0" />
+                                <span className="tabular-nums">{describeSaturdayRange(e)}</span>
+                              </div>
+                            )}
                             <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
                               <User className="w-3 h-3 shrink-0 text-primary" />
                               <span className="truncate">{e.groupName}</span>

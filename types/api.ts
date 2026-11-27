@@ -2,7 +2,13 @@ export class ApiError extends Error {
   constructor(
     message: string,
     public statusCode: number,
-    public errors?: string[]
+    public errors?: string[],
+    /**
+     * Сире тіло відповіді з помилкою. Потрібне, коли backend повертає
+     * структуровані деталі понад `message` — наприклад blockingConflicts
+     * при спробі опублікувати розклад із конфліктами.
+     */
+    public details?: unknown
   ) {
     super(message)
     this.name = 'ApiError'

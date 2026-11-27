@@ -93,7 +93,7 @@ export function CreateUserDialog() {
         </Button>
       </DialogTrigger>
 
-      <DialogContent className="sm:max-w-[440px]">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Новий користувач</DialogTitle>
           <DialogDescription>
@@ -157,7 +157,7 @@ export function CreateUserDialog() {
                 Викладач{' '}
                 {isTeacher
                   ? <span className="text-destructive">*</span>
-                  : <span className="text-muted-foreground text-xs font-normal">(необов'язково)</span>
+                  : <span className="text-xs font-normal text-muted-foreground">необов&apos;язково</span>
                 }
               </FieldLabel>
               <Combobox
@@ -178,7 +178,8 @@ export function CreateUserDialog() {
               Скасувати
             </Button>
             <Button type="submit" disabled={isSubmitDisabled}>
-              {createUser.isPending ? <Loader2 size={16} className="animate-spin" /> : 'Створити'}
+              {createUser.isPending && <Loader2 size={16} strokeWidth={1.5} className="animate-spin" />}
+              Створити
             </Button>
           </DialogFooter>
         </form>

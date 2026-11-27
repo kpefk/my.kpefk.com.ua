@@ -210,26 +210,10 @@ function orderedComponents(components: CurriculumComponentDto[]): CurriculumComp
 }
 
 function getSectionHeaderClass(sectionType: CurriculumSectionDto['sectionType']): string {
-  const base = 'text-xs font-semibold uppercase tracking-wide'
-  switch (sectionType) {
-    case 'SECONDARY_EDUCATION':
-    case 'BASIC_OPP':
-    case 'ELECTIVE_OPP':
-    case 'OPTIONAL_COURSES':
-      return cn(base, 'bg-slate-100 dark:bg-slate-900/40 text-slate-700 dark:text-slate-300')
-    case 'GENERAL_COMPETENCY':
-      return cn(base, 'bg-blue-50 dark:bg-blue-950/30 text-blue-800 dark:text-blue-300')
-    case 'PROFESSIONAL_COMPETENCY':
-      return cn(base, 'bg-indigo-50 dark:bg-indigo-950/30 text-indigo-800 dark:text-indigo-300')
-    case 'ELECTIVE':
-      return cn(base, 'bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300')
-    case 'PRACTICE':
-      return cn(base, 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300')
-    case 'ATTESTATION':
-      return cn(base, 'bg-violet-50 dark:bg-violet-950/30 text-violet-800 dark:text-violet-300')
-    default:
-      return cn(base, 'bg-muted/60 text-muted-foreground')
-  }
+  // Тип розділу вже названо в рядку — колір його не дублює
+  return isSecondaryEducationSection(sectionType)
+    ? 'bg-muted/40 text-sm font-medium text-foreground'
+    : 'bg-muted/60 text-sm font-medium text-foreground'
 }
 
 // ─── TH / TD primitives ───────────────────────────────────────────────────────
@@ -314,18 +298,18 @@ function ComponentRow({
   const rowClass = cn(
     'group transition-colors',
     isProjected
-      ? 'bg-sky-50/20 dark:bg-sky-950/10 hover:bg-sky-50/40 dark:hover:bg-sky-950/20 opacity-80'
+      ? 'hover:bg-muted/20'
       : isElectiveGroup
-        ? 'bg-amber-50/30 dark:bg-amber-950/10 hover:bg-amber-50/60 dark:hover:bg-amber-950/20'
+        ? 'bg-muted/20 hover:bg-muted/30'
         : isChild
           ? 'hover:bg-muted/10'
           : 'hover:bg-muted/20',
   )
 
   const stickyBg = isProjected
-    ? 'bg-sky-50/20 dark:bg-sky-950/10 group-hover:bg-sky-50/40 dark:group-hover:bg-sky-950/20'
+    ? 'bg-background group-hover:bg-muted/20'
     : isElectiveGroup
-      ? 'bg-amber-50/30 dark:bg-amber-950/10 group-hover:bg-amber-50/60 dark:group-hover:bg-amber-950/20'
+      ? 'bg-muted/20 group-hover:bg-muted/30'
       : isChild
         ? 'bg-background group-hover:bg-muted/10'
         : 'bg-background group-hover:bg-muted/20'
@@ -357,13 +341,13 @@ function ComponentRow({
           className={cn(
             'flex items-center gap-1 leading-tight',
             isChild && 'pl-5',
-            isElectiveGroup && 'font-semibold',
+            isElectiveGroup && 'font-medium',
             isProjected && 'text-muted-foreground',
           )}
         >
           {isProjected && (
             <span
-              className="shrink-0 inline-flex items-center gap-0.5 text-[10px] font-medium px-1 py-0.5 rounded bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800"
+              className="shrink-0 font-mono text-xs text-muted-foreground"
               title={component.displayNote ?? 'Інтегрований компонент — відображається в цьому розділі без повторного обліку'}
             >
               {component.displayMarker ?? '*'}
@@ -382,9 +366,7 @@ function ComponentRow({
         return (
           <TD className="text-center">
             {examSems.length ? (
-              <span className="text-red-600 dark:text-red-400 font-medium">
-                {examSems.join(', ')}
-              </span>
+              <span className="font-medium text-foreground">{examSems.join(', ')}</span>
             ) : (
               DASH
             )}
@@ -414,7 +396,7 @@ function ComponentRow({
         return (
           <TD className="text-center">
             {krSems.length ? (
-              <span className="text-sky-600 dark:text-sky-400">{krSems.join(', ')}</span>
+              <span>{krSems.join(', ')}</span>
             ) : (
               DASH
             )}
@@ -505,7 +487,7 @@ function ComponentRow({
               <button
                 onClick={onAddProjection}
                 title="Показати також в іншому розділі (інтеграційна проекція)"
-                className="p-1 rounded hover:bg-sky-100 dark:hover:bg-sky-950/30 transition-colors text-muted-foreground hover:text-sky-600 dark:hover:text-sky-400"
+                className="p-1 rounded hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
               >
                 <Link size={11} />
               </button>
@@ -513,7 +495,7 @@ function ComponentRow({
             <button
               onClick={onDelete}
               title={isProjected ? 'Видалити відображення з цього розділу' : 'Видалити'}
-              className="p-1 rounded hover:bg-red-100 dark:hover:bg-red-950/30 transition-colors text-muted-foreground hover:text-red-600 dark:hover:text-red-400"
+              className="p-1 rounded hover:bg-destructive/10 transition-colors text-muted-foreground hover:text-destructive"
             >
               <Trash2 size={11} />
             </button>
@@ -631,7 +613,7 @@ function SectionBlock({
                   <button
                     onClick={(e) => { e.stopPropagation(); onDeleteSection() }}
                     title="Видалити розділ"
-                    className="p-1 rounded hover:bg-red-100/60 dark:hover:bg-red-950/30 text-red-600 dark:text-red-400"
+                    className="p-1 rounded transition-colors text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                   >
                     <Trash2 size={13} />
                   </button>
@@ -645,7 +627,7 @@ function SectionBlock({
       {/* Elective blocks sub-section */}
       {expanded && (section.electiveBlocks.length > 0 || canEdit) && (
         <tr>
-          <td colSpan={totalCols} className="px-3 py-1 bg-amber-50/40 dark:bg-amber-950/20 border-b border-amber-200/40 dark:border-amber-800/30">
+          <td colSpan={totalCols} className="px-3 py-1 bg-muted/20 border-b border-border/60">
             <div className="flex flex-col gap-1">
               {section.electiveBlocks.map((block) => (
                 <div key={block.id} className="flex items-center justify-between gap-2 text-xs">
@@ -660,7 +642,7 @@ function SectionBlock({
                     <button
                       onClick={() => onDeleteElectiveBlock(block)}
                       title="Видалити блок ВК"
-                      className="p-0.5 rounded text-red-500 hover:bg-red-100/60 dark:hover:bg-red-950/30 shrink-0"
+                      className="p-0.5 rounded shrink-0 transition-colors text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                     >
                       <Trash2 size={11} />
                     </button>
@@ -670,7 +652,7 @@ function SectionBlock({
               {canEdit && (
                 <button
                   onClick={onAddElectiveBlock}
-                  className="flex items-center gap-1 text-xs text-amber-700 dark:text-amber-400 hover:text-amber-900 dark:hover:text-amber-200 transition-colors w-fit"
+                  className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors w-fit"
                 >
                   <Plus size={11} />
                   Додати блок ВК
@@ -716,7 +698,7 @@ function SectionBlock({
             style={{ left: CODE_LEFT, width: CODE_W }}
           />
           <TD
-            className="sticky z-[1] bg-muted/30 text-left text-muted-foreground italic transition-colors"
+            className="sticky z-[1] bg-muted/30 text-left text-muted-foreground transition-colors"
             style={{ left: NAME_LEFT, minWidth: NAME_W }}
           >
             Всього по розділу
@@ -724,7 +706,7 @@ function SectionBlock({
           {/* Екз. Зал. КР */}
           <TD /><TD /><TD />
           {/* Год. */}
-          <TD className="text-right font-mono font-semibold">{sumHours || DASH}</TD>
+          <TD className="text-right font-mono font-medium">{sumHours || DASH}</TD>
           {/* ЄКТС */}
           <TD className="text-right font-mono">
             {isSecEdu ? DASH : sumEcts.toFixed(1)}
@@ -817,7 +799,7 @@ function GlobalFooter({ sections, semesterCount, hoursExpanded, showZnoCol, canE
     }
   })
 
-  const stickyClass = 'sticky z-[1] bg-muted/50 font-semibold text-left pl-3 text-muted-foreground italic'
+  const stickyClass = 'sticky z-[1] bg-muted/50 text-left pl-3 text-muted-foreground'
 
   const footerRows: { label: string; values: (number | string)[] }[] = [
     {
@@ -848,11 +830,11 @@ function GlobalFooter({ sections, semesterCount, hoursExpanded, showZnoCol, canE
   return (
     <tfoot>
       {/* Всього по плану */}
-      <tr className="bg-muted/50 border-t-2 border-border font-semibold">
+      <tr className="bg-muted/50 border-t-2 border-border font-medium">
         <TD className="sticky z-[1] bg-muted/50" style={{ left: 0, width: NUM_W }} />
         <TD className="sticky z-[1] bg-muted/50" style={{ left: CODE_LEFT, width: CODE_W }} />
         <TD
-          className="sticky z-[1] bg-muted/50 font-semibold pl-2"
+          className="sticky z-[1] bg-muted/50 font-medium pl-2"
           style={{ left: NAME_LEFT, minWidth: NAME_W }}
         >
           Всього по плану
@@ -860,9 +842,9 @@ function GlobalFooter({ sections, semesterCount, hoursExpanded, showZnoCol, canE
         {/* Екз. Зал. КР */}
         <TD colSpan={controlCols} />
         {/* Год. */}
-        <TD className="text-right font-mono font-bold text-foreground">{totalHours || DASH}</TD>
+        <TD className="text-right font-mono text-foreground">{totalHours || DASH}</TD>
         {/* ЄКТС */}
-        <TD className="text-right font-mono font-bold text-foreground">
+        <TD className="text-right font-mono text-foreground">
           {totalEcts.toFixed(1)}
         </TD>
         {/* Ауд. */}
@@ -879,7 +861,7 @@ function GlobalFooter({ sections, semesterCount, hoursExpanded, showZnoCol, canE
         )}
         {/* Semester sums */}
         {semData.map((d, i) => (
-          <TD key={i} className="text-center font-mono font-bold">
+          <TD key={i} className="text-center font-mono">
             {d.hours || DASH}
           </TD>
         ))}
@@ -919,9 +901,7 @@ function TimeBudgetBlock({ entries }: { entries: TimeBudgetEntryDto[] }) {
   if (!entries.length) return null
   return (
     <div className="mt-6 px-4 sm:px-6">
-      <h3 className="text-xs font-semibold mb-2 text-muted-foreground uppercase tracking-wide">
-        Зведені дані за бюджетом часу
-      </h3>
+      <h3 className="mb-2 text-sm font-medium text-foreground">Зведені дані за бюджетом часу</h3>
       <div className="rounded-lg border border-border overflow-hidden w-fit">
         <table className="text-sm">
           <thead>
@@ -998,7 +978,7 @@ function ElectiveBlockDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[440px]">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Новий блок ВК — {sectionName}</DialogTitle>
           <DialogDescription>
@@ -1102,7 +1082,7 @@ function AddProjectionDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[440px]">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Показати компонент в іншому розділі</DialogTitle>
           <DialogDescription>
@@ -1343,11 +1323,9 @@ export function CurriculumStructureTable({
             {/* Row 2: column names */}
             <tr className="bg-muted/20 border-b border-border">
               {/* Control forms */}
-              <TH className="text-center border-l border-border/40 text-red-600 dark:text-red-400">
-                Екз.
-              </TH>
+              <TH className="text-center border-l border-border/40">Екз.</TH>
               <TH className="text-center">Зал.</TH>
-              <TH className="text-center text-sky-600 dark:text-sky-400">КР</TH>
+              <TH className="text-center">КР</TH>
 
               {/* Summary */}
               <TH className="text-center border-l border-border/40">Год.</TH>
@@ -1371,7 +1349,7 @@ export function CurriculumStructureTable({
               {Array.from({ length: semesterCount }).map((_, i) => (
                 <TH
                   key={i}
-                  className="text-center border-l border-border/30 font-semibold text-foreground"
+                  className="text-center border-l border-border/30 font-medium text-foreground"
                 >
                   С{i + 1}
                 </TH>
@@ -1442,9 +1420,9 @@ export function CurriculumStructureTable({
       {/* Legend */}
       <div className="px-4 sm:px-6 py-3 mt-1 border-t border-border/50">
         <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
-          <span><span className="font-medium text-red-600 dark:text-red-400">Екз.</span> — номери семестрів з екзаменами</span>
-          <span><span className="font-medium">Зал.</span> — заліки</span>
-          <span><span className="font-medium text-sky-600 dark:text-sky-400">КР</span> — курсові роботи/проєкти</span>
+          <span><span className="font-medium text-foreground">Екз.</span> — номери семестрів з екзаменами</span>
+          <span><span className="font-medium text-foreground">Зал.</span> — заліки</span>
+          <span><span className="font-medium text-foreground">КР</span> — курсові роботи/проєкти</span>
           <span><span className="font-mono">34/2</span> — годин за семестр / годин на тиждень</span>
         </div>
       </div>
@@ -1555,7 +1533,7 @@ export function CurriculumStructureTable({
         open={dialog?.kind === 'deleteSection'}
         onOpenChange={(o) => !o && closeDialog()}
       >
-        <DialogContent className="sm:max-w-[400px]">
+        <DialogContent className="sm:max-w-sm">
           <DialogHeader>
             <DialogTitle>Видалити розділ?</DialogTitle>
             <DialogDescription>
@@ -1584,7 +1562,7 @@ export function CurriculumStructureTable({
         open={dialog?.kind === 'deleteComponent'}
         onOpenChange={(o) => !o && closeDialog()}
       >
-        <DialogContent className="sm:max-w-[400px]">
+        <DialogContent className="sm:max-w-sm">
           <DialogHeader>
             <DialogTitle>Видалити компонент?</DialogTitle>
             <DialogDescription>
@@ -1666,7 +1644,7 @@ export function CurriculumStructureTable({
         open={dialog?.kind === 'deleteElectiveBlock'}
         onOpenChange={(o) => !o && closeDialog()}
       >
-        <DialogContent className="sm:max-w-[400px]">
+        <DialogContent className="sm:max-w-sm">
           <DialogHeader>
             <DialogTitle>Видалити блок ВК?</DialogTitle>
             <DialogDescription>
@@ -1696,7 +1674,7 @@ export function CurriculumStructureTable({
         open={dialog?.kind === 'deleteProjection'}
         onOpenChange={(o) => !o && closeDialog()}
       >
-        <DialogContent className="sm:max-w-[400px]">
+        <DialogContent className="sm:max-w-sm">
           <DialogHeader>
             <DialogTitle>Видалити відображення з розділу?</DialogTitle>
             <DialogDescription>

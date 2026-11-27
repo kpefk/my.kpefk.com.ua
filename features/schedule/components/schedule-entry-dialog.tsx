@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Trash2, Users } from 'lucide-react'
+import { Pin, Trash2, Users } from 'lucide-react'
 
 import {
   Dialog,
@@ -12,8 +12,10 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
+import { Switch } from '@/components/ui/switch'
 import { Combobox, type ComboboxOption } from '@/components/ui/combobox'
 import {
   Select,
@@ -31,14 +33,17 @@ import {
   useCreateEntries,
   useDeleteEntry,
   useDeleteSubstitution,
+  useSetEntryLock,
   useUpdateEntry,
   useUpsertSubstitution,
 } from '../api'
 import {
-  BELL_TIMES,
+  bellsForShift,
   SUBSTITUTION_TYPE_LABELS,
   WEEK_PARITY_LABELS,
   WORKING_DAYS,
+  SATURDAY,
+  dayLabel,
   type AvailableSubjectDto,
   type CreateEntryPayload,
   type LessonType,
@@ -50,10 +55,23 @@ import {
 const NO_SUBGROUP = 'none'
 const MAX_SPLIT = 3
 
+/**
+ * Як довго діє суботня пара: лише обрану суботу, з неї до кінця графіку
+ * (періоду дії розкладу) або збережений раніше діапазон «по дату».
+ */
+type SaturdayMode = 'once' | 'toEnd' | 'range'
+
+/** `2026-11-14` → `14.11.2026` */
+function formatIsoDate(iso: string): string {
+  return `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}`
+}
+
 interface Context {
   groupId: string
   academicYear: string
   semesterNumber: number
+  /** Зміна групи — визначає показаний час пари (Фаза 6). */
+  shift: number
 }
 
 interface Props {
@@ -66,6 +84,10 @@ interface Props {
   /** Передвибрані координати клітинки при створенні. */
   defaultDay?: number
   defaultSlot?: number
+  /** Суботи періоду дії розкладу (`YYYY-MM-DD`) — для суботньої пари. */
+  saturdays?: string[]
+  /** Субота тижня, відкритого в конструкторі. */
+  defaultSaturday?: string | null
 }
 
 export function ScheduleEntryDialog({
@@ -76,6 +98,8 @@ export function ScheduleEntryDialog({
   entry,
   defaultDay,
   defaultSlot,
+  saturdays = [],
+  defaultSaturday = null,
 }: Props) {
   const isEdit = !!entry
 
@@ -85,12 +109,18 @@ export function ScheduleEntryDialog({
   const createEntriesMut = useCreateEntries()
   const updateMut = useUpdateEntry()
   const deleteMut = useDeleteEntry()
+  const lockMut = useSetEntryLock()
 
   const [termId, setTermId] = useState('')
   const [lessonType, setLessonType] = useState<LessonType>('LECTURE')
   const [dayOfWeek, setDayOfWeek] = useState(1)
   const [slotNumber, setSlotNumber] = useState(1)
   const [weekParity, setWeekParity] = useState<WeekParity>('EVERY')
+  const [saturdayFrom, setSaturdayFrom] = useState('')
+  const [saturdayMode, setSaturdayMode] = useState<SaturdayMode>('once')
+  // Для режиму 'range' — збережена остання субота наявної пари.
+  const [saturdayTo, setSaturdayTo] = useState<string | null>(null)
+  const isSaturday = dayOfWeek === SATURDAY
 
   // Поділ на підгрупи: splitCount=1 → вся група; ≥2 → стільки паралельних занять.
   const [splitCount, setSplitCount] = useState(1)
@@ -108,6 +138,11 @@ export function ScheduleEntryDialog({
       setDayOfWeek(entry.dayOfWeek)
       setSlotNumber(entry.slotNumber)
       setWeekParity(entry.weekParity)
+      setSaturdayFrom(entry.dateFrom ?? defaultSaturday ?? '')
+      setSaturdayTo(entry.dateTo)
+      setSaturdayMode(
+        !entry.dateTo ? 'toEnd' : entry.dateTo === entry.dateFrom ? 'once' : 'range',
+      )
       setSplitCount(1)
       setSubTeachers([entry.teacher?.id ?? '', '', ''])
       setSubRooms([entry.classroom?.id ?? '', '', ''])
@@ -118,12 +153,15 @@ export function ScheduleEntryDialog({
       setDayOfWeek(defaultDay ?? 1)
       setSlotNumber(defaultSlot ?? 1)
       setWeekParity('EVERY')
+      setSaturdayFrom(defaultSaturday ?? '')
+      setSaturdayTo(null)
+      setSaturdayMode('once')
       setSplitCount(1)
       setSubTeachers(['', '', ''])
       setSubRooms(['', '', ''])
       setEditSubgroup(NO_SUBGROUP)
     }
-  }, [open, entry, defaultDay, defaultSlot])
+  }, [open, entry, defaultDay, defaultSlot, defaultSaturday])
 
   const subjectOptions: ComboboxOption[] = subjects.map((s) => ({
     id: s.curriculumComponentTermId,
@@ -165,7 +203,20 @@ export function ScheduleEntryDialog({
     }
   }
 
-  const canSubmit = isEdit || termId !== ''
+  const canSubmit = (isEdit || termId !== '') && (!isSaturday || saturdayFrom !== '')
+
+  // Суботня пара: дати замість парності (парність бекенд ставить «щотижня»).
+  const saturdayDates = isSaturday
+    ? {
+        dateFrom: saturdayFrom,
+        dateTo:
+          saturdayMode === 'once'
+            ? saturdayFrom
+            : saturdayMode === 'range' && saturdayTo && saturdayTo >= saturdayFrom
+              ? saturdayTo
+              : null,
+      }
+    : {}
 
   function handleSubmit() {
     if (isEdit && entry) {
@@ -175,8 +226,8 @@ export function ScheduleEntryDialog({
           data: {
             dayOfWeek,
             slotNumber,
-            weekParity,
-            lessonType,
+            weekParity: isSaturday ? 'EVERY' : weekParity,
+            ...saturdayDates,
             subgroupNumber: editSubgroup === NO_SUBGROUP ? null : Number(editSubgroup),
             teacherId: subTeachers[0] || null,
             classroomId: subRooms[0] || null,
@@ -188,11 +239,16 @@ export function ScheduleEntryDialog({
     }
 
     const count = Math.max(1, splitCount)
+    // Поля перелічуємо явно: `context` містить ще й `shift`, якого немає
+    // в CreateEntryPayload — backend відхиляє зайві поля (forbidNonWhitelisted).
     const payloads: CreateEntryPayload[] = Array.from({ length: count }, (_, i) => ({
-      ...context,
+      groupId: context.groupId,
+      academicYear: context.academicYear,
+      semesterNumber: context.semesterNumber,
       dayOfWeek,
       slotNumber,
-      weekParity,
+      weekParity: isSaturday ? 'EVERY' : weekParity,
+      ...saturdayDates,
       lessonType,
       curriculumComponentTermId: termId,
       subgroupNumber: count > 1 ? i + 1 : null,
@@ -215,10 +271,12 @@ export function ScheduleEntryDialog({
         <DialogHeader>
           <DialogTitle>{isEdit ? 'Редагувати заняття' : 'Додати заняття'}</DialogTitle>
           <DialogDescription>
-            {WORKING_DAYS.find((d) => d.day === dayOfWeek)?.long ?? ''}
+            {dayLabel(dayOfWeek)}
             {', '}
             {(() => {
-              const bell = BELL_TIMES.find((b) => b.slot === slotNumber)
+              const bell = bellsForShift(context.shift).find(
+                (b) => b.slot === slotNumber,
+              )
               return bell ? `${slotNumber} пара · ${bell.start}` : `${slotNumber} пара`
             })()}
           </DialogDescription>
@@ -245,7 +303,17 @@ export function ScheduleEntryDialog({
             )}
           </div>
 
-          {/* Тиждень (чисельник/знаменник) */}
+          {isSaturday ? (
+            <SaturdayFields
+              saturdays={saturdays}
+              from={saturdayFrom}
+              onFrom={setSaturdayFrom}
+              mode={saturdayMode}
+              onMode={setSaturdayMode}
+              savedTo={saturdayTo}
+            />
+          ) : (
+          /* Тиждень (чисельник/знаменник) */
           <div className="space-y-1">
             <Label>Тиждень</Label>
             <Select value={weekParity} onValueChange={(v) => setWeekParity(v as WeekParity)}>
@@ -261,6 +329,7 @@ export function ScheduleEntryDialog({
               </SelectContent>
             </Select>
           </div>
+          )}
 
           {/* ── Поділ на підгрупи ── */}
           {isEdit ? (
@@ -351,6 +420,33 @@ export function ScheduleEntryDialog({
                 </div>
               )}
             </>
+          )}
+
+          {/* Закріплення заняття (Фаза 1) */}
+          {isEdit && entry && (
+            <div className="flex items-start justify-between gap-3 rounded-md border border-border p-3">
+              <div className="space-y-0.5">
+                <Label
+                  htmlFor="entry-locked"
+                  className="flex items-center gap-1.5"
+                >
+                  <Pin className="w-3.5 h-3.5" />
+                  Закріпити заняття
+                </Label>
+                <p className="text-[11px] text-muted-foreground max-w-[280px]">
+                  Перегенерація розкладу не змінить і не видалить закріплене
+                  заняття. Явне видалення працює як завжди.
+                </p>
+              </div>
+              <Switch
+                id="entry-locked"
+                checked={entry.isLocked}
+                disabled={lockMut.isPending}
+                onCheckedChange={(checked) =>
+                  lockMut.mutate({ entryIds: [entry.id], isLocked: checked })
+                }
+              />
+            </div>
           )}
 
           {/* Оперативні заміни на дату (ТЗ §3.8, §7.3) */}
@@ -575,6 +671,85 @@ function EntrySubstitutions({
       >
         Додати заміну
       </Button>
+    </div>
+  )
+}
+
+/**
+ * Субота — додатковий день: пара ставиться на конкретну суботу або з неї
+ * до кінця графіку (періоду дії розкладу), а не за парністю тижня.
+ */
+function SaturdayFields({
+  saturdays,
+  from,
+  onFrom,
+  mode,
+  onMode,
+  savedTo,
+}: {
+  saturdays: string[]
+  from: string
+  onFrom: (value: string) => void
+  mode: SaturdayMode
+  onMode: (mode: SaturdayMode) => void
+  /** Остання субота наявної пари, якщо її задано діапазоном. */
+  savedTo: string | null
+}) {
+  // Збережена субота може бути поза поточним періодом (його звузили) —
+  // лишаємо її у списку, щоб не підмінити дату непомітно.
+  const options = from && !saturdays.includes(from) ? [from, ...saturdays] : saturdays
+  const modes: { id: SaturdayMode; label: string }[] = [
+    { id: 'once', label: 'Лише цю суботу' },
+    { id: 'toEnd', label: 'До кінця графіку' },
+    ...(savedTo && savedTo !== from
+      ? [{ id: 'range' as const, label: `По ${formatIsoDate(savedTo)}` }]
+      : []),
+  ]
+
+  return (
+    <div className="space-y-2">
+      <div className="space-y-1">
+        <Label>Субота</Label>
+        <Select value={from} onValueChange={onFrom}>
+          <SelectTrigger className="h-9">
+            <SelectValue placeholder="Оберіть суботу…" />
+          </SelectTrigger>
+          <SelectContent>
+            {options.map((iso) => (
+              <SelectItem key={iso} value={iso}>
+                {formatIsoDate(iso)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="space-y-1">
+        <Label>Повторення</Label>
+        <div className="flex rounded-lg border border-border p-0.5">
+          {modes.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => onMode(m.id)}
+              className={cn(
+                'flex-1 px-2 h-8 text-xs rounded-md transition-colors',
+                mode === m.id
+                  ? 'bg-muted text-foreground'
+                  : 'text-muted-foreground hover:text-foreground',
+              )}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
+        <p className="text-xs text-muted-foreground">
+          {mode === 'once'
+            ? 'Пара стоїть лише в обрану суботу.'
+            : mode === 'toEnd'
+              ? 'Пара стоїть щосуботи з обраної до кінця періоду дії розкладу.'
+              : 'Пара стоїть щосуботи в зазначених межах.'}
+        </p>
+      </div>
     </div>
   )
 }

@@ -541,11 +541,11 @@ function ConfirmGroupDialog({
               Лідер вибору: <span className="font-medium">«{row.topComponent.name}»</span> —{' '}
               {row.topComponent.count} з {row.group.studentCount} студентів
               {row.quorumReached ? (
-                <Badge className="ml-2 bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 text-[10px]">
+                <Badge variant="success" className="ml-2 text-[10px]">
                   Кворум 75% ✓
                 </Badge>
               ) : (
-                <Badge className="ml-2 bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 text-[10px]">
+                <Badge variant="warning" className="ml-2 text-[10px]">
                   Кворуму немає
                 </Badge>
               )}

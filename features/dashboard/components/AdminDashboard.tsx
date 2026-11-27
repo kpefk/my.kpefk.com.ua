@@ -1,25 +1,24 @@
 'use client'
 
+import Link from 'next/link'
 import {
-  AlertTriangle,
   BookMarked,
   Building2,
   DoorOpen,
   GraduationCap,
   School,
-  ShieldCheck,
   UserCog,
   UserPlus,
   UserSearch,
   Users,
 } from 'lucide-react'
 
-import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
-import { USER_ROLE_COLORS, USER_ROLE_LABELS, type UserRole } from '@/lib/types/user-role.types'
+import { USER_ROLE_LABELS, type UserRole } from '@/lib/types/user-role.types'
 
 import { useAdminDashboardStats } from '../api'
-import { DashboardSection, EmptyHint, QuickLinks, StatCard } from './dashboard-ui'
+import { currentAcademicYear, currentSemester, formatAcademicYear, ukPlural } from '../types'
+import { DashboardSection, EmptyHint, PageHeading, QuickLinks, StatCard } from './dashboard-ui'
 import { SetupGuide } from './SetupGuide'
 
 const QUICK_LINKS = [
@@ -74,9 +73,14 @@ export function AdminDashboard() {
     : []
 
   return (
-    <div className="space-y-5">
+    <div className="flex flex-col gap-6">
+      <PageHeading
+        title="Головна"
+        context={`Адміністратор · ${formatAcademicYear(currentAcademicYear())} н. р., ${currentSemester()} семестр`}
+      />
+
       {isError && (
-        <div className="rounded-2xl border border-destructive/40 bg-destructive/5 p-4 text-sm text-muted-foreground">
+        <div className="rounded-2xl border border-border bg-muted/50 p-4 text-sm text-muted-foreground">
           Не вдалося завантажити зведену статистику. Спробуйте оновити сторінку.
         </div>
       )}
@@ -85,12 +89,15 @@ export function AdminDashboard() {
       {stats && <SetupGuide stats={stats} />}
 
       {/* KPI */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard
           label="Акаунтів у системі"
           value={stats?.users.total ?? '—'}
-          hint={stats ? `${stats.users.active} активних` : undefined}
-          icon={ShieldCheck}
+          hint={
+            stats
+              ? `${stats.users.active} ${ukPlural(stats.users.active, ['активний', 'активні', 'активних'])}`
+              : undefined
+          }
           href="/users"
           isLoading={isLoading}
         />
@@ -98,15 +105,17 @@ export function AdminDashboard() {
           label="Студентів навчається"
           value={stats?.students.studying ?? '—'}
           hint={stats ? `${stats.students.total} усього в ЄДЕБО` : undefined}
-          icon={GraduationCap}
           href="/students"
           isLoading={isLoading}
         />
         <StatCard
           label="Викладачів працює"
           value={stats?.teachers.active ?? '—'}
-          hint={stats ? `${stats.teachers.withAccount} мають акаунт` : undefined}
-          icon={UserCog}
+          hint={
+            stats
+              ? `${stats.teachers.withAccount} ${ukPlural(stats.teachers.withAccount, ['має', 'мають', 'мають'])} акаунт`
+              : undefined
+          }
           href="/teachers"
           isLoading={isLoading}
         />
@@ -114,14 +123,13 @@ export function AdminDashboard() {
           label="Активних груп"
           value={stats?.groups.active ?? '—'}
           hint={stats ? `${stats.groups.archived} в архіві` : undefined}
-          icon={Users}
           href="/academic-groups"
           isLoading={isLoading}
         />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div className="lg:col-span-2 space-y-5">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="flex flex-col gap-6 lg:col-span-2">
           {/* Розподіл за ролями */}
           <DashboardSection
             title="Акаунти за ролями"
@@ -138,25 +146,19 @@ export function AdminDashboard() {
             ) : roleRows.length === 0 ? (
               <EmptyHint>Акаунтів ще немає</EmptyHint>
             ) : (
-              <div className="space-y-2">
+              <div className="flex flex-col gap-3">
                 {roleRows.map(([role, count]) => {
                   const pct = stats ? Math.round((count / stats.users.total) * 100) : 0
                   return (
-                    <div key={role} className="flex items-center gap-3">
-                      <Badge
-                        className={`${USER_ROLE_COLORS[role]} hover:${USER_ROLE_COLORS[role]} shrink-0 w-44 justify-center`}
-                      >
-                        {USER_ROLE_LABELS[role]}
-                      </Badge>
-                      <div className="h-2 flex-1 rounded-full bg-muted overflow-hidden">
+                    <div key={role} className="flex items-center gap-4">
+                      <span className="w-44 shrink-0 truncate text-sm">{USER_ROLE_LABELS[role]}</span>
+                      <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
                         <div
                           className="h-full rounded-full bg-primary"
                           style={{ width: `${pct}%` }}
                         />
                       </div>
-                      <span className="text-sm font-medium tabular-nums w-10 text-right">
-                        {count}
-                      </span>
+                      <span className="w-12 text-right font-mono text-sm tabular-nums">{count}</span>
                     </div>
                   )
                 })}
@@ -170,7 +172,7 @@ export function AdminDashboard() {
           </DashboardSection>
         </div>
 
-        <div className="space-y-5">
+        <div className="flex flex-col gap-6">
           {/* Потребує уваги */}
           <DashboardSection
             title="Потребує уваги"
@@ -185,17 +187,17 @@ export function AdminDashboard() {
             ) : attention.length === 0 ? (
               <EmptyHint>Усе гаразд — відкритих питань немає</EmptyHint>
             ) : (
-              <ul className="space-y-2">
+              <ul className="-mx-2 flex flex-col">
                 {attention.map((item) => (
                   <li key={item.key}>
-                    <a
+                    <Link
                       href={item.href}
-                      className="flex items-center gap-3 rounded-xl border border-border px-3 py-2.5 transition-colors hover:bg-accent/40"
+                      className="flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-muted/50"
                     >
-                      <AlertTriangle size={16} className="text-amber-500 shrink-0" />
-                      <span className="text-sm flex-1 leading-tight">{item.label}</span>
-                      <span className="text-sm font-semibold tabular-nums">{item.count}</span>
-                    </a>
+                      <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-amber-500" />
+                      <span className="flex-1 text-sm">{item.label}</span>
+                      <span className="font-mono text-sm tabular-nums">{item.count}</span>
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -210,7 +212,7 @@ export function AdminDashboard() {
             {isLoading || !stats ? (
               <Skeleton className="h-24 w-full" />
             ) : (
-              <div className="space-y-4">
+              <div className="flex flex-col gap-4">
                 <CoverageBar
                   label="Студенти"
                   value={stats.students.withAccount}
@@ -241,14 +243,14 @@ function CoverageBar({
 }) {
   const pct = total > 0 ? Math.round((value / total) * 100) : 0
   return (
-    <div className="space-y-1.5">
-      <div className="flex items-center justify-between text-xs">
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center justify-between gap-2 text-sm">
         <span className="text-muted-foreground">{label}</span>
-        <span className="tabular-nums font-medium">
-          {value} / {total} ({pct}%)
+        <span className="font-mono tabular-nums">
+          {value} з {total} <span className="text-muted-foreground">· {pct}%</span>
         </span>
       </div>
-      <div className="h-2 rounded-full bg-muted overflow-hidden">
+      <div className="h-2 overflow-hidden rounded-full bg-muted">
         <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
       </div>
     </div>

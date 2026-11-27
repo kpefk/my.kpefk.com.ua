@@ -306,8 +306,8 @@ export function CurriculumImportClient() {
                           )}
                           {c.integratedWithCode && (
                             <Badge
-                              variant="outline"
-                              className="ml-2 text-[10px] border-amber-500/50 text-amber-700 dark:text-amber-400"
+                              variant="warning"
+                              className="ml-2 text-[10px]"
                               title={`Інтегрований предмет: зараховується як ${c.integratedWithCode}`}
                             >
                               ★ {c.integratedWithCode}
@@ -315,8 +315,8 @@ export function CurriculumImportClient() {
                           )}
                           {c.displayMarker === '*' && !c.integratedWithCode && (
                             <Badge
-                              variant="outline"
-                              className="ml-2 text-[10px] border-amber-500/50 text-amber-700 dark:text-amber-400"
+                              variant="warning"
+                              className="ml-2 text-[10px]"
                               title="Інтегрований освітній компонент"
                             >
                               ★ інтегр.

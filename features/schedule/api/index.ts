@@ -6,26 +6,42 @@ import { toast } from 'sonner'
 import { api, apiDelete, apiGet, apiPatch, apiPost } from '@/lib/api/client'
 import { ApiError } from '@/types/api'
 import { ENDPOINTS } from '@/lib/api/endpoints'
+import { sortGroups } from '@/lib/group-order'
 
+import { readBlockingConflicts } from '../types'
 import type {
+  AutoAssignRoomsResultDto,
   AvailableSubjectDto,
+  ClearScheduleMode,
+  ClearScheduleResultDto,
+  CopyWeekResultDto,
+  CopyWeekSource,
   CopySchedulePayload,
   CreateEntryPayload,
   CreateSubstitutionPayload,
   CrossScheduleEntryDto,
+  DayScheduleDto,
   EligibleGroupDto,
   GenerateAllPayload,
   GenerateAllResultDto,
   GenerateSchedulePayload,
   GenerateScheduleResultDto,
+  LessonType,
   MassReplacePayload,
+  PlacementOptionsDto,
+  PublishManyResultDto,
+  ScheduleProgressDto,
   ScheduleDto,
   ScheduleResponseDto,
   ScheduleSettingsDto,
+  SetEntryLockPayload,
   SetHomeroomPayload,
+  SetSchedulePeriodPayload,
   SwapEntriesPayload,
+  UndoGenerationResultDto,
   UpdateEntryPayload,
   UpdateScheduleSettingsPayload,
+  WeekParity,
 } from '../types'
 
 // ─── Query key factory ────────────────────────────────────────────────────────
@@ -46,6 +62,8 @@ export const scheduleKeys = {
   byClassroom: (classroomId: string, academicYear: string, semesterNumber: number) =>
     [...scheduleKeys.all, 'by-classroom', classroomId, academicYear, semesterNumber] as const,
   audit: (scheduleId: string) => [...scheduleKeys.all, 'audit', scheduleId] as const,
+  progress: (groupId: string, academicYear: string, semesterNumber: number) =>
+    [...scheduleKeys.all, 'progress', groupId, academicYear, semesterNumber] as const,
 }
 
 // ─── Queries ──────────────────────────────────────────────────────────────────
@@ -57,6 +75,8 @@ export function useEligibleGroups(academicYear: string) {
       apiGet<EligibleGroupDto[]>(
         `${ENDPOINTS.SCHEDULE.ELIGIBLE_GROUPS}?academicYear=${encodeURIComponent(academicYear)}`,
       ),
+    select: (data: EligibleGroupDto[]) =>
+      sortGroups(data, (g) => ({ name: g.groupName, course: g.course })),
     staleTime: 60_000,
     enabled: academicYear !== '',
   })
@@ -111,7 +131,154 @@ export function useAvailableSubjects(
   })
 }
 
+/** Прогрес «Заплановано X з Y» + джерело пулу нерозставлених пар. */
+export function useScheduleProgress(
+  groupId: string,
+  academicYear: string,
+  semesterNumber: number,
+  enabled: boolean,
+) {
+  return useQuery({
+    queryKey: scheduleKeys.progress(groupId, academicYear, semesterNumber),
+    queryFn: () =>
+      apiGet<ScheduleProgressDto>(
+        `${ENDPOINTS.SCHEDULE.PROGRESS}?groupId=${encodeURIComponent(groupId)}` +
+          `&academicYear=${encodeURIComponent(academicYear)}` +
+          `&semesterNumber=${semesterNumber}`,
+      ),
+    staleTime: 15_000,
+    enabled: enabled && groupId !== '' && academicYear !== '',
+  })
+}
+
+/** Куди можна поставити пару, яку зараз тягне диспетчер. */
+export function usePlacementOptions(
+  params: {
+    groupId: string
+    academicYear: string
+    semesterNumber: number
+    curriculumComponentTermId: string
+    lessonType: LessonType
+    weekParity: WeekParity
+    subgroupNumber?: number | null
+    teacherId?: string | null
+    classroomId?: string | null
+    excludeEntryId?: string | null
+    /** Субота відкритого тижня — тоді у варіантах є й суботній стовпець. */
+    saturdayDate?: string | null
+  } | null,
+) {
+  const search = params
+    ? new URLSearchParams({
+        groupId: params.groupId,
+        academicYear: params.academicYear,
+        semesterNumber: String(params.semesterNumber),
+        curriculumComponentTermId: params.curriculumComponentTermId,
+        lessonType: params.lessonType,
+        weekParity: params.weekParity,
+        ...(params.subgroupNumber != null
+          ? { subgroupNumber: String(params.subgroupNumber) }
+          : {}),
+        ...(params.teacherId ? { teacherId: params.teacherId } : {}),
+        ...(params.classroomId ? { classroomId: params.classroomId } : {}),
+        ...(params.excludeEntryId ? { excludeEntryId: params.excludeEntryId } : {}),
+        ...(params.saturdayDate ? { saturdayDate: params.saturdayDate } : {}),
+      }).toString()
+    : ''
+
+  return useQuery({
+    queryKey: [...scheduleKeys.all, 'placement-options', search] as const,
+    queryFn: () =>
+      apiGet<PlacementOptionsDto>(
+        `${ENDPOINTS.SCHEDULE.PLACEMENT_OPTIONS}?${search}`,
+      ),
+    staleTime: 5_000,
+    enabled: params !== null,
+  })
+}
+
+/** Денна сітка всіх груп: рядки — групи, колонки — пари (Фаза 7). */
+export function useDaySchedule(
+  params: {
+    academicYear: string
+    term: number
+    dayOfWeek: number
+    weekParity: WeekParity
+    /** Для суботи — конкретна дата `YYYY-MM-DD`: лише пари цього дня. */
+    date?: string | null
+  },
+  enabled: boolean,
+) {
+  const search = new URLSearchParams({
+    academicYear: params.academicYear,
+    term: String(params.term),
+    dayOfWeek: String(params.dayOfWeek),
+    weekParity: params.weekParity,
+    ...(params.date ? { date: params.date } : {}),
+  }).toString()
+
+  return useQuery({
+    queryKey: [...scheduleKeys.all, 'day', search] as const,
+    queryFn: () => apiGet<DayScheduleDto>(`${ENDPOINTS.SCHEDULE.DAY}?${search}`),
+    staleTime: 15_000,
+    enabled: enabled && params.academicYear !== '',
+  })
+}
+
 // ─── Mutations ─────────────────────────────────────────────────────────────────
+
+/** Масове очищення розкладу групи. */
+/** Протилежний тиждень стає копією обраного (непарний ↔ парний). */
+export function useCopyWeek() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ scheduleId, from }: { scheduleId: string; from: CopyWeekSource }) =>
+      apiPost<CopyWeekResultDto>(ENDPOINTS.SCHEDULE.COPY_WEEK(scheduleId), { from }),
+    onSuccess: (result) => {
+      patchScheduleCache(queryClient, result.schedule)
+      queryClient.invalidateQueries({ queryKey: scheduleKeys.all })
+      toast.success(
+        result.replacedCount > 0
+          ? `Скопійовано занять: ${result.copiedCount}. Замінено: ${result.replacedCount}`
+          : `Скопійовано занять: ${result.copiedCount}`,
+      )
+    },
+    onError: (err: unknown) => {
+      const msg = err instanceof ApiError ? err.message : 'Помилка копіювання тижня'
+      toast.error(msg)
+    },
+  })
+}
+
+export function useClearSchedule() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      scheduleId,
+      mode,
+    }: {
+      scheduleId: string
+      mode: ClearScheduleMode
+    }) =>
+      apiPost<ClearScheduleResultDto>(ENDPOINTS.SCHEDULE.CLEAR(scheduleId), {
+        mode,
+      }),
+    onSuccess: (result) => {
+      patchScheduleCache(queryClient, result.schedule)
+      // Денна сітка показує ті самі заняття — її теж треба перечитати.
+      queryClient.invalidateQueries({ queryKey: scheduleKeys.all })
+      toast.success(
+        result.keptLockedCount > 0
+          ? `Видалено занять: ${result.deletedCount}. Закріплених збережено: ${result.keptLockedCount}`
+          : `Видалено занять: ${result.deletedCount}`,
+      )
+    },
+    onError: (err: unknown) => {
+      const msg = err instanceof ApiError ? err.message : 'Помилка очищення розкладу'
+      toast.error(msg)
+    },
+  })
+}
 
 /** Записує оновлений ScheduleDto у кеш GET /schedule. */
 function patchScheduleCache(
@@ -134,6 +301,18 @@ function patchScheduleCache(
             warnings: [],
           },
   )
+  // Зведена сітка «Всі групи» тримає власну копію розкладів.
+  queryClient.invalidateQueries({
+    queryKey: scheduleKeys.allGroups(schedule.academicYear),
+  })
+  // Будь-яка зміна сітки рухає «Заплановано X з Y» і пул нерозставлених пар.
+  queryClient.invalidateQueries({
+    queryKey: scheduleKeys.progress(
+      schedule.groupId,
+      schedule.academicYear,
+      schedule.semesterNumber,
+    ),
+  })
 }
 
 export function useGenerateSchedule() {
@@ -181,6 +360,85 @@ export function useGenerateAll() {
     },
     onError: (err: unknown) => {
       const msg = err instanceof ApiError ? err.message : 'Помилка масової генерації'
+      toast.error(msg)
+    },
+  })
+}
+
+/** Автоматична заміна зайнятих аудиторій (пріоритет — кабінет завідувача). */
+export function useAutoAssignRooms() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (scheduleIds: string[]) =>
+      apiPost<AutoAssignRoomsResultDto>(ENDPOINTS.SCHEDULE.AUTO_ASSIGN_ROOMS, {
+        scheduleIds,
+      }),
+    onSuccess: (result) => {
+      queryClient.invalidateQueries({ queryKey: scheduleKeys.all })
+      const own = result.ownRoom > 0 ? ` (у свій кабінет: ${result.ownRoom})` : ''
+      if (result.unresolved > 0) {
+        toast.warning(
+          `Замінено аудиторій: ${result.reassigned}${own}. ` +
+            `Без вільної аудиторії: ${result.unresolved}`,
+        )
+      } else {
+        toast.success(`Замінено аудиторій: ${result.reassigned}${own}`)
+      }
+    },
+    onError: (err: unknown) => {
+      const msg = err instanceof ApiError ? err.message : 'Помилка підбору аудиторій'
+      toast.error(msg)
+    },
+  })
+}
+
+/** Масове затвердження розкладів (режим «Всі групи»). */
+export function usePublishManySchedules() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (scheduleIds: string[]) =>
+      apiPost<PublishManyResultDto>(ENDPOINTS.SCHEDULE.PUBLISH_MANY, { scheduleIds }),
+    onSuccess: (result) => {
+      queryClient.invalidateQueries({ queryKey: scheduleKeys.all })
+      if (result.skipped.length > 0) {
+        toast.warning(
+          `Затверджено ${result.published}, не затверджено ${result.skipped.length} ` +
+            '(конфлікти викладачів/аудиторій)',
+        )
+      } else {
+        toast.success(`Затверджено розкладів: ${result.published}`)
+      }
+    },
+    onError: (err: unknown) => {
+      const msg = err instanceof ApiError ? err.message : 'Помилка затвердження розкладів'
+      toast.error(msg)
+    },
+  })
+}
+
+/** Повертає розклад у стан перед останньою генерацією. */
+export function useUndoGeneration() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (scheduleId: string) =>
+      apiPost<UndoGenerationResultDto>(
+        ENDPOINTS.SCHEDULE.UNDO_GENERATION(scheduleId),
+      ),
+    onSuccess: (result) => {
+      patchScheduleCache(queryClient, result.schedule)
+      if (result.warnings.length > 0) {
+        toast.warning(
+          `Генерацію скасовано: відновлено ${result.restoredEntries} занять, ` +
+            `${result.warnings.length} попереджень`,
+        )
+      } else {
+        toast.success(
+          `Генерацію скасовано: відновлено ${result.restoredEntries} занять`,
+        )
+      }
+    },
+    onError: (err: unknown) => {
+      const msg = err instanceof ApiError ? err.message : 'Помилка скасування генерації'
       toast.error(msg)
     },
   })
@@ -276,6 +534,32 @@ export function useMassReplace() {
   })
 }
 
+/** Закріплює або знімає закріплення занять (одне або пачкою). */
+export function useSetEntryLock() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (data: SetEntryLockPayload) =>
+      apiPost<ScheduleDto>(ENDPOINTS.SCHEDULE.ENTRIES_LOCK, data),
+    onSuccess: (schedule, variables) => {
+      patchScheduleCache(queryClient, schedule)
+      const many = variables.entryIds.length > 1
+      toast.success(
+        variables.isLocked
+          ? many
+            ? `Закріплено занять: ${variables.entryIds.length}`
+            : 'Заняття закріплено'
+          : many
+            ? `Знято закріплення: ${variables.entryIds.length}`
+            : 'Закріплення знято',
+      )
+    },
+    onError: (err: unknown) => {
+      const msg = err instanceof ApiError ? err.message : 'Помилка закріплення заняття'
+      toast.error(msg)
+    },
+  })
+}
+
 // ─── Homeroom (ТЗ §3.5) ─────────────────────────────────────────────────────────
 
 export function useSetHomeroom() {
@@ -289,6 +573,22 @@ export function useSetHomeroom() {
     },
     onError: (err: unknown) => {
       const msg = err instanceof ApiError ? err.message : 'Помилка збереження виховної години'
+      toast.error(msg)
+    },
+  })
+}
+
+export function useSetSchedulePeriod() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (data: SetSchedulePeriodPayload) =>
+      apiPost<ScheduleDto>(ENDPOINTS.SCHEDULE.PERIOD, data),
+    onSuccess: (schedule) => {
+      patchScheduleCache(queryClient, schedule)
+      toast.success('Період дії розкладу оновлено')
+    },
+    onError: (err: unknown) => {
+      const msg = err instanceof ApiError ? err.message : 'Помилка збереження періоду'
       toast.error(msg)
     },
   })
@@ -462,6 +762,11 @@ export function usePublishSchedule() {
       )
     },
     onError: (err: unknown) => {
+      // Блокуючі конфлікти показує окремий діалог зі списком — тост тут
+      // лише дублював би довгий текст.
+      if (err instanceof ApiError && readBlockingConflicts(err.details).length > 0) {
+        return
+      }
       const msg = err instanceof ApiError ? err.message : 'Помилка зміни статусу'
       toast.error(msg)
     },

@@ -372,12 +372,12 @@ function OkEditorSection({
               {selectedTemplate.name} · {VARIANT_LABELS[selectedTemplate.variant]}
             </Badge>
           ) : (
-            <Badge variant="outline" className="text-amber-600 border-amber-400/50 text-xs">
+            <Badge variant="warning" className="text-xs">
               шаблон не призначено
             </Badge>
           )}
           {isDirty && (
-            <Badge variant="outline" className="text-amber-600 border-amber-400/50 text-xs">незбережено</Badge>
+            <Badge variant="warning" className="text-xs">незбережено</Badge>
           )}
         </span>
         {open ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
@@ -781,7 +781,7 @@ export function GradeSheetClient() {
           <div className="ml-auto flex items-center gap-2 text-sm text-muted-foreground">
             <span>{sheet.groups.length} груп · {allRows.length} студ.</span>
             {dirtyCount > 0 && (
-              <Badge variant="outline" className="text-amber-600 border-amber-400/50">{dirtyCount} незбережено</Badge>
+              <Badge variant="warning">{dirtyCount} незбережено</Badge>
             )}
           </div>
         )}

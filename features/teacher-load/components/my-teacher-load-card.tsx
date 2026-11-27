@@ -41,7 +41,7 @@ export function MyTeacherLoadCard() {
           <Skeleton className="h-2 w-full" />
           <Skeleton className="h-16 w-full" />
         </div>
-      ) : !data || data.plans.length === 0 ? (
+      ) : !data || (data.plans.length === 0 && data.diplomaHoursPlanned === 0) ? (
         <div className="py-6 text-center text-sm text-muted-foreground">
           Навантаження на {academicYear} ще не призначено.
         </div>
@@ -88,6 +88,17 @@ function MyLoadBody({ data }: { data: NonNullable<ReturnType<typeof useMyTeacher
         <span>Дисциплін: <strong className="text-foreground">{data.disciplineCount}</strong></span>
         <span>Планів: <strong className="text-foreground">{data.plans.length}</strong></span>
       </div>
+
+      {data.diplomaQuota !== null && (
+        <div className="flex items-center gap-2 rounded-md border border-border bg-muted/30 px-3 py-2 text-xs">
+          <span className="text-muted-foreground">
+            Керівництво дипломними: квота {data.diplomaQuota} робіт на {data.academicYear}.
+          </span>
+          <span className="ml-auto font-medium tabular-nums">
+            {Math.round(data.diplomaHoursActual)} / {Math.round(data.diplomaHoursPlanned)} год
+          </span>
+        </div>
+      )}
 
       <ul className="divide-y divide-border border-t border-border">
         {data.plans.map((p) => (

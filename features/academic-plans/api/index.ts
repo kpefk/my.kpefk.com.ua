@@ -479,6 +479,91 @@ export function useUpdateWorkingComponentTerm() {
 }
 
 /**
+ * Відхилення рядка РНП від навчального плану: кредити, форма контролю, назва.
+ * null у полі — повернути значення з плану.
+ */
+export function useUpdateWorkingTermDeviation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      termId,
+      data,
+    }: {
+      termId: string
+      workingCurriculumId: string
+      data: {
+        ects?: number | null
+        controlForm?: TermControlForm | null
+        displayName?: string | null
+      }
+    }) =>
+      apiPatch<WorkingComponentTermDto>(
+        ENDPOINTS.CURRICULUM.WORKING_COMPONENT_TERM(termId),
+        data,
+      ),
+    onSuccess: (updatedTerm, { workingCurriculumId }) => {
+      queryClient.setQueryData<WorkingCurriculumDetailDto | undefined>(
+        curriculumKeys.workingCurriculum(workingCurriculumId),
+        (old) =>
+          old && {
+            ...old,
+            componentTerms: old.componentTerms.map((t) =>
+              t.id === updatedTerm.id ? updatedTerm : t,
+            ),
+          },
+      )
+    },
+  })
+}
+
+/** Додає семестр, якого немає в навчальному плані, але який передбачає РНП. */
+export function useAddWorkingTerm() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      workingCurriculumId,
+      data,
+    }: {
+      workingCurriculumId: string
+      data: {
+        componentId: string
+        semesterNumber: number
+        hours: number
+        hoursPerWeek?: number
+        ects: number
+        controlForm?: TermControlForm
+        displayName?: string
+      }
+    }) =>
+      apiPost<WorkingComponentTermDto>(
+        ENDPOINTS.CURRICULUM.WORKING_CURRICULUM_ADDED_TERMS(workingCurriculumId),
+        data,
+      ),
+    onSuccess: (_, { workingCurriculumId }) => {
+      queryClient.invalidateQueries({
+        queryKey: curriculumKeys.workingCurriculum(workingCurriculumId),
+      })
+      toast.success('Семестр додано до РНП')
+    },
+  })
+}
+
+/** Прибирає семестр, доданий РНП (лише поки за ним немає занять і оцінок). */
+export function useRemoveAddedWorkingTerm() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ termId }: { termId: string; workingCurriculumId: string }) =>
+      apiDelete<void>(ENDPOINTS.CURRICULUM.WORKING_COMPONENT_TERM_ADDED(termId)),
+    onSuccess: (_, { workingCurriculumId }) => {
+      queryClient.invalidateQueries({
+        queryKey: curriculumKeys.workingCurriculum(workingCurriculumId),
+      })
+      toast.success('Семестр прибрано з РНП')
+    },
+  })
+}
+
+/**
  * Призначає або знімає викладача з конкретного WorkingCurriculumComponentTerm.
  * Надсилає лише teacherId — інші поля терму не зачіпаються (PATCH).
  */

@@ -2,18 +2,10 @@
 
 import Link from "next/link"
 import Image from "next/image"
-import { Bell, LogOut, Menu, Moon, Settings, Sun, User } from "lucide-react"
-import { useTheme } from "next-themes"
-import { useEffect, useState } from "react"
-import { Button } from "@/components/ui/button"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+import { Bell, LogOut, Menu } from "lucide-react"
+import { HeaderIconButton } from "@/components/dashboard/header-icon-button"
+import { ThemeToggle } from "@/components/dashboard/theme-toggle"
+import { UserMenu } from "@/components/dashboard/user-menu"
 import { useLogout } from "@/features/auth/api"
 
 interface HeaderProps {
@@ -24,45 +16,6 @@ interface HeaderProps {
   onMenuClick: () => void
 }
 
-function UserAvatar({ name }: { name: string }) {
-  const initials = name
-    .split(/[\s@]/) // розбиваємо і по пробілу і по @ (для email)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join("")
-    .toUpperCase()
-
-  return (
-    <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-xs font-semibold shrink-0 select-none">
-      {initials}
-    </div>
-  )
-}
-
-function ThemeToggle() {
-  const { theme, setTheme } = useTheme()
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => setMounted(true), [])
-  if (!mounted) return <div className="w-8 h-8" />
-
-  return (
-    <Button
-      variant="ghost"
-      size="icon"
-      onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-      aria-label="Змінити тему"
-    >
-      {theme === "dark" ? (
-        <Sun className="w-4.5 h-4.5" />
-      ) : (
-        <Moon className="w-4.5 h-4.5" />
-      )}
-    </Button>
-  )
-}
-
 export function Header({ user, onMenuClick }: HeaderProps) {
   const logout = useLogout()
 
@@ -71,98 +24,58 @@ export function Header({ user, onMenuClick }: HeaderProps) {
   }
 
   return (
-    <header className="h-16 border-b border-border bg-card flex items-center px-4 gap-2 shrink-0">
+    <header className="flex h-16 shrink-0 items-center gap-2 border-b border-border bg-card px-4 md:px-6">
       {/* Hamburger — desktop only */}
-      <Button
-        variant="ghost"
-        size="icon"
+      <HeaderIconButton
         onClick={onMenuClick}
         aria-label="Показати/приховати навігацію"
         className="hidden md:inline-flex"
       >
-        <Menu className="w-5 h-5" />
-      </Button>
+        <Menu className="size-5" />
+      </HeaderIconButton>
 
       {/* Logo — mobile only */}
-      <Link href="/dashboard" className="flex md:hidden items-center gap-2 mr-2">
+      <Link href="/dashboard" className="flex items-center gap-2.5 rounded-xl md:hidden">
         <Image
           src="/logo-dark.png"
-          alt="MyKPEFK"
-          width={28}
-          height={28}
+          alt=""
+          width={32}
+          height={32}
           className="block dark:hidden"
         />
         <Image
           src="/logo-light.png"
-          alt="MyKPEFK"
-          width={28}
-          height={28}
+          alt=""
+          width={32}
+          height={32}
           className="hidden dark:block"
         />
-        <span className="font-semibold text-sm">MyKPEFK</span>
+        <span className="font-heading text-sm font-semibold tracking-[-0.015em]">
+          My<span className="text-primary">KPEFK</span>
+        </span>
       </Link>
 
       <div className="flex-1" />
 
-      <ThemeToggle />
+      <div className="flex items-center gap-1 rounded-2xl bg-muted/60 p-1">
+        <ThemeToggle />
+        <HeaderIconButton aria-label="Сповіщення" className="relative">
+          <Bell className="size-5" />
+          <span className="absolute right-2.5 top-2.5 size-2 rounded-full bg-gold-400 ring-2 ring-card" />
+        </HeaderIconButton>
+      </div>
 
-      <Button variant="ghost" size="icon" aria-label="Сповіщення" className="relative">
-        <Bell className="w-4.5 h-4.5" />
-        <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary" />
-      </Button>
+      <div className="mx-1 hidden h-8 w-px bg-border sm:block" />
 
-      {/* User dropdown */}
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <button
-            className="flex items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
-            aria-label="Меню користувача"
-          >
-            {/* User info — hidden on small mobile */}
-            <div className="hidden sm:flex items-center gap-2.5 pl-2 border-l border-border">
-              <UserAvatar name={user.name} />
-              <div className="hidden lg:block leading-tight">
-                <p className="text-sm font-medium text-foreground truncate max-w-[180px]">
-                  {user.name}
-                </p>
-                <p className="text-xs text-left text-muted-foreground">
-                  {user.subtitle}
-                </p>
-              </div>
-            </div>
+      <UserMenu name={user.name} subtitle={user.subtitle} />
 
-            {/* Avatar only on very small screens */}
-            <div className="flex sm:hidden">
-              <UserAvatar name={user.name} />
-            </div>
-          </button>
-        </DropdownMenuTrigger>
-
-        <DropdownMenuContent align="end" >
-          <DropdownMenuItem asChild>
-            <Link href="/profile" className="flex items-center gap-2">
-              <User className="w-4 h-4" />
-              Відкрити профіль
-            </Link>
-          </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <Link href="/profile/settings" className="flex items-center gap-2">
-              <Settings className="w-4 h-4" />
-              Перейти до налаштувань
-            </Link>
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-
-      <Button
-        variant="ghost"
-        size="icon"
+      <HeaderIconButton
         onClick={handleLogout}
         aria-label="Вийти"
-        className="text-muted-foreground hover:text-destructive"
+        className="hover:bg-destructive/10 hover:text-destructive"
       >
-        <LogOut className="w-4 h-4" />
-      </Button>
+        <LogOut className="size-5" />
+      </HeaderIconButton>
     </header>
   )
 }

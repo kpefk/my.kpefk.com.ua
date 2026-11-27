@@ -6,48 +6,68 @@ import { ArrowRight } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 
-/** Плитка з ключовим показником. */
+/** Заголовок сторінки: назва + контекст (роль, навчальний рік, семестр). */
+export function PageHeading({
+  title,
+  context,
+}: {
+  title: React.ReactNode
+  context?: React.ReactNode
+}) {
+  return (
+    <div>
+      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+      {context && <p className="mt-1 text-sm text-muted-foreground">{context}</p>}
+    </div>
+  )
+}
+
+/** Плитка з ключовим показником: підпис, число, пояснення. */
 export function StatCard({
   label,
   value,
   hint,
-  icon: Icon,
   href,
   isLoading,
-  accent,
+  tone = 'default',
 }: {
   label: string
   value: React.ReactNode
   hint?: React.ReactNode
-  icon?: React.ElementType
   href?: string
   isLoading?: boolean
-  accent?: string
+  /** `warning` — число потребує уваги (напр. відвідуваність < 75%). */
+  tone?: 'default' | 'warning'
 }) {
   const body = (
     <div
       className={cn(
-        'rounded-2xl border border-border bg-card p-4 h-full flex flex-col gap-1',
-        href && 'transition-colors hover:bg-accent/40'
+        'flex h-full flex-col gap-2 rounded-2xl border border-border bg-card p-5',
+        href && 'transition-colors hover:bg-muted/50',
       )}
     >
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-xs text-muted-foreground leading-tight">{label}</p>
-        {Icon && <Icon size={16} className={cn('shrink-0', accent ?? 'text-muted-foreground')} />}
-      </div>
+      <p className="text-sm text-muted-foreground">{label}</p>
       {isLoading ? (
-        <Skeleton className="h-8 w-16 mt-1" />
+        <Skeleton className="h-8 w-16" />
       ) : (
-        <p className="text-2xl font-bold tabular-nums">{value}</p>
+        <p
+          className={cn(
+            'font-mono text-2xl font-medium tabular-nums',
+            tone === 'warning' && 'text-amber-600 dark:text-amber-400',
+          )}
+        >
+          {value}
+        </p>
       )}
-      {hint && !isLoading && (
-        <p className="text-xs text-muted-foreground leading-tight">{hint}</p>
-      )}
+      {hint && !isLoading && <p className="text-sm text-muted-foreground">{hint}</p>}
     </div>
   )
 
   return href ? (
-    <Link href={href} className="block h-full">
+    <Link
+      href={href}
+      className="block h-full rounded-2xl focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+    >
       {body}
     </Link>
   ) : (
@@ -55,7 +75,7 @@ export function StatCard({
   )
 }
 
-/** Секція-картка з заголовком і опційним посиланням «усі». */
+/** Секція-картка з заголовком і опційним посиланням. */
 export function DashboardSection({
   title,
   description,
@@ -72,21 +92,21 @@ export function DashboardSection({
   className?: string
 }) {
   return (
-    <section className={cn('rounded-2xl border border-border bg-card p-5', className)}>
-      <div className="flex items-start justify-between gap-3 mb-4">
+    <section
+      className={cn('flex flex-col gap-4 rounded-2xl border border-border bg-card p-5', className)}
+    >
+      <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <h2 className="text-sm font-semibold">{title}</h2>
-          {description && (
-            <p className="text-xs text-muted-foreground mt-0.5">{description}</p>
-          )}
+          <h2 className="text-base font-medium">{title}</h2>
+          {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
         </div>
         {href && (
           <Link
             href={href}
-            className="text-xs text-primary hover:underline shrink-0 inline-flex items-center gap-1"
+            className="inline-flex shrink-0 items-center gap-1 text-sm text-primary hover:underline"
           >
             {hrefLabel}
-            <ArrowRight size={12} />
+            <ArrowRight className="size-3.5" />
           </Link>
         )}
       </div>
@@ -97,7 +117,7 @@ export function DashboardSection({
 
 /** Порожній стан усередині секції. */
 export function EmptyHint({ children }: { children: React.ReactNode }) {
-  return <p className="text-sm text-muted-foreground py-6 text-center">{children}</p>
+  return <p className="py-6 text-center text-sm text-muted-foreground">{children}</p>
 }
 
 export interface QuickLink {
@@ -109,14 +129,14 @@ export interface QuickLink {
 /** Сітка швидких переходів. */
 export function QuickLinks({ links }: { links: QuickLink[] }) {
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
       {links.map(({ href, label, icon: Icon }) => (
         <Link
           key={href}
           href={href}
-          className="flex items-center gap-2 rounded-xl border border-border bg-background px-3 py-2.5 text-sm transition-colors hover:bg-accent/40"
+          className="flex h-10 items-center gap-2 rounded-lg border border-border px-3 text-sm transition-colors hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
         >
-          <Icon size={16} className="text-muted-foreground shrink-0" />
+          <Icon className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.5} />
           <span className="truncate">{label}</span>
         </Link>
       ))}

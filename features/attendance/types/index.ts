@@ -50,6 +50,8 @@ export interface LessonSessionDto {
   topic: string | null
   teacherId: string
   canEdit: boolean
+  /** Є попереднє заняття групи сьогодні з відмітками для цих студентів. */
+  canCarryOver: boolean
   rows: AttendanceRowDto[]
 }
 
@@ -86,18 +88,24 @@ export const ATTENDANCE_STATUS_LABELS: Record<AttendanceStatus, string> = {
   LATE: 'Запізнився',
 }
 
-/** Кольори маркерів присутності (узгоджено з макетом). */
-export const ATTENDANCE_STATUS_COLOR: Record<AttendanceStatus, string> = {
-  ABSENT:
-    'border-red-500 text-red-500 data-[state=checked]:bg-red-500 data-[state=checked]:border-red-500',
-  LATE:
-    'border-orange-500 text-orange-500 data-[state=checked]:bg-orange-500 data-[state=checked]:border-orange-500',
-  PRESENT:
-    'border-green-500 text-green-500 data-[state=checked]:bg-green-500 data-[state=checked]:border-green-500',
+/** Журнальна позначка статусу — як у паперовому журналі («н» — відсутній). */
+export const ATTENDANCE_STATUS_MARK: Record<AttendanceStatus, string> = {
+  PRESENT: 'п',
+  LATE: 'з',
+  ABSENT: 'н',
 }
 
-/** Порядок маркерів у рядку (Відсутній / Запізнився / Присутній — як у макеті). */
-export const ATTENDANCE_STATUS_ORDER: AttendanceStatus[] = ['ABSENT', 'LATE', 'PRESENT']
+/** Тон обраного сегмента: приглушені семантичні кольори (зелений / бурштиновий / червоний). */
+export const ATTENDANCE_STATUS_COLOR: Record<AttendanceStatus, string> = {
+  PRESENT:
+    'data-[state=checked]:bg-emerald-600/10 data-[state=checked]:text-emerald-700 dark:data-[state=checked]:bg-emerald-400/15 dark:data-[state=checked]:text-emerald-300',
+  LATE:
+    'data-[state=checked]:bg-amber-500/15 data-[state=checked]:text-amber-800 dark:data-[state=checked]:bg-amber-400/15 dark:data-[state=checked]:text-amber-300',
+  ABSENT:
+    'data-[state=checked]:bg-red-600/10 data-[state=checked]:text-red-700 dark:data-[state=checked]:bg-red-400/15 dark:data-[state=checked]:text-red-300',
+}
+
+export const ATTENDANCE_STATUS_ORDER: AttendanceStatus[] = ['PRESENT', 'LATE', 'ABSENT']
 
 // ─── Attendance Summary DTOs (mirror backend dto/attendance-summary.dto.ts) ──
 

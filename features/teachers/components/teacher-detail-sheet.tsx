@@ -99,13 +99,7 @@ export function TeacherDetailSheet({ teacher, open, onClose }: TeacherDetailShee
                 {teacher.positionName ?? 'Посада не вказана'}
               </SheetDescription>
             </div>
-            <Badge
-              className={
-                teacher.isActive
-                  ? 'shrink-0 bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 hover:bg-emerald-100'
-                  : 'shrink-0 bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 hover:bg-red-100'
-              }
-            >
+            <Badge variant={teacher.isActive ? 'success' : 'destructive'} className="shrink-0">
               {teacher.isActive ? 'Працює' : 'Звільнений'}
             </Badge>
           </div>

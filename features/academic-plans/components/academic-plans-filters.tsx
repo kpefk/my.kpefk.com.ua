@@ -53,12 +53,18 @@ export function AcademicPlansFilters({ filters, onChange }: AcademicPlansFilters
   return (
     <div className="flex flex-wrap items-center gap-3">
       {/* Search */}
-      <div className="relative flex-1 min-w-[220px] max-w-[360px]">
-        <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+      <div className="relative w-full sm:w-72">
+        <Search
+          size={16}
+          strokeWidth={1.5}
+          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+        />
         <Input
+          type="search"
           value={searchValue}
           onChange={(e) => setSearchValue(e.target.value)}
-          placeholder="Пошук за програмою або спеціальністю..."
+          placeholder="Програма або спеціальність"
+          aria-label="Пошук навчального плану"
           className="pl-9 bg-background"
         />
       </div>
@@ -70,7 +76,7 @@ export function AcademicPlansFilters({ filters, onChange }: AcademicPlansFilters
           onChange({ ...filters, educationForm: v === 'all' ? null : (v as CurriculumFilters['educationForm']) })
         }
       >
-        <SelectTrigger className="w-[160px] bg-background">
+        <SelectTrigger className="w-40 bg-background">
           <SelectValue placeholder="Форма навчання" />
         </SelectTrigger>
         <SelectContent>
@@ -95,7 +101,7 @@ export function AcademicPlansFilters({ filters, onChange }: AcademicPlansFilters
           })
         }
       >
-        <SelectTrigger className="w-[200px] bg-background">
+        <SelectTrigger className="w-48 bg-background">
           <SelectValue placeholder="Підстава вступу" />
         </SelectTrigger>
         <SelectContent>
@@ -120,7 +126,7 @@ export function AcademicPlansFilters({ filters, onChange }: AcademicPlansFilters
           })
         }
       >
-        <SelectTrigger className="w-[130px] bg-background">
+        <SelectTrigger className="w-36 bg-background">
           <SelectValue placeholder="Статус" />
         </SelectTrigger>
         <SelectContent>
@@ -132,8 +138,8 @@ export function AcademicPlansFilters({ filters, onChange }: AcademicPlansFilters
 
       {/* Reset */}
       {!isDefault && (
-        <Button variant="ghost" size="sm" onClick={handleReset} className="gap-1.5">
-          <X size={14} />
+        <Button variant="ghost" size="sm" onClick={handleReset}>
+          <X size={16} strokeWidth={1.5} />
           Скинути
         </Button>
       )}

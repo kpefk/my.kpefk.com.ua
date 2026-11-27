@@ -1,13 +1,12 @@
 'use client'
 
 import { useState } from 'react'
-import { AtSign, Eye, EyeOff, Loader2, Mail, Shield, ShieldCheck, ShieldOff, Smartphone } from 'lucide-react'
+import { Eye, EyeOff, Loader2, Mail, Smartphone } from 'lucide-react'
 
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Separator } from '@/components/ui/separator'
+import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/store/auth.store'
 
@@ -15,23 +14,27 @@ import { useChangePassword, useEmailEnable2FA, useGet2FAStatus, useRequestEmailC
 import { Disable2FADialog } from './disable-2fa-dialog'
 import { TotpSetupDialog } from './totp-setup-dialog'
 
-// ─── Method badge ─────────────────────────────────────────────────────────────
+// ─── 2FA status ───────────────────────────────────────────────────────────────
 
-function MethodBadge({ method }: { method: string }) {
-  if (method === 'EMAIL') return (
-    <Badge className="bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 hover:bg-blue-100 gap-1">
-      <Mail size={11} /> Пошта
-    </Badge>
-  )
-  if (method === 'TOTP') return (
-    <Badge className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 hover:bg-emerald-100 gap-1">
-      <Smartphone size={11} /> Authenticator
-    </Badge>
-  )
+const METHOD_LABELS: Record<string, string> = {
+  EMAIL: 'Увімкнено, код на пошту',
+  TOTP: 'Увімкнено, застосунок-автентифікатор',
+}
+
+function MethodStatus({ method, email }: { method: string; email?: string | null }) {
+  const active = method === 'EMAIL' || method === 'TOTP'
   return (
-    <Badge className="bg-muted text-muted-foreground hover:bg-muted gap-1">
-      <ShieldOff size={11} /> Не активовано
-    </Badge>
+    <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+      <span
+        aria-hidden
+        className={cn(
+          'size-2 rounded-full',
+          active ? 'bg-foreground/70' : 'border border-muted-foreground/50',
+        )}
+      />
+      {active ? METHOD_LABELS[method] : 'Не увімкнено'}
+      {active && method === 'EMAIL' && email && <span className="break-all">· {email}</span>}
+    </span>
   )
 }
 
@@ -59,31 +62,35 @@ function MethodCard({
   enablePending,
 }: MethodCardProps) {
   return (
-    <div className={cn(
-      'rounded-lg border p-4 flex flex-col gap-3 transition-colors',
-      isActive ? 'border-emerald-500/50 bg-emerald-50/40 dark:bg-emerald-900/10' : 'border-border',
-    )}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <span className={cn('text-muted-foreground', isActive && 'text-emerald-600 dark:text-emerald-400')}>
-            {icon}
-          </span>
-          <div>
-            <p className="text-sm font-semibold flex items-center gap-2">
-              {title}
-              {isActive && (
-                <Badge className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 hover:bg-emerald-100 text-[10px] px-1.5 py-0 gap-1">
-                  <ShieldCheck size={10} /> Активовано
-                </Badge>
-              )}
-            </p>
-            <p className="text-xs text-muted-foreground mt-0.5">{description}</p>
-          </div>
+    <div
+      className={cn(
+        'flex flex-col gap-4 rounded-lg border p-4 transition-colors',
+        isActive ? 'border-foreground/20 bg-muted/40' : 'border-border',
+      )}
+    >
+      <div className="flex items-start gap-3">
+        <span className="mt-0.5 text-muted-foreground">{icon}</span>
+        <div className="min-w-0 space-y-1">
+          <p className="flex flex-wrap items-center gap-x-2 text-sm font-medium">
+            {title}
+            {isActive && (
+              <span className="inline-flex items-center gap-2 text-sm font-normal text-muted-foreground">
+                <span aria-hidden className="size-2 rounded-full bg-foreground/70" />
+                Увімкнено
+              </span>
+            )}
+          </p>
+          <p className="text-sm text-muted-foreground">{description}</p>
         </div>
       </div>
 
       {isActive ? (
-        <Button size="sm" variant="outline" onClick={onDisable} className="self-start text-destructive border-destructive/30 hover:bg-destructive/5">
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={onDisable}
+          className="self-start text-destructive hover:bg-destructive/10 hover:text-destructive"
+        >
           Вимкнути
         </Button>
       ) : (
@@ -95,7 +102,8 @@ function MethodCard({
           className="self-start"
           title={isOtherActive ? 'Спочатку вимкніть поточний метод' : undefined}
         >
-          {enablePending ? <Loader2 size={13} className="animate-spin" /> : 'Підключити'}
+          {enablePending && <Loader2 size={16} strokeWidth={1.5} className="animate-spin" />}
+          Підключити
         </Button>
       )}
     </div>
@@ -129,8 +137,8 @@ function ChangePasswordForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1.5">
+    <form onSubmit={handleSubmit} className="flex flex-1 flex-col gap-4">
+      <div className="flex flex-col gap-2">
         <Label htmlFor="cur-pass">Поточний пароль</Label>
         <div className="relative">
           <Input
@@ -143,16 +151,17 @@ function ChangePasswordForm() {
           />
           <button
             type="button"
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+            aria-label={showCurrent ? 'Сховати пароль' : 'Показати пароль'}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
             onClick={() => setShowCurrent((v) => !v)}
           >
-            {showCurrent ? <EyeOff size={15} /> : <Eye size={15} />}
+            {showCurrent ? <EyeOff size={16} strokeWidth={1.5} /> : <Eye size={16} strokeWidth={1.5} />}
           </button>
         </div>
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="new-pass">Новий пароль <span className="text-muted-foreground text-xs">(мін. 8 символів)</span></Label>
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="new-pass">Новий пароль</Label>
         <div className="relative">
           <Input
             id="new-pass"
@@ -160,19 +169,22 @@ function ChangePasswordForm() {
             value={next}
             onChange={(e) => setNext(e.target.value)}
             autoComplete="new-password"
+            aria-describedby="new-pass-hint"
             className="pr-10"
           />
           <button
             type="button"
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+            aria-label={showNext ? 'Сховати пароль' : 'Показати пароль'}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
             onClick={() => setShowNext((v) => !v)}
           >
-            {showNext ? <EyeOff size={15} /> : <Eye size={15} />}
+            {showNext ? <EyeOff size={16} strokeWidth={1.5} /> : <Eye size={16} strokeWidth={1.5} />}
           </button>
         </div>
+        <p id="new-pass-hint" className="text-xs text-muted-foreground">Щонайменше 8 символів</p>
       </div>
 
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-2">
         <Label htmlFor="conf-pass" className={cn(mismatch && 'text-destructive')}>
           Підтвердження пароля
         </Label>
@@ -187,9 +199,10 @@ function ChangePasswordForm() {
         {mismatch && <p className="text-xs text-destructive">Паролі не збігаються</p>}
       </div>
 
-      <div className="flex justify-end mt-1">
+      <div className="mt-auto flex justify-end pt-1">
         <Button type="submit" size="sm" disabled={!canSubmit || changePassword.isPending}>
-          {changePassword.isPending ? <Loader2 size={13} className="animate-spin" /> : 'Змінити пароль'}
+          {changePassword.isPending && <Loader2 size={16} strokeWidth={1.5} className="animate-spin" />}
+          Змінити пароль
         </Button>
       </div>
     </form>
@@ -228,14 +241,14 @@ function ChangeEmailForm({ currentEmail }: { currentEmail?: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+    <form onSubmit={handleSubmit} className="flex flex-1 flex-col gap-4">
       {currentEmail && (
-        <p className="text-xs text-muted-foreground">
-          Поточна адреса: <span className="font-medium text-foreground">{currentEmail}</span>
+        <p className="text-sm text-muted-foreground">
+          Поточна адреса: <span className="break-all text-foreground">{currentEmail}</span>
         </p>
       )}
 
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-2">
         <Label htmlFor="new-email" className={cn((invalidFormat || sameAsCurrent) && 'text-destructive')}>
           Нова email-адреса
         </Label>
@@ -252,8 +265,8 @@ function ChangeEmailForm({ currentEmail }: { currentEmail?: string }) {
         {sameAsCurrent && <p className="text-xs text-destructive">Це ваша поточна адреса</p>}
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="email-pass">Поточний пароль <span className="text-muted-foreground text-xs">(для підтвердження)</span></Label>
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="email-pass">Поточний пароль</Label>
         <div className="relative">
           <Input
             id="email-pass"
@@ -265,22 +278,24 @@ function ChangeEmailForm({ currentEmail }: { currentEmail?: string }) {
           />
           <button
             type="button"
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+            aria-label={showPassword ? 'Сховати пароль' : 'Показати пароль'}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
             onClick={() => setShowPassword((v) => !v)}
           >
-            {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+            {showPassword ? <EyeOff size={16} strokeWidth={1.5} /> : <Eye size={16} strokeWidth={1.5} />}
           </button>
         </div>
       </div>
 
-      <p className="text-xs text-muted-foreground">
+      <p className="text-sm text-muted-foreground">
         На нову адресу буде надіслано лист із посиланням для підтвердження. Адреса
         зміниться лише після переходу за посиланням.
       </p>
 
-      <div className="flex justify-end mt-1">
+      <div className="mt-auto flex justify-end pt-1">
         <Button type="submit" size="sm" disabled={!canSubmit || requestEmailChange.isPending}>
-          {requestEmailChange.isPending ? <Loader2 size={13} className="animate-spin" /> : 'Змінити email'}
+          {requestEmailChange.isPending && <Loader2 size={16} strokeWidth={1.5} className="animate-spin" />}
+          Змінити email
         </Button>
       </div>
     </form>
@@ -303,69 +318,47 @@ export function SecuritySettings() {
   const isAnyActive = method !== 'NONE'
 
   return (
-    <div className="flex flex-col gap-8">
-
-      {/* ── Change password ──────────────────────────────────────────── */}
-      <section className="flex flex-col gap-4">
-        <div>
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Зміна пароля</h2>
-        </div>
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <section aria-labelledby="password-heading" className="flex flex-col gap-4 rounded-xl border border-border bg-card p-6">
+        <h2 id="password-heading" className="text-base font-medium">Пароль</h2>
         <ChangePasswordForm />
       </section>
 
-      <Separator />
-
-      {/* ── Change email ─────────────────────────────────────────────── */}
-      <section className="flex flex-col gap-4">
-        <div className="flex items-center gap-2">
-          <AtSign size={14} className="text-muted-foreground" />
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Зміна email</h2>
-        </div>
+      <section aria-labelledby="email-heading" className="flex flex-col gap-4 rounded-xl border border-border bg-card p-6">
+        <h2 id="email-heading" className="text-base font-medium">Email</h2>
         <ChangeEmailForm currentEmail={currentEmail} />
       </section>
 
-      <Separator />
-
-      {/* ── 2FA ─────────────────────────────────────────────────────── */}
-      <section className="flex flex-col gap-4">
-        <div className="flex items-center gap-3">
-          <div>
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Двофакторна автентифікація</h2>
-          </div>
-          {!isLoading && (
-            <div className="flex items-center gap-2">
-              <Shield size={14} className="text-muted-foreground" />
-              <MethodBadge method={method} />
-              {isAnyActive && status?.email && (
-                <span className="text-xs text-muted-foreground">({status.email})</span>
-              )}
-            </div>
-          )}
+      <section
+        aria-labelledby="twofa-heading"
+        className="flex flex-col gap-4 rounded-xl border border-border bg-card p-6 lg:col-span-2"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+          <h2 id="twofa-heading" className="text-base font-medium">Двофакторна автентифікація</h2>
+          {isLoading ? <Skeleton className="h-4 w-48" /> : <MethodStatus method={method} email={status?.email} />}
         </div>
 
         {isLoading ? (
-          <div className="flex items-center gap-2 text-muted-foreground text-sm py-4">
-            <Loader2 size={16} className="animate-spin" /> Завантаження…
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Skeleton className="h-32" />
+            <Skeleton className="h-32" />
           </div>
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2">
-            {/* Email method */}
+          <div className="grid gap-4 sm:grid-cols-2">
             <MethodCard
-              icon={<Mail size={18} />}
+              icon={<Mail size={18} strokeWidth={1.5} />}
               title="Код на пошту"
-              description={`Отримуйте одноразові коди на email${status?.email ? ` (${status.email})` : ''}`}
+              description={`Одноразові коди надходять на email${status?.email ? ` ${status.email}` : ''}`}
               isActive={isEmailActive}
               isOtherActive={isTotpActive}
               onEnable={() => emailEnable.mutate()}
               onDisable={() => setDisableOpen(true)}
               enablePending={emailEnable.isPending}
             />
-
-            {/* TOTP method */}
             <MethodCard
-              icon={<Smartphone size={18} />}
-              title="Google Authenticator"
-              description="Використовуйте застосунок-автентифікатор (Google Authenticator, Authy)"
+              icon={<Smartphone size={18} strokeWidth={1.5} />}
+              title="Застосунок-автентифікатор"
+              description="Коди генерує застосунок на телефоні: Google Authenticator, Authy або подібний"
               isActive={isTotpActive}
               isOtherActive={isEmailActive}
               onEnable={() => setTotpSetupOpen(true)}
