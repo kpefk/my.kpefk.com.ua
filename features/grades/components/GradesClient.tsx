@@ -17,7 +17,6 @@ import type { TeacherDisciplineDto } from '../types'
 
 import { DisciplineSelector } from './discipline-selector'
 import { GradeSheetTable } from './grade-sheet-table'
-import { GradeWeightSettingsDialog } from './grade-weight-settings-dialog'
 import { StudentTranscript } from './student-transcript'
 
 const CURRENT_YEAR = new Date().getFullYear()
@@ -81,12 +80,10 @@ function StudentGradesView({ studentId }: { studentId: string }) {
 }
 
 function TeacherGradesView() {
-  const user = useUser()
   const [academicYear, setAcademicYear] = useState(defaultAcademicYear)
   const [selected, setSelected] = useState<TeacherDisciplineDto | null>(null)
 
   const { data: disciplines = [], isLoading } = useMyDisciplines(academicYear)
-  const canManageWeights = !!user && ELEVATED_ROLES.includes(user.role)
 
   function handleSelect(d: TeacherDisciplineDto) {
     setSelected(d)
@@ -102,7 +99,6 @@ function TeacherGradesView() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          {canManageWeights && <GradeWeightSettingsDialog />}
           <YearSelect value={academicYear} onChange={setAcademicYear} />
         </div>
       </div>

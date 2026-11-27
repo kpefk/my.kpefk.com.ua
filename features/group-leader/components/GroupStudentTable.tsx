@@ -10,18 +10,26 @@ import { ENDPOINTS } from '@/lib/api/endpoints'
 import { api } from '@/lib/api/client'
 import { cn } from '@/lib/utils'
 
-import type { GroupStudentDto } from '../types'
-import { StudentDetailPanel } from './StudentDetailPanel'
+import type { AttendanceCounts, GroupStudentDto } from '../types'
+import { RateBar } from './attendance-ui'
 
 interface GroupStudentTableProps {
   groupId: string
   groupName: string
   students: GroupStudentDto[]
+  /** Відвідуваність з початку н. р. за id студента; undefined — ще завантажується. */
+  attendanceByStudent?: Map<string, AttendanceCounts>
+  onSelect: (student: GroupStudentDto) => void
 }
 
-export function GroupStudentTable({ groupId, groupName, students }: GroupStudentTableProps) {
+export function GroupStudentTable({
+  groupId,
+  groupName,
+  students,
+  attendanceByStudent,
+  onSelect,
+}: GroupStudentTableProps) {
   const [search, setSearch] = useState('')
-  const [selected, setSelected] = useState<GroupStudentDto | null>(null)
   const [exporting, setExporting] = useState(false)
 
   const filtered = useMemo(() => {
@@ -72,6 +80,7 @@ export function GroupStudentTable({ groupId, groupName, students }: GroupStudent
               <TableHead>ПІБ</TableHead>
               <TableHead className="hidden sm:table-cell">Дата нар.</TableHead>
               <TableHead className="hidden md:table-cell">Корп. пошта</TableHead>
+              <TableHead className="hidden w-44 lg:table-cell">Відвідуваність</TableHead>
               <TableHead className="w-24">Батьки</TableHead>
               <TableHead className="w-10" />
             </TableRow>
@@ -79,7 +88,7 @@ export function GroupStudentTable({ groupId, groupName, students }: GroupStudent
           <TableBody>
             {filtered.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
+                <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
                   Студентів не знайдено
                 </TableCell>
               </TableRow>
@@ -88,7 +97,7 @@ export function GroupStudentTable({ groupId, groupName, students }: GroupStudent
                 <TableRow
                   key={s.id}
                   className="cursor-pointer transition-colors hover:bg-muted/50"
-                  onClick={() => setSelected(s)}
+                  onClick={() => onSelect(s)}
                 >
                   <TableCell className="tabular-nums text-muted-foreground">{i + 1}</TableCell>
                   <TableCell className="font-medium">{s.fullName}</TableCell>
@@ -99,6 +108,13 @@ export function GroupStudentTable({ groupId, groupName, students }: GroupStudent
                   </TableCell>
                   <TableCell className="hidden text-sm text-muted-foreground md:table-cell">
                     {s.email ?? '—'}
+                  </TableCell>
+                  <TableCell className="hidden lg:table-cell">
+                    {attendanceByStudent ? (
+                      <RateBar rate={attendanceByStudent.get(s.id)?.rate ?? null} />
+                    ) : (
+                      <span className="text-sm text-muted-foreground">…</span>
+                    )}
                   </TableCell>
                   <TableCell>
                     <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
@@ -121,13 +137,6 @@ export function GroupStudentTable({ groupId, groupName, students }: GroupStudent
           </TableBody>
         </Table>
       </div>
-
-      <StudentDetailPanel
-        student={selected}
-        groupId={groupId}
-        open={!!selected}
-        onClose={() => setSelected(null)}
-      />
     </>
   )
 }

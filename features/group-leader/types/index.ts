@@ -1,3 +1,5 @@
+import type { LessonType } from '@/features/schedule/types'
+
 export interface ParentInfoDto {
   id: string
   studentId: string
@@ -18,6 +20,22 @@ export interface ParentInfoDto {
   updatedAt: string
 }
 
+/** Звідки доступ до групи: власна (куратор) чи група спеціальності завідувача. */
+export type GroupAccessSource = 'CURATOR' | 'DEPARTMENT'
+
+export interface AttendanceCounts {
+  present: number
+  late: number
+  absent: number
+  total: number
+  /** (присутній + запізнився) / усі відмітки, 0..1; null — відміток ще немає. */
+  rate: number | null
+}
+
+export interface GroupAttendanceSummary extends AttendanceCounts {
+  sessions: number
+}
+
 export interface GroupSummaryDto {
   id: string
   name: string
@@ -25,6 +43,42 @@ export interface GroupSummaryDto {
   speciality: string | null
   courseName: string | null
   educationForm: string | null
+  access: GroupAccessSource
+  attendance: GroupAttendanceSummary | null
+}
+
+export interface GroupAttendanceDto {
+  groupId: string
+  academicYear: string
+  /** YYYY-MM або null — увесь навчальний рік. */
+  month: string | null
+  sessions: number
+  totals: AttendanceCounts
+  students: (AttendanceCounts & { studentId: string })[]
+  subjects: (AttendanceCounts & { subjectName: string; sessions: number })[]
+  /** Ключ — YYYY-MM. */
+  months: (AttendanceCounts & { month: string })[]
+}
+
+export type AttendanceStatus = 'PRESENT' | 'LATE' | 'ABSENT'
+
+export interface StudentAttendanceMissDto {
+  date: string
+  slotNumber: number
+  subjectName: string
+  lessonType: LessonType
+  status: AttendanceStatus
+  comment: string | null
+}
+
+export interface StudentAttendanceDto {
+  studentId: string
+  academicYear: string
+  /** YYYY-MM або null — увесь навчальний рік. */
+  month: string | null
+  totals: AttendanceCounts
+  subjects: (AttendanceCounts & { subjectName: string })[]
+  misses: StudentAttendanceMissDto[]
 }
 
 export interface GroupStudentDto {

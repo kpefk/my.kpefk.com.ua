@@ -37,6 +37,7 @@ export const ENDPOINTS = {
     USERS: '/admin/users',
     USER: (id: string) => `/admin/users/${id}`,
     USER_TEACHER: (id: string) => `/admin/users/${id}/teacher`,
+    USER_SPECIALTIES: (id: string) => `/admin/users/${id}/specialties`,
     UNLINKED_STUDENTS: '/admin/unlinked-students',
     UNLINKED_TEACHERS: '/admin/unlinked-teachers',
   },
@@ -152,6 +153,9 @@ export const ENDPOINTS = {
     PARENT_INFO: (groupId: string, studentId: string) =>
       `/group-leader/${groupId}/students/${studentId}/parent-info`,
     EXPORT: (groupId: string) => `/group-leader/${groupId}/export`,
+    ATTENDANCE: (groupId: string) => `/group-leader/${groupId}/attendance`,
+    STUDENT_ATTENDANCE: (groupId: string, studentId: string) =>
+      `/group-leader/${groupId}/students/${studentId}/attendance`,
     // Admin (HEAD_OF_DEPARTMENT+) — no groupId needed
     ADMIN_PARENT_INFO: (studentId: string) => `/students/${studentId}/parent-info`,
   },
@@ -287,6 +291,9 @@ export const ENDPOINTS = {
     COPY: '/schedule/copy',
     SUBSTITUTIONS: '/schedule/substitutions',
     SUBSTITUTION: (id: string) => `/schedule/substitutions/${id}`,
+    PRACTICE_PERIODS: '/schedule/practice-periods',
+    PRACTICE_PERIOD: (id: string) => `/schedule/practice-periods/${id}`,
+    PRACTICE_OPTIONS: '/schedule/practice-options',
     BY_TEACHER: (teacherId: string) => `/schedule/by-teacher/${teacherId}`,
     BY_CLASSROOM: (classroomId: string) => `/schedule/by-classroom/${classroomId}`,
     AUDIT: (id: string) => `/schedule/${id}/audit`,
@@ -299,6 +306,7 @@ export const ENDPOINTS = {
   },
   ATTENDANCE: {
     LESSONS: '/attendance/lessons',
+    PRACTICE_NOTICES: '/attendance/practice-notices',
     SESSIONS: '/attendance/sessions',
     SESSION: (id: string) => `/attendance/sessions/${id}`,
     SESSION_RECORDS: (id: string) => `/attendance/sessions/${id}/records`,
@@ -306,6 +314,15 @@ export const ENDPOINTS = {
     SUMMARY: '/attendance/summary',
     STUDENT_SUMMARY: (studentId: string) => `/attendance/student-summary/${studentId}`,
     JOURNAL: (componentTermId: string) => `/attendance/journal/${componentTermId}`,
+    GRID_OPTIONS: '/attendance/grid/options',
+    GRID: '/attendance/grid',
+    GRID_CELLS: '/attendance/grid/cells',
+    GRID_COLUMNS: '/attendance/grid/columns',
+    GRID_COLUMN: (id: string) => `/attendance/grid/columns/${id}`,
+    GRID_SHEETS: '/attendance/grid/sheets',
+    GRID_SHEET: (id: string) => `/attendance/grid/sheets/${id}`,
+    GRID_SHEET_CLOSE: (id: string) => `/attendance/grid/sheets/${id}/close`,
+    GRID_SHEET_REOPEN: (id: string) => `/attendance/grid/sheets/${id}/reopen`,
   },
   SUBGROUPS: {
     LIST: '/subgroups',

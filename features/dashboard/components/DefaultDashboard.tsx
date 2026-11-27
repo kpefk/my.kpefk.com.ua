@@ -42,6 +42,8 @@ const TEACHER_LINKS: QuickLink[] = [
 
 const MANAGEMENT_LINKS: QuickLink[] = [
   { href: '/academic-groups', label: 'Навчальні групи', icon: Users },
+  // Видно лише за наявності груп: власної або закріплених спеціальностей.
+  { href: '/my-group', label: 'Моя група', icon: Users },
   { href: '/students', label: 'Студенти', icon: GraduationCap },
   { href: '/teachers', label: 'Викладачі', icon: UserCog },
   { href: '/academic-plans', label: 'Навчальні плани', icon: Library },
@@ -82,8 +84,12 @@ function linksForRole(role: UserRole): QuickLink[] {
 export function DefaultDashboard({ role }: { role: UserRole }) {
   // Персональні розділи показуємо лише тим, за ким закріплено групу / кабінет —
   // так само, як у сайдбарі.
-  const hasTeacherProfile = useUser()?.teacher != null
-  const { data: groups = [] } = useMyGroups(hasTeacherProfile)
+  const user = useUser()
+  const hasTeacherProfile = user?.teacher != null
+  // Завідувач бачить групи закріплених спеціальностей і без картки викладача.
+  const { data: groups = [] } = useMyGroups(
+    hasTeacherProfile || user?.role === 'HEAD_OF_DEPARTMENT'
+  )
   const { data: classroom } = useMyClassroom(hasTeacherProfile)
 
   const links = linksForRole(role).filter(link => {

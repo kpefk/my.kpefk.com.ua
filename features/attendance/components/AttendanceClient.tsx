@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import {
+  BriefcaseBusiness,
   Calendar,
   CheckCircle2,
   ChevronLeft,
@@ -16,7 +17,8 @@ import { ButtonGroup } from '@/components/ui/button-group'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 
-import { useLessons, useOpenSession } from '../api'
+import { useLessons, useOpenSession, usePracticeNotices } from '../api'
+import type { PracticeNoticeDto } from '../types'
 import { LessonJournal } from './lesson-journal'
 
 function pad(n: number): string {
@@ -50,6 +52,7 @@ export function AttendanceClient() {
 
   const { data: lessons = [], isLoading, isError, isFetching, refetch } = useLessons(date)
   const openSession = useOpenSession()
+  const { data: practiceNotices = [] } = usePracticeNotices(date)
 
   function changeDate(next: string) {
     setDate(next)
@@ -115,6 +118,8 @@ export function AttendanceClient() {
         </div>
       </div>
 
+      {practiceNotices.length > 0 && <PracticeNotices notices={practiceNotices} />}
+
       {/* ── Тіло ── */}
       {isLoading ? (
         <Skeleton className="h-24 w-full" />
@@ -134,7 +139,7 @@ export function AttendanceClient() {
             Спробувати ще раз
           </Button>
         </div>
-      ) : lessons.length === 0 ? (
+      ) : lessons.length === 0 && practiceNotices.length > 0 ? null : lessons.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-4 px-4 py-24 text-center">
           <div className="flex size-12 items-center justify-center rounded-full bg-muted">
             <Calendar className="size-5 text-muted-foreground" strokeWidth={1.5} />
@@ -204,5 +209,39 @@ export function AttendanceClient() {
         </>
       )}
     </div>
+  )
+}
+
+/**
+ * Групи на практиці цього дня: аудиторних занять (і відміток) немає — Положення
+ * про практичну підготовку ФПО (наказ МОН № 510), пп. 2.3, 4.5.
+ */
+function PracticeNotices({ notices }: { notices: PracticeNoticeDto[] }) {
+  const fmt = (iso: string) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}`
+  return (
+    <ul className="flex flex-col gap-2">
+      {notices.map((n) => (
+        <li
+          key={`${n.groupId}:${n.dateFrom}`}
+          className="flex items-start gap-3 rounded-lg border border-sky-500/30 bg-sky-500/5 px-4 py-3 text-sm"
+        >
+          <BriefcaseBusiness
+            className="mt-0.5 size-4 shrink-0 text-sky-700 dark:text-sky-300"
+            strokeWidth={1.75}
+          />
+          <div className="min-w-0">
+            <p className="font-medium">
+              Група {n.groupName} на практиці
+              {n.slotFrom !== null && ` (пари ${n.slotFrom}–${n.slotTo})`}
+            </p>
+            <p className="text-muted-foreground">
+              {n.practiceName}, {fmt(n.dateFrom)}–{fmt(n.dateTo)}. Заняття групи{' '}
+              {n.slotFrom !== null ? 'в ці пари' : 'цього дня'} не проводяться, відмітки не
+              ставляться.
+            </p>
+          </div>
+        </li>
+      ))}
+    </ul>
   )
 }

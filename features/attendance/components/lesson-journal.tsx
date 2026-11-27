@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { Copy, Edit2, Loader2, RotateCw, Save, Users } from 'lucide-react'
 import { RadioGroup as RadioGroupPrimitive } from 'radix-ui'
+import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -45,11 +46,11 @@ interface EditState {
   rows: Record<string, RowEdit>
 }
 
-function parseGrade(value: string): number | null {
+function parseGrade(value: string, max: number): number | null {
   const s = value.trim()
   if (s === '') return null
   const n = Number(s)
-  return Number.isInteger(n) && n >= 1 && n <= 12 ? n : null
+  return Number.isInteger(n) && n >= 1 && n <= max ? n : null
 }
 
 export function LessonJournal({ sessionId }: { sessionId: string }) {
@@ -108,7 +109,7 @@ export function LessonJournal({ sessionId }: { sessionId: string }) {
     })
   }
 
-  const tally: Record<AttendanceStatus, number> = { PRESENT: 0, LATE: 0, ABSENT: 0 }
+  const tally: Record<AttendanceStatus, number> = { PRESENT: 0, LATE: 0, EXCUSED: 0, ABSENT: 0 }
   for (const row of session.rows) {
     const status = edit.rows[row.studentId]?.status
     if (status) tally[status] += 1
@@ -116,13 +117,21 @@ export function LessonJournal({ sessionId }: { sessionId: string }) {
 
   function handleSave() {
     if (!session) return
+    const max = session.gradeMax
+    const invalid = Object.values(edit.rows).some(
+      (r) => r.grade.trim() !== '' && parseGrade(r.grade, max) === null,
+    )
+    if (invalid) {
+      toast.error(`Поточна оцінка з цієї дисципліни — ціле число від 1 до ${max}`)
+      return
+    }
     saveMut.mutate({
       id: session.id,
       data: {
         records: Object.entries(edit.rows).map(([studentId, r]) => ({
           studentId,
           status: r.status,
-          grade: parseGrade(r.grade),
+          grade: parseGrade(r.grade, session.gradeMax),
           comment: r.comment.trim() || null,
         })),
       },
@@ -217,8 +226,10 @@ export function LessonJournal({ sessionId }: { sessionId: string }) {
           <TableRow>
             <TableHead className="w-10">№</TableHead>
             <TableHead>Студент</TableHead>
-            <TableHead className="w-32">Присутність</TableHead>
-            <TableHead className="w-20">Оцінка</TableHead>
+            <TableHead className="w-40">Присутність</TableHead>
+            <TableHead className="w-20" title={`Поточна оцінка: від 1 до ${session.gradeMax}`}>
+              Оцінка (1–{session.gradeMax})
+            </TableHead>
             <TableHead>Коментар</TableHead>
           </TableRow>
         </TableHeader>
@@ -226,6 +237,7 @@ export function LessonJournal({ sessionId }: { sessionId: string }) {
           {session.rows.map((row, i) => {
             const r = edit.rows[row.studentId]
             if (!r) return null
+            const gradeInvalid = r.grade.trim() !== '' && parseGrade(r.grade, session.gradeMax) === null
             return (
               <TableRow key={row.studentId}>
                 <TableCell className="font-mono text-xs text-muted-foreground tabular-nums">
@@ -273,6 +285,8 @@ export function LessonJournal({ sessionId }: { sessionId: string }) {
                     onChange={(e) => setRow(row.studentId, { grade: e.target.value })}
                     inputMode="numeric"
                     placeholder="—"
+                    aria-invalid={gradeInvalid || undefined}
+                    title={gradeInvalid ? `Оцінка від 1 до ${session.gradeMax}` : undefined}
                     className="h-8 w-16 text-center tabular-nums"
                     disabled={!canEdit}
                   />
@@ -369,6 +383,7 @@ export function LessonJournal({ sessionId }: { sessionId: string }) {
 const TALLY_LABELS: Record<AttendanceStatus, string> = {
   PRESENT: 'присутні',
   LATE: 'запізнились',
+  EXCUSED: 'з поважної',
   ABSENT: 'відсутні',
 }
 

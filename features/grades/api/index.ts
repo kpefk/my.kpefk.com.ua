@@ -132,8 +132,10 @@ export async function downloadVidomist(
   groupId: string,
   academicYear: string,
   subjectName: string,
+  /** Відомість журналу: основна (типово) / перескладання / комісійна. */
+  kind?: 'REGULAR' | 'RETAKE' | 'COMMISSION',
 ): Promise<void> {
-  const params = new URLSearchParams({ groupId, academicYear })
+  const params = new URLSearchParams({ groupId, academicYear, ...(kind ? { kind } : {}) })
   const blob = await apiGet<Blob>(
     `${ENDPOINTS.GRADES.VIDOMIST(componentTermId)}?${params}`,
     { responseType: 'blob' },

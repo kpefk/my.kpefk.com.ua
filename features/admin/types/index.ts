@@ -24,6 +24,14 @@ export interface AdminUserDto {
     middleName: string | null
     positionName: string | null
   } | null
+  /** Спеціальності, закріплені за завідувачем відділення. */
+  supervisedSpecialties?: SupervisedSpecialtyDto[]
+}
+
+export interface SupervisedSpecialtyDto {
+  id: string
+  code: string
+  name: string
 }
 
 /** Ролі, акаунтам яких можна прив'язати картку викладача (дзеркалить бекенд). */

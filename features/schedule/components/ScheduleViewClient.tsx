@@ -24,7 +24,8 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import { useUser } from '@/store/auth.store'
 
-import { useAllSchedules, useEligibleGroups, useSchedule } from '../api'
+import { useAllSchedules, useEligibleGroups, usePracticePeriods, useSchedule } from '../api'
+import { PracticeDayBadge } from './schedule-practice-marks'
 import type { ScheduleDto } from '../types'
 import { exportStandingXlsx, printStanding } from '../lib/standing-grid'
 import {
@@ -36,15 +37,38 @@ import {
   WORKING_DAYS,
   SATURDAY,
   SATURDAY_DAY,
+  findPractice,
   isActiveOnDate,
   isVisibleOnParity,
   type BellTime,
+  type PracticePeriodDto,
   type LessonType,
   type ScheduleEntryDto,
   type WeekParity,
 } from '../types'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
+
+const NO_PRACTICES: PracticePeriodDto[] = []
+
+/** Практика групи на дату й пару (null — день загалом). */
+function practiceOn(
+  practices: PracticePeriodDto[],
+  date: Date,
+  slot: number | null,
+): PracticePeriodDto | undefined {
+  return findPractice(practices, toIsoDate(date), slot)
+}
+
+/** На місці пари, яку цього дня забирає практика, — позначка замість заняття. */
+function PracticeSlot({ practice }: { practice: PracticePeriodDto }) {
+  return (
+    <div className="flex h-full min-h-[64px] flex-col justify-center rounded-lg border border-dashed border-sky-500/40 bg-sky-500/5 px-2.5 py-2">
+      <p className="text-xs font-semibold text-sky-700 dark:text-sky-300">Практика</p>
+      <p className="line-clamp-2 text-[11px] text-muted-foreground">{practice.practiceName}</p>
+    </div>
+  )
+}
 
 const TYPE_ACCENT: Record<LessonType, string> = {
   LECTURE: 'border-l-blue-500',
@@ -171,6 +195,10 @@ export function ScheduleViewClient() {
   const { data: allSchedules = [], isLoading: allLoading } = useAllSchedules(
     academicYear,
     isAllGroups,
+  )
+  const { data: practicePeriods = NO_PRACTICES } = usePracticePeriods(
+    effectiveGroupId,
+    academicYear,
   )
   const schedule = response?.schedule ?? null
   const entries = useMemo(() => schedule?.entries ?? [], [schedule])
@@ -402,6 +430,7 @@ export function ScheduleViewClient() {
           today={today}
           cellIndex={cellIndex}
           bells={viewBells}
+          practices={practicePeriods}
         />
       ) : (
         <DayView
@@ -410,6 +439,7 @@ export function ScheduleViewClient() {
           onSelectDay={setSelectedDay}
           cellIndex={cellIndex}
           bells={viewBells}
+          practices={practicePeriods}
         />
       )}
     </div>
@@ -423,12 +453,15 @@ function WeekGrid({
   weekDates,
   today,
   cellIndex,
+  practices,
 }: {
   weekDates: { day: number; long: string; date: Date }[]
   today: Date
   cellIndex: Map<string, ScheduleEntryDto[]>
   /** Дзвінки зміни цієї групи (Фаза 6). */
   bells: BellTime[]
+  /** Періоди практики групи: у ці дні/пари занять немає. */
+  practices: PracticePeriodDto[]
 }) {
   // 5 або 6 днів (субота — коли цього тижня є суботні пари).
   const cols = { gridTemplateColumns: `88px repeat(${weekDates.length}, minmax(0, 1fr))` }
@@ -450,6 +483,10 @@ function WeekGrid({
               >
                 <p className={cn('text-sm font-semibold', isToday && 'text-primary')}>{d.long}</p>
                 <p className="text-xs text-muted-foreground tabular-nums">{fmtShort.format(d.date)}</p>
+                {(() => {
+                  const practice = practiceOn(practices, d.date, null)
+                  return practice && <PracticeDayBadge practice={practice} />
+                })()}
               </div>
             )
           })}
@@ -471,7 +508,14 @@ function WeekGrid({
                   key={d.day}
                   className={cn('p-2 border-l border-border', isToday && 'bg-primary/[0.04]')}
                 >
-                  <LessonCell entries={cellIndex.get(`${d.day}:${b.slot}`) ?? []} />
+                  {(() => {
+                    const practice = practiceOn(practices, d.date, b.slot)
+                    return practice ? (
+                      <PracticeSlot practice={practice} />
+                    ) : (
+                      <LessonCell entries={cellIndex.get(`${d.day}:${b.slot}`) ?? []} />
+                    )
+                  })()}
                 </div>
               )
             })}
@@ -516,17 +560,25 @@ function DayView({
   selectedDay,
   onSelectDay,
   cellIndex,
+  practices,
 }: {
   weekDates: { day: number; long: string; date: Date }[]
   selectedDay: number
   onSelectDay: (d: number) => void
   cellIndex: Map<string, ScheduleEntryDto[]>
   bells: BellTime[]
+  practices: PracticePeriodDto[]
 }) {
-  const lessons = bells.map((b) => ({
-    bell: b,
-    entries: cellIndex.get(`${selectedDay}:${b.slot}`) ?? [],
-  })).filter((l) => l.entries.length > 0)
+  const selectedDate = weekDates.find((d) => d.day === selectedDay)?.date
+  const dayPractice = selectedDate ? practiceOn(practices, selectedDate, null) : undefined
+  // Пари, які цього дня забирає практика, не показуємо — їх не буде.
+  const lessons = bells
+    .filter((b) => !(selectedDate && practiceOn(practices, selectedDate, b.slot)))
+    .map((b) => ({
+      bell: b,
+      entries: cellIndex.get(`${selectedDay}:${b.slot}`) ?? [],
+    }))
+    .filter((l) => l.entries.length > 0)
 
   return (
     <div>
@@ -549,11 +601,19 @@ function DayView({
         ))}
       </div>
 
+      {dayPractice && (
+        <div className="mb-4 max-w-2xl">
+          <PracticeSlot practice={dayPractice} />
+        </div>
+      )}
+
       {lessons.length === 0 ? (
+        dayPractice ? null : (
         <div className="rounded-2xl border border-border bg-card p-10 flex flex-col items-center gap-2 text-center">
           <span className="text-4xl">🎉</span>
           <p className="font-semibold">Занять немає</p>
         </div>
+        )
       ) : (
         <div className="space-y-3 max-w-2xl">
           {lessons.map(({ bell, entries }) => (

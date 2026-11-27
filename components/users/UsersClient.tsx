@@ -10,7 +10,6 @@ import { UsersTable } from '@/features/admin/components/users-table'
 import {
   DEFAULT_USER_FILTERS,
   getUserDisplayName,
-  type AdminUserDto,
   type UserFilters,
 } from '@/features/admin/types'
 
@@ -24,10 +23,12 @@ function pluralUsers(n: number): string {
 
 export function UsersClient() {
   const [filters, setFilters] = useState<UserFilters>(DEFAULT_USER_FILTERS)
-  const [selected, setSelected] = useState<AdminUserDto | null>(null)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
   const [sheetOpen, setSheetOpen] = useState(false)
 
   const { data: users = [], isLoading } = useAdminUsers()
+  // Беремо користувача зі свіжого списку, щоб картка оновлювалась після змін.
+  const selected = users.find((u) => u.id === selectedId) ?? null
 
   const filtered = useMemo(() => {
     const searchLower = filters.search.toLowerCase()
@@ -64,7 +65,7 @@ export function UsersClient() {
       <UsersTable
         users={filtered}
         isLoading={isLoading}
-        onRowClick={(u) => { setSelected(u); setSheetOpen(true) }}
+        onRowClick={(u) => { setSelectedId(u.id); setSheetOpen(true) }}
       />
 
       <UserDetailSheet user={selected} open={sheetOpen} onClose={() => setSheetOpen(false)} />
