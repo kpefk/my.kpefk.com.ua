@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Loader2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -80,7 +80,11 @@ export function CreateCurriculumDialog({ open, onClose }: CreateCurriculumDialog
 
   const createCurriculum = useCreateCurriculum()
 
-  useEffect(() => {
+  // Скидання стану при відкритті — під час рендеру, а не в ефекті
+  // (react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes).
+  const [prevOpen, setPrevOpen] = useState(false)
+  if (open !== prevOpen) {
+    setPrevOpen(open)
     if (open) {
       setProgramId('')
       setEducationForm('FULL_TIME')
@@ -89,7 +93,7 @@ export function CreateCurriculumDialog({ open, onClose }: CreateCurriculumDialog
       setStudyDurationMonths('46')
       setTotalEcts('180')
     }
-  }, [open])
+  }
 
   const isValid =
     programId !== '' &&

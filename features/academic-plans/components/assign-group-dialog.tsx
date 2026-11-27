@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { AlertCircle, Loader2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -52,13 +52,17 @@ export function AssignGroupDialog({
 
   const createAssignment = useCreateGroupAssignment()
 
-  useEffect(() => {
+  // Скидання стану при відкритті — під час рендеру, а не в ефекті
+  // (react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes).
+  const [prevOpen, setPrevOpen] = useState(false)
+  if (open !== prevOpen) {
+    setPrevOpen(open)
     if (open) {
       setGroupId('')
       setEffectiveFrom(new Date().toISOString().slice(0, 10))
       setReason('')
     }
-  }, [open])
+  }
 
   // Check if selected group already has an active assignment to a DIFFERENT version
   const existingAssignment = groupId

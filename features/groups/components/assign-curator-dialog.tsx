@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Check, Loader2, Search, X } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -31,13 +31,16 @@ export function AssignCuratorDialog({ group, open, onClose, teachers }: AssignCu
 
   const assignCurator = useAssignCurator()
 
-  // Reset selection when dialog opens
-  useEffect(() => {
+  // Скидання стану при відкритті — під час рендеру, а не в ефекті
+  // (react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes).
+  const [prevOpen, setPrevOpen] = useState(false)
+  if (open !== prevOpen) {
+    setPrevOpen(open)
     if (open) {
       setSearch('')
       setSelectedTeacherId(null)
     }
-  }, [open])
+  }
 
   if (!group) return null
 

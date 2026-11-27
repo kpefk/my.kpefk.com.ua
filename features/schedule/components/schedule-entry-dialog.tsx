@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Pin, Trash2, Users } from 'lucide-react'
 
 import {
@@ -129,39 +129,51 @@ export function ScheduleEntryDialog({
   // Для редагування — номер підгрупи цього конкретного заняття.
   const [editSubgroup, setEditSubgroup] = useState<string>(NO_SUBGROUP)
 
-  // Ініціалізація при відкритті.
-  useEffect(() => {
-    if (!open) return
-    if (entry) {
-      setTermId(entry.curriculumComponentTermId)
-      setLessonType(entry.lessonType)
-      setDayOfWeek(entry.dayOfWeek)
-      setSlotNumber(entry.slotNumber)
-      setWeekParity(entry.weekParity)
-      setSaturdayFrom(entry.dateFrom ?? defaultSaturday ?? '')
-      setSaturdayTo(entry.dateTo)
-      setSaturdayMode(
-        !entry.dateTo ? 'toEnd' : entry.dateTo === entry.dateFrom ? 'once' : 'range',
-      )
-      setSplitCount(1)
-      setSubTeachers([entry.teacher?.id ?? '', '', ''])
-      setSubRooms([entry.classroom?.id ?? '', '', ''])
-      setEditSubgroup(entry.subgroupNumber ? String(entry.subgroupNumber) : NO_SUBGROUP)
-    } else {
-      setTermId('')
-      setLessonType('LECTURE')
-      setDayOfWeek(defaultDay ?? 1)
-      setSlotNumber(defaultSlot ?? 1)
-      setWeekParity('EVERY')
-      setSaturdayFrom(defaultSaturday ?? '')
-      setSaturdayTo(null)
-      setSaturdayMode('once')
-      setSplitCount(1)
-      setSubTeachers(['', '', ''])
-      setSubRooms(['', '', ''])
-      setEditSubgroup(NO_SUBGROUP)
+  // Скидання стану при відкритті — під час рендеру, а не в ефекті
+  // (react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes).
+  const [prevOpen, setPrevOpen] = useState(false)
+  const [prevEntry, setPrevEntry] = useState(entry)
+  const [prevDefaultDay, setPrevDefaultDay] = useState(defaultDay)
+  const [prevDefaultSlot, setPrevDefaultSlot] = useState(defaultSlot)
+  const [prevDefaultSaturday, setPrevDefaultSaturday] = useState(defaultSaturday)
+  if (open !== prevOpen || entry !== prevEntry || defaultDay !== prevDefaultDay || defaultSlot !== prevDefaultSlot || defaultSaturday !== prevDefaultSaturday) {
+    setPrevOpen(open)
+    setPrevEntry(entry)
+    setPrevDefaultDay(defaultDay)
+    setPrevDefaultSlot(defaultSlot)
+    setPrevDefaultSaturday(defaultSaturday)
+    if (open) {
+      if (entry) {
+        setTermId(entry.curriculumComponentTermId)
+        setLessonType(entry.lessonType)
+        setDayOfWeek(entry.dayOfWeek)
+        setSlotNumber(entry.slotNumber)
+        setWeekParity(entry.weekParity)
+        setSaturdayFrom(entry.dateFrom ?? defaultSaturday ?? '')
+        setSaturdayTo(entry.dateTo)
+        setSaturdayMode(
+          !entry.dateTo ? 'toEnd' : entry.dateTo === entry.dateFrom ? 'once' : 'range',
+        )
+        setSplitCount(1)
+        setSubTeachers([entry.teacher?.id ?? '', '', ''])
+        setSubRooms([entry.classroom?.id ?? '', '', ''])
+        setEditSubgroup(entry.subgroupNumber ? String(entry.subgroupNumber) : NO_SUBGROUP)
+      } else {
+        setTermId('')
+        setLessonType('LECTURE')
+        setDayOfWeek(defaultDay ?? 1)
+        setSlotNumber(defaultSlot ?? 1)
+        setWeekParity('EVERY')
+        setSaturdayFrom(defaultSaturday ?? '')
+        setSaturdayTo(null)
+        setSaturdayMode('once')
+        setSplitCount(1)
+        setSubTeachers(['', '', ''])
+        setSubRooms(['', '', ''])
+        setEditSubgroup(NO_SUBGROUP)
+      }
     }
-  }, [open, entry, defaultDay, defaultSlot, defaultSaturday])
+  }
 
   const subjectOptions: ComboboxOption[] = subjects.map((s) => ({
     id: s.curriculumComponentTermId,

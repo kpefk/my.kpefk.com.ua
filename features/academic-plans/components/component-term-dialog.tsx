@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -76,7 +76,13 @@ export function ComponentTermDialog({
     initialData?.hasCourseProject ?? false,
   )
 
-  useEffect(() => {
+  // Скидання стану при відкритті — під час рендеру, а не в ефекті
+  // (react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes).
+  const [prevOpen, setPrevOpen] = useState(false)
+  const [prevInitialData, setPrevInitialData] = useState(initialData)
+  if (open !== prevOpen || initialData !== prevInitialData) {
+    setPrevOpen(open)
+    setPrevInitialData(initialData)
     if (open) {
       setHours(initialData ? String(initialData.hours) : '')
       setHoursPerWeek(initialData?.hoursPerWeek != null ? String(initialData.hoursPerWeek) : '')
@@ -84,7 +90,7 @@ export function ComponentTermDialog({
       setHasCourseWork(initialData?.hasCourseWork ?? false)
       setHasCourseProject(initialData?.hasCourseProject ?? false)
     }
-  }, [open, initialData])
+  }
 
   const hoursVal = parseInt(hours, 10)
   const hpwVal = parseInt(hoursPerWeek, 10)

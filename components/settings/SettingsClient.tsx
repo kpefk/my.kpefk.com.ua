@@ -1,10 +1,10 @@
 'use client'
 
-import { useEffect, useState } from 'react'
 import { Moon, Sun, Monitor } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/store/auth.store'
+import { useMounted } from '@/hooks/use-mounted'
 
 const THEMES = [
   { value: 'light', label: 'Світла', icon: Sun },
@@ -14,10 +14,8 @@ const THEMES = [
 
 export function SettingsClient() {
   const { theme, setTheme } = useTheme()
-  const [mounted, setMounted] = useState(false)
+  const mounted = useMounted()
   const user = useAuthStore((s) => s.user)
-
-  useEffect(() => { setMounted(true) }, [])
 
   return (
     <div className="max-w-2xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">

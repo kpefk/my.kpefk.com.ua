@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Loader2, Settings2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -26,12 +26,15 @@ export function GradeWeightSettingsDialog() {
   const [currentWeight, setCurrentWeight] = useState('60')
   const [examWeight, setExamWeight] = useState('40')
 
-  useEffect(() => {
+  // Синхронізація з сервером при надходженні даних — під час рендеру, а не в ефекті.
+  const [syncedWeights, setSyncedWeights] = useState<typeof weights>(undefined)
+  if (weights !== syncedWeights) {
+    setSyncedWeights(weights)
     if (weights) {
       setCurrentWeight(String(weights.currentWeight))
       setExamWeight(String(weights.examWeight))
     }
-  }, [weights])
+  }
 
   const sum = (Number(currentWeight) || 0) + (Number(examWeight) || 0)
   const canSave = sum === 100

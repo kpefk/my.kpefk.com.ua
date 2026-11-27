@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Loader2 } from 'lucide-react'
 
 import {
@@ -32,13 +32,16 @@ export function ScheduleSettingsDialog({ open, onOpenChange }: Props) {
   const [partTime, setPartTime] = useState('')
   const [homeroomCounts, setHomeroomCounts] = useState(false)
 
-  useEffect(() => {
+  // Синхронізація з сервером при надходженні даних — під час рендеру, а не в ефекті.
+  const [syncedData, setSyncedData] = useState<typeof data>(undefined)
+  if (data !== syncedData) {
+    setSyncedData(data)
     if (data) {
       setFullTime(String(data.maxPairsFullTime))
       setPartTime(data.maxPairsPartTime == null ? '' : String(data.maxPairsPartTime))
       setHomeroomCounts(data.homeroomCountsToLimit)
     }
-  }, [data])
+  }
 
   function save() {
     updateMut.mutate(

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   AlignLeft,
   ArrowDown,
@@ -149,31 +149,37 @@ export function SurveyBuilderDialog({
   const updateMut = useUpdateSurvey()
   const setQuestionsMut = useSetSurveyQuestions()
 
-  useEffect(() => {
-    if (!open) return
+  // Скидання стану при відкритті — під час рендеру, а не в ефекті
+  // (react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes).
+  const [prevOpen, setPrevOpen] = useState(false)
+  const [prevSurvey, setPrevSurvey] = useState(survey)
+  if (open !== prevOpen || survey !== prevSurvey) {
+    setPrevOpen(open)
+    setPrevSurvey(survey)
+    if (open) {
+      setTab('basics')
+      setTitle(survey?.title ?? '')
+      setDescription(survey?.description ?? '')
+      setIsAnonymous(survey?.isAnonymous ?? true)
+      setGroupIds(new Set(survey?.targetGroups.map((target) => target.groupId) ?? []))
 
-    setTab('basics')
-    setTitle(survey?.title ?? '')
-    setDescription(survey?.description ?? '')
-    setIsAnonymous(survey?.isAnonymous ?? true)
-    setGroupIds(new Set(survey?.targetGroups.map((target) => target.groupId) ?? []))
-
-    setQuestions(
-      survey?.questions.map((question) => ({
-        text: question.text,
-        type: question.type,
-        required: question.required,
-        options:
-          question.options.length > 0
-            ? question.options.map((option) => option.text)
-            : ['', ''],
-        scaleMin: question.scaleMin ?? 1,
-        scaleMax: question.scaleMax ?? 5,
-        scaleMinLabel: question.scaleMinLabel ?? '',
-        scaleMaxLabel: question.scaleMaxLabel ?? '',
-      })) ?? [],
-    )
-  }, [open, survey])
+      setQuestions(
+        survey?.questions.map((question) => ({
+          text: question.text,
+          type: question.type,
+          required: question.required,
+          options:
+            question.options.length > 0
+              ? question.options.map((option) => option.text)
+              : ['', ''],
+          scaleMin: question.scaleMin ?? 1,
+          scaleMax: question.scaleMax ?? 5,
+          scaleMinLabel: question.scaleMinLabel ?? '',
+          scaleMaxLabel: question.scaleMaxLabel ?? '',
+        })) ?? [],
+      )
+    }
+  }
 
   const pending =
     createMut.isPending || updateMut.isPending || setQuestionsMut.isPending

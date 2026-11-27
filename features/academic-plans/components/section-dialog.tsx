@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -74,13 +74,19 @@ export function SectionDialog({
     initialData?.sectionType ?? 'GENERAL_COMPETENCY',
   )
 
-  useEffect(() => {
+  // Скидання стану при відкритті — під час рендеру, а не в ефекті
+  // (react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes).
+  const [prevOpen, setPrevOpen] = useState(false)
+  const [prevInitialData, setPrevInitialData] = useState(initialData)
+  if (open !== prevOpen || initialData !== prevInitialData) {
+    setPrevOpen(open)
+    setPrevInitialData(initialData)
     if (open) {
       setName(initialData?.name ?? '')
       setCode(initialData?.code ?? '')
       setSectionType(initialData?.sectionType ?? 'GENERAL_COMPETENCY')
     }
-  }, [open, initialData])
+  }
 
   const handleSubmit = () => {
     if (!name.trim()) return

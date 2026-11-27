@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { Check, Copy, FileUp, Save } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -178,13 +178,17 @@ export function TemplateEditorSheet({ templateId, onOpenChange }: Props) {
   const [specialtyCode, setSpecialtyCode] = useState('')
   const [variant, setVariant] = useState<DiplomaVariant>('DIPLOMA_PROJECT')
 
-  useEffect(() => {
-    if (!template) return
-    setName(template.name)
-    setSpecialtyName(template.specialtyName ?? '')
-    setSpecialtyCode(template.specialtyCode ?? '')
-    setVariant(template.variant)
-  }, [template])
+  // Синхронізація форми з завантаженим шаблоном — під час рендеру, а не в ефекті.
+  const [syncedTemplate, setSyncedTemplate] = useState<typeof template>(undefined)
+  if (template !== syncedTemplate) {
+    setSyncedTemplate(template)
+    if (template) {
+      setName(template.name)
+      setSpecialtyName(template.specialtyName ?? '')
+      setSpecialtyCode(template.specialtyCode ?? '')
+      setVariant(template.variant)
+    }
+  }
 
   function saveMeta() {
     if (!template) return

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Check, Loader2, Plus, Trash2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -107,22 +107,27 @@ export function MobilityDialog({ open, onClose }: MobilityDialogProps) {
     [workingCurriculum],
   )
 
-  useEffect(() => {
-    if (!open) return
-    setStudentId('')
-    setStudentSearch('')
-    setDirection('OUTBOUND')
-    setPartnerInstitutionName('')
-    setCountry('')
-    setPeriodFrom('')
-    setPeriodTo('')
-    setAgreementNumber('')
-    setAgreementDate('')
-    setProtocolNumber('')
-    setProtocolDate('')
-    setNotes('')
-    setItems([emptyItem()])
-  }, [open])
+  // Скидання стану при відкритті — під час рендеру, а не в ефекті
+  // (react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes).
+  const [prevOpen, setPrevOpen] = useState(false)
+  if (open !== prevOpen) {
+    setPrevOpen(open)
+    if (open) {
+      setStudentId('')
+      setStudentSearch('')
+      setDirection('OUTBOUND')
+      setPartnerInstitutionName('')
+      setCountry('')
+      setPeriodFrom('')
+      setPeriodTo('')
+      setAgreementNumber('')
+      setAgreementDate('')
+      setProtocolNumber('')
+      setProtocolDate('')
+      setNotes('')
+      setItems([emptyItem()])
+    }
+  }
 
   const filteredStudents = useMemo(() => {
     const q = studentSearch.trim().toLowerCase()
