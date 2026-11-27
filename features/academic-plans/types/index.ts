@@ -320,6 +320,8 @@ export interface WorkingComponentTermDto {
     controlForm: TermControlForm | null
     hasCourseWork: boolean
     hasCourseProject: boolean
+    /** Не null — семестр доданий РНП, у затвердженому навчальному плані його немає. */
+    addedByWorkingCurriculumId: string | null
     component: {
       id: string
       code: string | null
@@ -348,6 +350,10 @@ export interface WorkingComponentTermDto {
   practiceDurationWeeks: string | null
   /** Кількість членів комісії захисту дипломних робіт (Наказ МОН №686, п.20). */
   diplomaCommitteeSize: number
+  // ── Відхилення РНП від навчального плану (null — як у плані) ────────────────
+  ects: string | null
+  controlForm: TermControlForm | null
+  displayName: string | null
 }
 
 // ─── Filters ──────────────────────────────────────────────────────────────────
@@ -459,4 +465,24 @@ export function getLatestActiveVersion(
   const published = versions.filter((v) => v.isPublished && !v.deprecatedAt)
   if (published.length === 0) return null
   return published.reduce((a, b) => (a.versionNumber > b.versionNumber ? a : b))
+}
+
+// ─── РНП: значення з урахуванням відхилень від навчального плану ─────────────
+// РНП щороку уточнює план (Наказ МОН №510, п. 5.14): кредити, форма контролю й
+// назва рядка РНП можуть відрізнятися від плану, а деяких семестрів у плані немає.
+
+export function workingTermEcts(t: WorkingComponentTermDto): number {
+  return parseFloat(t.ects ?? t.componentTerm.ects)
+}
+
+export function workingTermControlForm(t: WorkingComponentTermDto): TermControlForm | null {
+  return t.controlForm ?? t.componentTerm.controlForm
+}
+
+export function workingTermName(t: WorkingComponentTermDto): string {
+  return t.displayName ?? t.componentTerm.component.name
+}
+
+export function isAddedByWorkingCurriculum(t: WorkingComponentTermDto): boolean {
+  return t.componentTerm.addedByWorkingCurriculumId !== null
 }

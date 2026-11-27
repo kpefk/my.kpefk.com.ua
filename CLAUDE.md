@@ -62,7 +62,7 @@
 - **`(pages)/layout.tsx` is a client component** — it calls `useMe()` on mount to verify the session and redirects to `/sign-in` on failure. This is the auth gate for all protected pages.
 - **No `middleware.ts`.** Auth protection is entirely client-side.
 - **No server actions.** No `'use server'` directive anywhere in the codebase.
-- **No route handlers** (`app/api/` does not exist).
+- **No route handlers** (`app/api/` does not exist). Single deliberate exception: `app/healthz/route.ts` — the liveness probe for Docker/Dokploy; it returns `{ status: 'ok' }`, never calls the backend and returns no data.
 - **Security headers** are set in `next.config.ts` via `headers()` — do not remove them.
 - **Dynamic routes:** `/profile/[id]` for user profiles by ID.
 

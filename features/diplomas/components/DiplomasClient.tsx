@@ -263,7 +263,7 @@ export function DiplomasClient() {
                         </span>
                       </span>
                     ) : (
-                      <Badge variant="outline" className="text-amber-600 border-amber-400/50">
+                      <Badge variant="warning">
                         без шаблону
                       </Badge>
                     )}

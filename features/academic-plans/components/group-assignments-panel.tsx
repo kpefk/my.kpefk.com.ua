@@ -64,7 +64,7 @@ function AssignmentRow({
       {/* Status */}
       <TableCell>
         {assignment.isActive ? (
-          <Badge className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 text-xs">
+          <Badge variant="success" className="text-xs">
             Активне
           </Badge>
         ) : (

@@ -92,6 +92,14 @@ export interface MyTeacherLoadDto {
   teachingHoursLimit: number
   teachingHoursExceeded: boolean
   disciplineCount: number
+  /** Квота керівництва дипломами на рік, null — не встановлена або рік не задано. */
+  diplomaQuota: number | null
+  /** Планові години керівництва дипломами: quota × 16, доки факту менше за план. */
+  diplomaHoursPlanned: number
+  /** Фактичні години керівництва дипломами (реальні призначення студентів). */
+  diplomaHoursActual: number
+  /** Години рецензування кваліфікаційних робіт з тарифікації. */
+  diplomaReviewHours: number
   plans: MyLoadPlanDto[]
 }
 
@@ -104,6 +112,14 @@ export interface AllTeachersLoadRowDto {
   teachingHoursExceeded: boolean
   disciplineCount: number
   workingCurriculumCount: number
+  /** Квота керівництва дипломами на рік, null — не встановлена. */
+  diplomaQuota: number | null
+  /** Планові години керівництва дипломами: quota × 16, доки факту менше за план. */
+  diplomaHoursPlanned: number
+  /** Фактичні години керівництва дипломами (реальні призначення студентів). */
+  diplomaHoursActual: number
+  /** Години рецензування кваліфікаційних робіт з тарифікації. */
+  diplomaReviewHours: number
 }
 
 export interface AllTeachersLoadDto {
@@ -171,6 +187,31 @@ export interface DiplomaStudentRowDto {
   studentId: string
   studentName: string
   assignments: DiplomaAssignmentDto[]
+}
+
+// ─── Diploma supervision quota (заздалегідь, до реального розподілу в березні) ──
+// Одна квота на (викладач × навчальний рік), не прив'язана до конкретного плану —
+// фіксує, скільки максимум робіт візьме викладач, поки реальний розподіл студентів
+// невідомий (здобувачі обирають керівника лише в березні).
+
+export interface DiplomaQuotaRowDto {
+  id: string
+  teacherId: string
+  teacherName: string
+  rate: number
+  academicYear: string
+  maxSupervisions: number
+  /** Скільки студентів реально вже призначено цьому викладачу роллю SUPERVISOR. */
+  assignedCount: number
+  notes: string | null
+  updatedAt: string
+}
+
+export interface UpsertDiplomaQuotaPayload {
+  teacherId: string
+  academicYear: string
+  maxSupervisions: number
+  notes?: string
 }
 
 /** Компактна відповідь про викладача (вкладена в assignment DTO) */
@@ -279,4 +320,165 @@ export function teacherRefShortName(t: Pick<TeacherRefDto, 'lastName' | 'firstNa
   const i = t.firstName[0] ?? ''
   const p = t.middleName?.[0] ?? ''
   return `${t.lastName} ${i}.${p ? `${p}.` : ''}`.trim()
+}
+
+// ─── Імпорт тарифікації (.xlsx) ───────────────────────────────────────────────
+// Дзеркало backend `teacher-load-import.types.ts`. Години з файлу не
+// імпортуються — лише «хто що веде»; години система рахує сама.
+
+export type TariffMatchStatus =
+  | 'MATCHED'
+  | 'ALREADY_ASSIGNED'
+  | 'CONFLICT'
+  | 'SUBGROUPS'
+  | 'SHARED'
+  | 'SECONDARY'
+  | 'AMBIGUOUS'
+  | 'TEACHER_NOT_FOUND'
+  | 'VACANT'
+  | 'GROUP_NOT_FOUND'
+  | 'NO_WORKING_CURRICULUM'
+  | 'NON_CURRICULUM'
+  | 'DIPLOMA_SUPERVISION'
+  | 'DIPLOMA_REVIEW'
+  | 'DIPLOMA_COMMITTEE'
+  | 'DIPLOMA_CONSULTATION'
+  | 'UNMATCHED'
+
+export type TariffTeacherRole = 'MAIN' | 'PRACTICE' | 'MINOR'
+export type TariffOverrideLessonType = 'PRACTICE' | 'LAB'
+
+export interface TariffCandidate {
+  assignmentId: string
+  workingCurriculumId: string
+  componentName: string
+  semesterNumber: number
+  /** null = потоковий запис на всі групи РНП. */
+  groupName: string | null
+  currentTeacherId: string | null
+  currentTeacherName: string | null
+  isConfirmed: boolean
+}
+
+export interface TariffLessonOverride {
+  assignmentId: string
+  lessonTypes: TariffOverrideLessonType[]
+}
+
+export interface TariffPreviewRow {
+  sourceRow: number
+  rawTeacherName: string
+  lastName: string | null
+  firstName: string | null
+  middleName: string | null
+  subjectName: string
+  groupTokens: string[]
+  studyForm: string | null
+  hours: { auditory: number; practical: number; lab: number; total: number }
+  status: TariffMatchStatus
+  role: TariffTeacherRole
+  matchedTeacherId: string | null
+  matchedTeacherName: string | null
+  candidates: TariffCandidate[]
+  selectedAssignmentIds: string[]
+  lessonOverrides: TariffLessonOverride[]
+  /** Розкладки по підгрупах/групах, у яких бере участь рядок (id з preview.splits). */
+  splitIds: string[]
+  notes: string[]
+}
+
+export interface TariffSplitTeacher {
+  teacherId: string
+  teacherName: string
+  sourceRow: number
+}
+
+/**
+ * Розкладка ОК-семестру між кількома викладачами: однакові групи → підгрупи,
+ * різні групи → практичні «по групах». Порядок teachers = номер підгрупи.
+ */
+export interface TariffSplitPlan {
+  id: string
+  workingCurriculumId: string
+  componentTermId: string
+  componentName: string
+  semesterNumber: number
+  practicePerGroup: boolean
+  subgroupCount: number
+  changesWorkingCurriculum: boolean
+  isApplied: boolean
+  streamTeacher: TariffSplitTeacher | null
+  groups: { groupId: string; groupName: string; teachers: TariffSplitTeacher[] }[]
+}
+
+export type TariffDiplomaChange = 'NEW' | 'SAME' | 'DIFFERENT'
+
+/** Дипломне навантаження викладача з тарифікації: квота керівництва й години рецензування. */
+export interface TariffDiplomaPlan {
+  teacherId: string
+  teacherName: string
+  sourceRows: number[]
+  supervision: {
+    hours: number
+    /** ceil(години / 16): «до 16 год на студента» (Наказ МОН №686, п.20). */
+    proposedQuota: number
+    currentQuota: number | null
+    assignedCount: number
+    change: TariffDiplomaChange
+  } | null
+  review: {
+    hours: number
+    currentHours: number | null
+    change: TariffDiplomaChange
+  } | null
+  /** Лише довідково: години комісії система рахує сама з РНП. */
+  committeeHours: number
+  /** Лише довідково: консультанти ділять з керівником спільні 16 год на студента. */
+  consultationHours: number
+  warnings: string[]
+}
+
+export interface TeacherLoadImportPreview {
+  academicYear: string
+  sourceFile: string
+  rows: TariffPreviewRow[]
+  splits: TariffSplitPlan[]
+  diplomaPlans: TariffDiplomaPlan[]
+  warnings: string[]
+  summary: { total: number; byStatus: Record<TariffMatchStatus, number> }
+}
+
+export interface TeacherLoadImportCommitPayload {
+  resolutions: { sourceRow: number; assignmentId: string; teacherId: string }[]
+  lessonOverrides: {
+    sourceRow: number
+    assignmentId: string
+    teacherId: string
+    lessonTypes: TariffOverrideLessonType[]
+  }[]
+  splits: {
+    workingCurriculumId: string
+    componentTermId: string
+    practicePerGroup: boolean
+    subgroupCount: number
+    streamTeacherId?: string
+    groups: { groupId: string; teacherIds: string[] }[]
+    sourceRows: number[]
+  }[]
+  academicYear?: string
+  diplomaPlans?: {
+    teacherId: string
+    maxSupervisions?: number
+    reviewHours?: number
+    sourceRows: number[]
+  }[]
+}
+
+export interface TeacherLoadImportCommitResult {
+  updated: number
+  lessonsOverridden: number
+  splitsApplied: number
+  diplomaQuotasApplied: number
+  diplomaReviewsApplied: number
+  skipped: { sourceRow: number; assignmentId: string | null; reason: string }[]
 }

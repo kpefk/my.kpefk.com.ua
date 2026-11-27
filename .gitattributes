@@ -1,0 +1,4 @@
+# Файли, що виконуються в Linux-контейнерах, завжди з LF
+# (core.autocrlf=true на Windows інакше конвертує їх у CRLF).
+*.sh text eol=lf
+Dockerfile text eol=lf

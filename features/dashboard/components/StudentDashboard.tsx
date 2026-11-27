@@ -8,12 +8,9 @@ import {
   ClipboardList,
   GraduationCap,
   MessageSquareText,
-  Percent,
-  TrendingUp,
   UserCheck,
 } from 'lucide-react'
 
-import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useStudentSemesterSummary } from '@/features/attendance/api'
 import { useStudentTranscript } from '@/features/grades/api'
@@ -22,8 +19,8 @@ import { useMySurveys } from '@/features/surveys/api'
 import { useProfile } from '@/features/users/api'
 import { cn } from '@/lib/utils'
 
-import { currentAcademicYear, currentSemester } from '../types'
-import { DashboardSection, EmptyHint, QuickLinks, StatCard } from './dashboard-ui'
+import { currentAcademicYear, currentSemester, formatAcademicYear, ukPlural } from '../types'
+import { DashboardSection, EmptyHint, PageHeading, QuickLinks, StatCard } from './dashboard-ui'
 
 const QUICK_LINKS = [
   { href: '/schedule', label: 'Розклад занять', icon: CalendarDays },
@@ -75,7 +72,6 @@ export function StudentDashboard({ userId }: { userId: string }) {
   const pendingSurveys = useMemo(() => surveys.filter((s) => !s.completed), [surveys])
 
   const student = profile?.student ?? null
-  const firstName = student?.personFIO?.split(' ')[1] ?? student?.personFIO?.split(' ')[0] ?? null
 
   // Найпроблемніші дисципліни за відвідуваністю
   const worstAttendance = useMemo(
@@ -93,76 +89,60 @@ export function StudentDashboard({ userId }: { userId: string }) {
   )
 
   return (
-    <div className="space-y-5">
-      {/* Привітання + навчальний контекст */}
-      <section className="rounded-2xl border border-border bg-card p-5">
-        {profileLoading ? (
-          <Skeleton className="h-14 w-full" />
-        ) : (
-          <>
-            <h1 className="text-xl font-bold tracking-tight">
-              Вітаємо{firstName ? `, ${firstName}` : ''}!
-            </h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              {[
-                student?.groupName ? `Група ${student.groupName}` : null,
-                student?.courseName,
-                student?.fullSpecialityName,
-              ]
-                .filter(Boolean)
-                .join(' · ') || 'Особистий кабінет студента'}
-            </p>
-            <p className="text-xs text-muted-foreground mt-1">
-              {academicYear} н. р. · {semester} семестр
-            </p>
-          </>
-        )}
-      </section>
+    <div className="flex flex-col gap-6">
+      {/* Навчальний контекст */}
+      {profileLoading ? (
+        <Skeleton className="h-14 w-64" />
+      ) : (
+        <PageHeading
+          title={student?.groupName ? `Група ${student.groupName}` : 'Головна'}
+          context={[
+            student?.courseName,
+            student?.fullSpecialityName,
+            `${formatAcademicYear(academicYear)} н. р., ${semester} семестр`,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        />
+      )}
 
       {/* KPI */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard
           label="Середній бал"
           value={gradeStats.average !== null ? gradeStats.average.toFixed(1) : '—'}
-          hint={`${gradeStats.gradedCount} оцінок за рік`}
-          icon={TrendingUp}
+          hint={`${gradeStats.gradedCount} ${ukPlural(gradeStats.gradedCount, ['оцінка', 'оцінки', 'оцінок'])} за рік`}
           href="/grades"
           isLoading={gradesLoading}
         />
         <StatCard
           label="Кредитів ЄКТС"
           value={gradeStats.ects || '—'}
-          hint="за оціненими дисциплінами"
-          icon={GraduationCap}
+          hint="За оціненими дисциплінами"
           href="/grades"
           isLoading={gradesLoading}
         />
         <StatCard
           label="Відвідуваність"
           value={attendanceStats.percent !== null ? `${attendanceStats.percent}%` : '—'}
-          hint={`${attendanceStats.absent} пропусків у семестрі`}
-          icon={Percent}
+          hint={`${attendanceStats.absent} ${ukPlural(attendanceStats.absent, ['пропуск', 'пропуски', 'пропусків'])} у семестрі`}
           href="/attendance"
           isLoading={attendanceLoading}
-          accent={
-            attendanceStats.percent !== null && attendanceStats.percent < 75
-              ? 'text-amber-500'
-              : undefined
+          tone={
+            attendanceStats.percent !== null && attendanceStats.percent < 75 ? 'warning' : 'default'
           }
         />
         <StatCard
           label="Опитувань пройти"
           value={pendingSurveys.length}
-          hint={pendingSurveys.length > 0 ? 'потребують відповіді' : 'усе пройдено'}
-          icon={MessageSquareText}
+          hint={pendingSurveys.length > 0 ? 'Чекають на вашу відповідь' : 'Усе пройдено'}
           href="/surveys"
           isLoading={surveysLoading}
-          accent={pendingSurveys.length > 0 ? 'text-primary' : undefined}
         />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div className="lg:col-span-2 space-y-5">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="flex flex-col gap-6 lg:col-span-2">
           {/* Оцінки */}
           <DashboardSection
             title="Останні оцінки"
@@ -181,7 +161,7 @@ export function StudentDashboard({ userId }: { userId: string }) {
             ) : (
               <ul className="divide-y divide-border">
                 {recentGrades.map((g) => (
-                  <li key={g.id} className="flex items-center gap-3 py-2.5">
+                  <li key={g.id} className="flex items-center gap-4 py-3">
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium truncate">{g.subjectName}</p>
                       <p className="text-xs text-muted-foreground">
@@ -189,9 +169,9 @@ export function StudentDashboard({ userId }: { userId: string }) {
                         {g.controlForm ? ` · ${CONTROL_FORM_LABELS[g.controlForm]}` : ''}
                       </p>
                     </div>
-                    <Badge variant="outline" className="shrink-0 tabular-nums">
+                    <span className="w-8 shrink-0 text-right font-mono text-base font-medium tabular-nums">
                       {g.finalGrade}
-                    </Badge>
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -204,7 +184,7 @@ export function StudentDashboard({ userId }: { userId: string }) {
           </DashboardSection>
         </div>
 
-        <div className="space-y-5">
+        <div className="flex flex-col gap-6">
           {/* Опитування */}
           <DashboardSection
             title="Опитування"
@@ -216,16 +196,16 @@ export function StudentDashboard({ userId }: { userId: string }) {
             ) : pendingSurveys.length === 0 ? (
               <EmptyHint>Немає активних опитувань</EmptyHint>
             ) : (
-              <ul className="space-y-2">
+              <ul className="flex flex-col gap-2">
                 {pendingSurveys.slice(0, 4).map((s) => (
                   <li key={s.id}>
                     <Link
                       href="/surveys"
-                      className="block rounded-xl border border-border px-3 py-2.5 transition-colors hover:bg-accent/40"
+                      className="block rounded-lg border border-border px-3 py-2 transition-colors hover:bg-muted/50"
                     >
                       <p className="text-sm font-medium truncate">{s.title}</p>
                       {s.closesAt && (
-                        <p className="text-xs text-muted-foreground mt-0.5">
+                        <p className="mt-1 text-xs text-muted-foreground tabular-nums">
                           до {new Date(s.closesAt).toLocaleDateString('uk-UA')}
                         </p>
                       )}
@@ -247,14 +227,14 @@ export function StudentDashboard({ userId }: { userId: string }) {
             ) : worstAttendance.length === 0 ? (
               <EmptyHint>Даних про заняття ще немає</EmptyHint>
             ) : (
-              <div className="space-y-3">
+              <div className="flex flex-col gap-3">
                 {worstAttendance.map((d) => (
-                  <div key={d.componentTermId} className="space-y-1">
+                  <div key={d.componentTermId} className="flex flex-col gap-1">
                     <div className="flex items-center justify-between gap-2 text-xs">
                       <span className="truncate text-muted-foreground">{d.subjectName}</span>
                       <span
                         className={cn(
-                          'tabular-nums font-medium shrink-0',
+                          'shrink-0 font-mono tabular-nums',
                           d.attendancePercent < 75 ? 'text-amber-600 dark:text-amber-400' : ''
                         )}
                       >

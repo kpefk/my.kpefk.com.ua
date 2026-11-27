@@ -62,7 +62,7 @@ export function GroupDetailSheet({ group, open, onClose, onAssignCurator }: Grou
             <SheetTitle className="text-lg leading-snug inline-flex items-center gap-2">
               {group.name}
               {isGroupArchived(group) && (
-                <Badge className="bg-slate-200 text-slate-700 dark:bg-slate-700/40 dark:text-slate-300 hover:bg-slate-200 whitespace-nowrap font-normal">
+                <Badge variant="secondary" className="whitespace-nowrap font-normal">
                   Архів
                 </Badge>
               )}

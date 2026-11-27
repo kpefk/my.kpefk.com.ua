@@ -2,7 +2,18 @@ export class ApiError extends Error {
   constructor(
     message: string,
     public statusCode: number,
-    public errors?: string[]
+    public errors?: string[],
+    /**
+     * Сире тіло відповіді з помилкою. Потрібне, коли backend повертає
+     * структуровані деталі понад `message` — наприклад blockingConflicts
+     * при спробі опублікувати розклад із конфліктами.
+     */
+    public details?: unknown,
+    /**
+     * 401 від перевірки облікових даних (вхід, поточний пароль), а не
+     * завершена сесія — UI показує повідомлення бекенду, а не «Сеанс завершився».
+     */
+    public credentialCheck: boolean = false
   ) {
     super(message)
     this.name = 'ApiError'

@@ -18,6 +18,28 @@ function processQueue(error: unknown) {
   failedQueue = []
 }
 
+// Запити, у яких 401 означає «хибні облікові дані», а не «сесія завершилась»:
+// вхід, реєстрація, відновлення пароля, перевірка поточного пароля. Для них не
+// пробуємо refresh і не перекидаємо на /sign-in — інакше сторінка
+// перезавантажується і форма не встигає показати помилку.
+const CREDENTIAL_CHECK_PATHS: readonly string[] = [
+  ENDPOINTS.AUTH.LOGIN,
+  ENDPOINTS.AUTH.REGISTER,
+  ENDPOINTS.PASSWORD_RECOVERY.RESET,
+  ENDPOINTS.USERS.CHANGE_PASSWORD,
+  ENDPOINTS.USERS.REQUEST_EMAIL_CHANGE,
+]
+const CREDENTIAL_CHECK_PREFIXES: readonly string[] = [ENDPOINTS.PASSWORD_RECOVERY.NEW('')]
+
+export function isCredentialCheckRequest(url: string | undefined): boolean {
+  if (!url) return false
+  const path = url.split('?')[0] ?? url
+  return (
+    CREDENTIAL_CHECK_PATHS.includes(path) ||
+    CREDENTIAL_CHECK_PREFIXES.some((prefix) => path.startsWith(prefix))
+  )
+}
+
 export const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000',
   withCredentials: true,
@@ -51,7 +73,7 @@ api.interceptors.response.use(
       : (rawMessage ?? data?.errorMessage ?? 'Сталася невідома помилка')
     const errors = Array.isArray(rawMessage) ? rawMessage : undefined
 
-    if (status === 401 && !originalRequest._retry) {
+    if (status === 401 && !originalRequest._retry && !isCredentialCheckRequest(originalRequest.url)) {
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
           failedQueue.push({ resolve, reject })
@@ -81,7 +103,17 @@ api.interceptors.response.use(
       }
     }
 
-    return Promise.reject(new ApiError(normalizedMessage, status, errors))
+    // `data` передаємо цілком: структуровані деталі помилки (напр.
+    // blockingConflicts при публікації розкладу) інакше губляться тут.
+    return Promise.reject(
+      new ApiError(
+        normalizedMessage,
+        status,
+        errors,
+        data,
+        status === 401 && isCredentialCheckRequest(originalRequest.url)
+      )
+    )
   }
 )
 

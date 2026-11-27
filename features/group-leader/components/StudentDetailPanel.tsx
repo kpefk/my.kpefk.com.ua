@@ -9,9 +9,9 @@ import { ParentInfoForm } from './ParentInfoForm'
 
 function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div>
+    <div className="space-y-1">
       <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="text-sm font-medium">{value ?? <span className="text-muted-foreground">Не заповнено</span>}</p>
+      <p className="text-sm">{value ?? <span className="text-muted-foreground">Не заповнено</span>}</p>
     </div>
   )
 }
@@ -39,7 +39,7 @@ export function StudentDetailPanel({ student, groupId, open, onClose }: StudentD
         className="flex w-full flex-col gap-0 overflow-y-auto p-0 sm:w-[540px] sm:max-w-[540px]"
       >
         <SheetHeader className="border-b px-6 pb-4 pt-6">
-          <SheetTitle className="text-lg">{student.fullName}</SheetTitle>
+          <SheetTitle className="text-lg font-medium">{student.fullName}</SheetTitle>
           <p className="text-sm text-muted-foreground">
             {[student.groupName, student.courseName].filter(Boolean).join(' · ') || '—'}
           </p>
@@ -48,17 +48,18 @@ export function StudentDetailPanel({ student, groupId, open, onClose }: StudentD
         <div className="flex-1 overflow-y-auto px-6 py-5">
           <Tabs defaultValue="personal">
             <TabsList className="mb-5 w-full">
-              <TabsTrigger value="personal" className="flex-1">Особиста</TabsTrigger>
+              <TabsTrigger value="personal" className="flex-1">Особисті дані</TabsTrigger>
               <TabsTrigger value="parents" className="flex-1">Батьки / Опікуни</TabsTrigger>
               <TabsTrigger value="notes" className="flex-1">Нотатки</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="personal" className="grid grid-cols-2 gap-x-4 gap-y-4">
-              <InfoRow label="ПІБ" value={student.fullName} />
+            <TabsContent value="personal" className="grid grid-cols-2 gap-x-4 gap-y-5">
               <InfoRow label="Дата народження" value={birthday} />
               <InfoRow label="Форма навчання" value={student.educationFormName} />
               <InfoRow label="Фінансування" value={student.personEducationPaymentTypeName} />
-              <InfoRow label="Корпоративна пошта" value={student.email} />
+              <div className="col-span-2">
+                <InfoRow label="Корпоративна пошта" value={student.email} />
+              </div>
             </TabsContent>
 
             <TabsContent value="parents">

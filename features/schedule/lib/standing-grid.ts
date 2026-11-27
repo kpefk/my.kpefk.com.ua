@@ -3,7 +3,9 @@
 
 import {
   BELL_TIMES,
+  BELL_TIMES_SHIFT_2,
   HOMEROOM_BELL,
+  HOMEROOM_BELL_SHIFT_2,
   WORKING_DAYS,
   isVisibleOnParity,
   type ScheduleDto,
@@ -11,6 +13,27 @@ import {
 } from '../types'
 
 const ALL_BELLS = [...BELL_TIMES, HOMEROOM_BELL]
+
+/**
+ * Дзвінки для експорту (Фаза 6). Якщо всі групи вивантаження однієї зміни —
+ * беремо її розклад; якщо змішані, час показувати не можна (та сама «2-га пара»
+ * означала б різний час), тож лишаємо самі номери пар.
+ */
+function bellsForExport(schedules: ScheduleDto[]): {
+  bells: typeof ALL_BELLS
+  showTime: boolean
+} {
+  const shifts = new Set(schedules.map((s) => s.shift))
+  if (shifts.size > 1) return { bells: ALL_BELLS, showTime: false }
+  const shift = schedules[0]?.shift ?? 1
+  return {
+    bells:
+      shift === 2
+        ? [...BELL_TIMES_SHIFT_2, HOMEROOM_BELL_SHIFT_2]
+        : ALL_BELLS,
+    showTime: true,
+  }
+}
 
 const WEEKS = ['ODD', 'EVEN'] as const
 
@@ -152,7 +175,8 @@ export async function exportStandingXlsx(
   const TITLE = 1
   const HEADER = 2
   const DATA = TITLE + HEADER
-  const perDay = ALL_BELLS.length * 2
+  const { bells: exportBells, showTime } = bellsForExport(schedules)
+  const perDay = exportBells.length * 2
   const totalRows = DATA + WORKING_DAYS.length * perDay
   const totalCols = 2 + groups.length * 3
 
@@ -185,9 +209,15 @@ export async function exportStandingXlsx(
     aoa[dayStart]![0] = day.long
     merges.push({ s: { r: dayStart, c: 0 }, e: { r: dayStart + perDay - 1, c: 0 } })
 
-    ALL_BELLS.forEach((bell, bi) => {
+    exportBells.forEach((bell, bi) => {
       const pairStart = dayStart + bi * 2
-      aoa[pairStart]![1] = bell.slot <= 4 ? `${bell.start} - ${bell.end}` : `Вих. ${bell.start}`
+      aoa[pairStart]![1] = !showTime
+        ? bell.slot <= 4
+          ? `${bell.slot} пара`
+          : 'Вих. година'
+        : bell.slot <= 4
+          ? `${bell.start} - ${bell.end}`
+          : `Вих. ${bell.start}`
       merges.push({ s: { r: pairStart, c: 1 }, e: { r: pairStart + 1, c: 1 } })
 
       WEEKS.forEach((week, wi) => {
@@ -254,6 +284,7 @@ function nl(s: string): string {
 
 export function printStanding(schedules: ScheduleDto[], title: string): void {
   const groups = buildGroupGrids(schedules)
+  const { bells: exportBells, showTime } = bellsForExport(schedules)
 
   let thead = `<tr><th rowspan="2">День</th><th rowspan="2">Час</th>${groups
     .map((g) => `<th colspan="3">${esc(g.name)}</th>`)
@@ -262,14 +293,20 @@ export function printStanding(schedules: ScheduleDto[], title: string): void {
 
   let tbody = ''
   WORKING_DAYS.forEach((day) => {
-    ALL_BELLS.forEach((bell, bi) => {
+    exportBells.forEach((bell, bi) => {
       WEEKS.forEach((week, wi) => {
         tbody += '<tr>'
         if (bi === 0 && wi === 0) {
-          tbody += `<td rowspan="${ALL_BELLS.length * 2}" class="day">${esc(day.long)}</td>`
+          tbody += `<td rowspan="${exportBells.length * 2}" class="day">${esc(day.long)}</td>`
         }
         if (wi === 0) {
-          const timeLabel = bell.slot <= 4 ? `${bell.start}<br>${bell.end}` : `Вих.<br>${bell.start}`
+          const timeLabel = !showTime
+            ? bell.slot <= 4
+              ? `${bell.slot} пара`
+              : 'Вих.'
+            : bell.slot <= 4
+              ? `${bell.start}<br>${bell.end}`
+              : `Вих.<br>${bell.start}`
           tbody += `<td rowspan="2" class="time">${timeLabel}</td>`
         }
         groups.forEach((g) => {

@@ -4,7 +4,7 @@
 
 [![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-v4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 
 Copyright (C) 2026  Tymchenko Serhii
@@ -75,7 +75,7 @@ See the GNU Affero General Public License for more details.
 |------------|--------|-------------|
 | [Next.js](https://nextjs.org/) | ^16.2.9 | Фреймворк (App Router) |
 | [React](https://react.dev/) | 19.2.4 | Бібліотека UI |
-| [TypeScript](https://typescriptlang.org/) | ^5 | Мова програмування |
+| [TypeScript](https://typescriptlang.org/) | ^6 | Мова програмування |
 | [Tailwind CSS](https://tailwindcss.com/) | ^4 | Стилізація |
 | [shadcn](https://ui.shadcn.com/) + Radix UI | ^4.8.0 | Компоненти |
 | [TanStack Query](https://tanstack.com/query) | ^5 | Серверний стан / отримання даних |
@@ -88,7 +88,7 @@ See the GNU Affero General Public License for more details.
 | [framer-motion](https://www.framer-motion.com/) | ^12 | Анімації |
 | [@dnd-kit](https://dndkit.com/) | ^6/^10 | Drag-and-drop (перевпорядкування фото) |
 | [lucide-react](https://lucide.dev/) | ^1 | Іконки |
-| [xlsx](https://www.npmjs.com/package/xlsx) | ^0.18.5 | Парсинг Excel-файлів |
+| [xlsx-js-style](https://www.npmjs.com/package/xlsx-js-style) | ^1.2.0 | Експорт Excel зі стилями (динамічний імпорт) |
 
 ---
 
@@ -183,8 +183,8 @@ lib/
 
 ## Передумови
 
-- **Node.js** >= 20
-- **npm** (у проєкті є `package-lock.json`)
+- **Node.js** >= 24 (runtime production-образу)
+- **Bun** 1.3.10 — package manager проєкту (`bun.lock`); npm/`package-lock.json` не використовуються
 - **MyKPEFK backend** — працюючий та доступний (без нього автентифікація та отримання даних неможливі)
 - Змінна середовища `NEXT_PUBLIC_API_URL`
 
@@ -192,15 +192,16 @@ lib/
 
 ## Налаштування середовища
 
-Створіть `.env.local` у корені проєкту:
-
-```env
-NEXT_PUBLIC_API_URL=http://localhost:4000
-```
+Скопіюйте `.env.example` у `.env.local`:
 
 | Змінна | Опис |
 |--------|------|
-| `NEXT_PUBLIC_API_URL` | Базова URL-адреса API бекенду MyKPEFK |
+| `NEXT_PUBLIC_API_URL` | Базова URL-адреса API бекенду MyKPEFK (production: `https://backend.kpefk.com.ua`) |
+| `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` | Публічний site key reCAPTCHA v3 |
+| `GOOGLE_SITE_VERIFICATION` | Код Google Search Console (необов'язково) |
+
+Усі три читаються **під час збірки** й вбудовуються у бандл — у Docker/Dokploy
+їх передають як build args (див. [DEPLOYMENT.md](DEPLOYMENT.md)).
 
 Автентифікація базується на куках — токени не зберігаються у фронтенді.
 
@@ -210,23 +211,18 @@ NEXT_PUBLIC_API_URL=http://localhost:4000
 
 ```bash
 # Встановлення залежностей
-npm install
+bun install
 
 # Запуск сервера розробки
-npm run dev
+bun run dev
 # → http://localhost:3000
 
-# Продакшн-збірка
-npm run build
+# Продакшн-збірка (output: 'standalone')
+bun run build
 
-# Запуск продакшн-сервера
-npm start
-
-# Лінтер
-npm run lint
-
-# Перевірка типів (немає окремого скрипту — запускати вручну)
-npx tsc --noEmit
+# Лінтер і перевірка типів
+bun run lint
+bun run typecheck
 ```
 
 Бекенд повинен працювати за адресою `NEXT_PUBLIC_API_URL` для функціонування автентифікації та даних.
@@ -308,11 +304,11 @@ npx tsc --noEmit
 ## Корисні команди
 
 ```bash
-npm run dev          # Сервер розробки (http://localhost:3000)
-npm run build        # Продакшн-збірка
-npm start            # Запуск продакшн-сервера
-npm run lint         # ESLint
-npx tsc --noEmit     # Перевірка типів
+bun run dev          # Сервер розробки (http://localhost:3000)
+bun run build        # Продакшн-збірка (.next/standalone)
+bun run lint         # ESLint
+bun run typecheck    # Перевірка типів
+docker build --build-arg NEXT_PUBLIC_API_URL=https://backend.kpefk.com.ua -t my-kpefk .
 ```
 
 ---

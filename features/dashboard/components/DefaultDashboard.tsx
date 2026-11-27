@@ -19,11 +19,15 @@ import {
   Users,
 } from 'lucide-react'
 
+import { useMyClassroom } from '@/features/classrooms/api'
+import { useMyGroups } from '@/features/group-leader/api'
 import { MyTeacherLoadCard } from '@/features/teacher-load/components/my-teacher-load-card'
 import { USER_ROLE_LABELS, type UserRole } from '@/lib/types/user-role.types'
+import { useUser } from '@/store/auth.store'
 
+import { currentAcademicYear, currentSemester, formatAcademicYear } from '../types'
 import type { QuickLink } from './dashboard-ui'
-import { DashboardSection, QuickLinks } from './dashboard-ui'
+import { DashboardSection, PageHeading, QuickLinks } from './dashboard-ui'
 
 const TEACHER_LINKS: QuickLink[] = [
   { href: '/schedule', label: 'Розклад занять', icon: CalendarDays },
@@ -75,24 +79,34 @@ function linksForRole(role: UserRole): QuickLink[] {
  * Базовий кабінет для ролей, у яких ще немає власного дашборду.
  * Готовий каркас: додаємо роль у `DashboardClient` — і вона отримує свій вигляд.
  */
-export function DefaultDashboard({ role, name }: { role: UserRole; name: string }) {
-  return (
-    <div className="space-y-5">
-      <section className="rounded-2xl border border-border bg-card p-5">
-        <h1 className="text-xl font-bold tracking-tight">Вітаємо, {name}!</h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Ваша роль у системі — {USER_ROLE_LABELS[role].toLowerCase()}.
-        </p>
-      </section>
+export function DefaultDashboard({ role }: { role: UserRole }) {
+  // Персональні розділи показуємо лише тим, за ким закріплено групу / кабінет —
+  // так само, як у сайдбарі.
+  const hasTeacherProfile = useUser()?.teacher != null
+  const { data: groups = [] } = useMyGroups(hasTeacherProfile)
+  const { data: classroom } = useMyClassroom(hasTeacherProfile)
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+  const links = linksForRole(role).filter(link => {
+    if (link.href === '/my-group') return groups.length > 0
+    if (link.href === '/my-classroom') return classroom != null
+    return true
+  })
+
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeading
+        title="Головна"
+        context={`${USER_ROLE_LABELS[role]} · ${formatAcademicYear(currentAcademicYear())} н. р., ${currentSemester()} семестр`}
+      />
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <DashboardSection title="Швидкі переходи">
-            <QuickLinks links={linksForRole(role)} />
+            <QuickLinks links={links} />
           </DashboardSection>
         </div>
 
-        <div className="space-y-5">
+        <div className="flex flex-col gap-6">
           {/* Рендериться лише для викладачів — для інших ролей повертає null */}
           <MyTeacherLoadCard />
         </div>

@@ -23,14 +23,16 @@ const phoneSchema = z
 function Field({
   label,
   error,
+  className,
   children,
 }: {
   label: string
   error?: string
+  className?: string
   children: React.ReactNode
 }) {
   return (
-    <div className="space-y-1">
+    <div className={cn('space-y-1', className)}>
       <Label className="text-xs text-muted-foreground">{label}</Label>
       {children}
       {error && <p className="text-xs text-destructive">{error}</p>}
@@ -41,9 +43,7 @@ function Field({
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="space-y-3">
-      <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-        {title}
-      </h4>
+      <h4 className="text-sm font-medium text-foreground">{title}</h4>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{children}</div>
     </div>
   )
@@ -113,15 +113,13 @@ export function ParentInfoForm({ initial, onSave, isSaving, notesOnly = false }:
         className="space-y-4"
       >
         {isDirty && (
-          <p className="rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-700 dark:bg-amber-950/30 dark:text-amber-400">
-            Є незбережені зміни
-          </p>
+          <p className="text-xs text-muted-foreground">Є незбережені зміни</p>
         )}
         <form.Field name="notes">
           {(field) => (
             <Textarea
               rows={8}
-              placeholder="Нотатки керівника групи (не видно студентам)…"
+              placeholder="Нотатки куратора, студентам не видно"
               value={field.state.value}
               onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => field.handleChange(e.target.value)}
               className="resize-none"
@@ -144,9 +142,7 @@ export function ParentInfoForm({ initial, onSave, isSaving, notesOnly = false }:
       className="space-y-6"
     >
       {isDirty && (
-        <p className="rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-700 dark:bg-amber-950/30 dark:text-amber-400">
-          Є незбережені зміни
-        </p>
+        <p className="text-xs text-muted-foreground">Є незбережені зміни</p>
       )}
 
       <Section title="Мати">
@@ -178,12 +174,11 @@ export function ParentInfoForm({ initial, onSave, isSaving, notesOnly = false }:
         </form.Field>
         <form.Field name="motherWorkplace">
           {(field) => (
-            <Field label="Місце роботи" >
+            <Field label="Місце роботи" className="sm:col-span-2">
               <Input
                 placeholder="ТОВ «…»"
                 value={field.state.value}
                 onChange={(e) => field.handleChange(e.target.value)}
-                className="sm:col-span-2"
               />
             </Field>
           )}
@@ -219,7 +214,7 @@ export function ParentInfoForm({ initial, onSave, isSaving, notesOnly = false }:
         </form.Field>
         <form.Field name="fatherWorkplace">
           {(field) => (
-            <Field label="Місце роботи">
+            <Field label="Місце роботи" className="sm:col-span-2">
               <Input
                 placeholder="ФОП Петренко"
                 value={field.state.value}
@@ -261,7 +256,7 @@ export function ParentInfoForm({ initial, onSave, isSaving, notesOnly = false }:
           {(field) => (
             <Field label="Ступінь спорідненості">
               <Input
-                placeholder="бабуся, дядько…"
+                placeholder="Бабуся, дядько"
                 value={field.state.value}
                 onChange={(e) => field.handleChange(e.target.value)}
               />
@@ -270,9 +265,8 @@ export function ParentInfoForm({ initial, onSave, isSaving, notesOnly = false }:
         </form.Field>
         <form.Field name="guardianWorkplace">
           {(field) => (
-            <Field label="Місце роботи">
+            <Field label="Місце роботи" className="sm:col-span-2">
               <Input
-                placeholder=""
                 value={field.state.value}
                 onChange={(e) => field.handleChange(e.target.value)}
               />

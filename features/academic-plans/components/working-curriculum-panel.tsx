@@ -1,7 +1,7 @@
 'use client'
 
 import { Fragment, useCallback, useEffect, useState } from 'react'
-import { CalendarDays, CheckCircle, Clock, Plus, Trash2, Users } from 'lucide-react'
+import { CalendarDays, CheckCircle, Clock, Pencil, Plus, Trash2, Users } from 'lucide-react'
 
 import {
   AlertDialog,
@@ -28,12 +28,18 @@ import {
 } from '../api'
 import {
   COMPONENT_TYPE_LABELS,
+  isAddedByWorkingCurriculum,
   type ComponentType,
   type ExamFormat,
   type WorkingComponentTermDto,
   type WorkingCurriculumSummaryDto,
+  workingTermControlForm,
+  workingTermEcts,
+  workingTermName,
 } from '../types'
+import { AddWorkingTermDialog } from './add-working-term-dialog'
 import { CreateWorkingCurriculumDialog } from './create-working-curriculum-dialog'
+import { WorkingTermDeviationDialog } from './working-term-deviation-dialog'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -172,6 +178,9 @@ function HourDistributionTable({
 
   // Local draft state: term id → current input values
   const [drafts, setDrafts] = useState<Record<string, DraftRow>>({})
+  // Рядок, для якого відкрито «Відхилення від плану», і діалог «Додати семестр за РНП».
+  const [deviationComponentId, setDeviationComponentId] = useState<string | null>(null)
+  const [addTermOpen, setAddTermOpen] = useState(false)
 
   // Sync: add newly-loaded terms that aren't in drafts yet
   useEffect(() => {
@@ -326,7 +335,7 @@ function HourDistributionTable({
   const semesters = wc.semesterNumbers
   const nSems = semesters.length
   const totalCanonical = sorted.reduce((s, t) => s + t.componentTerm.hours, 0)
-  const totalEctsAll = sorted.reduce((s, t) => s + parseFloat(t.componentTerm.ects), 0)
+  const totalEctsAll = sorted.reduce((s, t) => s + workingTermEcts(t), 0)
 
   const semTotals = new Map<number, SemTotal>(
     semesters.map((s) => [s, { audTotal: 0, lecture: 0, practicalLab: 0, seminar: 0, srsTotal: 0, sprs: 0, prep: 0 }]),
@@ -351,7 +360,10 @@ function HourDistributionTable({
   type ComponentRow = {
     componentId: string
     code: string | null
+    /** Назва з урахуванням РНП */
     name: string
+    /** Назва в навчальному плані */
+    planName: string
     componentType: ComponentType
     termsBySemester: Map<number, WorkingComponentTermDto>
   }
@@ -362,11 +374,13 @@ function HourDistributionTable({
     const existing = rowMap.get(cid)
     if (existing !== undefined) {
       existing.termsBySemester.set(t.componentTerm.semesterNumber, t)
+      if (t.displayName !== null) existing.name = t.displayName
     } else {
       const row: ComponentRow = {
         componentId: cid,
         code: t.componentTerm.component.code,
-        name: t.componentTerm.component.name,
+        name: workingTermName(t),
+        planName: t.componentTerm.component.name,
         componentType: t.componentTerm.component.componentType,
         termsBySemester: new Map([[t.componentTerm.semesterNumber, t]]),
       }
@@ -394,8 +408,27 @@ function HourDistributionTable({
           <span className="flex items-center gap-1"><StatusDot status="partial" /> Частково</span>
           <span className="flex items-center gap-1"><StatusDot status="error" /> Перевищено</span>
           <span className="flex items-center gap-1"><StatusDot status="empty" /> Не заповнено</span>
+          <Button
+            size="sm"
+            variant="outline"
+            className="ml-auto h-6 gap-1 text-[11px]"
+            onClick={() => setAddTermOpen(true)}
+          >
+            <Plus size={12} />
+            Додати семестр за РНП
+          </Button>
         </div>
       )}
+
+      <AddWorkingTermDialog open={addTermOpen} onOpenChange={setAddTermOpen} wc={wc} />
+      <WorkingTermDeviationDialog
+        open={deviationComponentId !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeviationComponentId(null)
+        }}
+        workingCurriculumId={wc.id}
+        terms={sorted.filter((t) => t.componentTerm.component.id === deviationComponentId)}
+      />
 
       {/*
         Left (7): Код | Назва | Екз | Зал | КП/КР | ЄКТС | Год
@@ -560,17 +593,26 @@ function HourDistributionTable({
               return t !== undefined ? [t] : []
             })
 
-            const totalRowEcts = allTerms.reduce((s, t) => s + parseFloat(t.componentTerm.ects), 0)
+            const totalRowEcts = allTerms.reduce((s, t) => s + workingTermEcts(t), 0)
             const totalRowHours = allTerms.reduce((s, t) => s + t.componentTerm.hours, 0)
             const ectsDisplay =
               totalRowEcts % 1 === 0 ? String(Math.round(totalRowEcts)) : totalRowEcts.toFixed(1)
 
             const examSems = allTerms
-              .filter((t) => t.componentTerm.controlForm === 'EXAM')
+              .filter((t) => workingTermControlForm(t) === 'EXAM')
               .map((t) => t.componentTerm.semesterNumber)
             const creditSems = allTerms
-              .filter((t) => t.componentTerm.controlForm === 'CREDIT' || t.componentTerm.controlForm === 'GRADED_CREDIT')
+              .filter((t) => {
+                const form = workingTermControlForm(t)
+                return form === 'CREDIT' || form === 'GRADED_CREDIT'
+              })
               .map((t) => t.componentTerm.semesterNumber)
+            const addedSems = allTerms
+              .filter(isAddedByWorkingCurriculum)
+              .map((t) => t.componentTerm.semesterNumber)
+            const deviates =
+              addedSems.length > 0 ||
+              allTerms.some((t) => t.ects !== null || t.controlForm !== null || t.displayName !== null)
             const courseSems = allTerms
               .filter((t) => t.componentTerm.hasCourseWork || t.componentTerm.hasCourseProject)
               .map((t) => t.componentTerm.semesterNumber)
@@ -595,12 +637,40 @@ function HourDistributionTable({
                   {row.code ?? ''}
                 </td>
                 <td className="border border-border px-1.5 py-1.5 align-middle w-[120px] min-w-[120px]">
-                  {row.name}
-                  {row.componentType !== 'DISCIPLINE' && (
-                    <span className="text-[10px] text-muted-foreground italic ml-1">
-                      ({COMPONENT_TYPE_LABELS[row.componentType]})
-                    </span>
-                  )}
+                  <div className="flex items-start gap-1">
+                    <div className="flex-1 min-w-0">
+                      {row.name}
+                      {row.componentType !== 'DISCIPLINE' && (
+                        <span className="text-[10px] text-muted-foreground italic ml-1">
+                          ({COMPONENT_TYPE_LABELS[row.componentType]})
+                        </span>
+                      )}
+                      {row.name !== row.planName && (
+                        <div className="text-[10px] text-muted-foreground">у плані: {row.planName}</div>
+                      )}
+                      {addedSems.length > 0 && (
+                        <div
+                          className="text-[10px] text-amber-700 dark:text-amber-400"
+                          title="Цих семестрів немає в затвердженому навчальному плані — їх передбачає РНП"
+                        >
+                          сем. {addedSems.join(', ')} — лише в РНП
+                        </div>
+                      )}
+                    </div>
+                    {!isReadOnly && (
+                      <button
+                        type="button"
+                        onClick={() => setDeviationComponentId(row.componentId)}
+                        title="Відхилення від навчального плану: кредити, контроль, назва"
+                        className={cn(
+                          'shrink-0 rounded p-0.5 hover:bg-muted',
+                          deviates ? 'text-amber-600 dark:text-amber-400' : 'text-muted-foreground/60',
+                        )}
+                      >
+                        <Pencil className="w-3 h-3" />
+                      </button>
+                    )}
+                  </div>
                 </td>
                 <td className="border border-border px-0.5 py-1.5 text-center font-mono align-middle text-muted-foreground">
                   {examSems.join(',')}

@@ -1,10 +1,11 @@
 'use client'
 
 import { useState } from 'react'
-import { BookOpenCheck, Lock } from 'lucide-react'
+import { BookOpenCheck, FileSpreadsheet, Lock } from 'lucide-react'
 
 import { useWorkingCurricula } from '@/features/academic-plans/api'
 import type { WorkingCurriculumSummaryDto } from '@/features/academic-plans/types'
+import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
   Select,
@@ -21,7 +22,9 @@ const ALL_YEARS = 'all'
 
 import { AllTeachersTable } from './all-teachers-table'
 import { AssignmentTable } from './assignment-table'
+import { DiplomaQuotaPanel } from './diploma-quota-panel'
 import { DiplomaSupervisionPanel } from './diploma-supervision-panel'
+import { TariffImportDialog } from './tariff-import-dialog'
 import { TeacherLoadTable } from './teacher-load-table'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -40,12 +43,13 @@ const YEAR_OPTIONS: string[] = Array.from({ length: 6 }, (_, i) => {
   return `${y}-${y + 1}`
 })
 
-type Tab = 'summary' | 'assign' | 'all' | 'diploma'
+type Tab = 'summary' | 'assign' | 'all' | 'diploma' | 'diploma-quota'
 
 const TABS: { id: Tab; label: string; needsWc: boolean }[] = [
   { id: 'assign', label: 'Призначення викладачів', needsWc: true },
   { id: 'summary', label: 'Зведення по плану', needsWc: true },
   { id: 'diploma', label: 'Керівництво дипломними', needsWc: true },
+  { id: 'diploma-quota', label: 'Квоти дипломного керівництва', needsWc: false },
   { id: 'all', label: 'Усі викладачі', needsWc: false },
 ]
 
@@ -58,6 +62,7 @@ export function TeacherLoadPage() {
   const [academicYear, setAcademicYear] = useState<string>('')
   const [selectedWcId, setSelectedWcId] = useState<string>('')
   const [tab, setTab] = useState<Tab>('assign')
+  const [importOpen, setImportOpen] = useState(false)
 
   const { data: workingCurricula = [], isLoading: wcLoading } = useWorkingCurricula(
     academicYear ? { academicYear } : undefined,
@@ -86,20 +91,32 @@ export function TeacherLoadPage() {
     )
   }
 
-  const needsWc = tab !== 'all'
+  const needsWc = tab !== 'all' && tab !== 'diploma-quota'
 
   return (
     <div className="flex flex-col gap-6 p-4 sm:p-6">
       {/* ── Header ── */}
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
-          <BookOpenCheck className="w-6 h-6 text-primary" />
-          Педагогічне навантаження
-        </h1>
-        <p className="text-muted-foreground text-sm mt-0.5">
-          Розподіл годин по викладачах на підставі робочого навчального плану
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
+            <BookOpenCheck className="w-6 h-6 text-primary" />
+            Педагогічне навантаження
+          </h1>
+          <p className="text-muted-foreground text-sm mt-0.5">
+            Розподіл годин по викладачах на підставі робочого навчального плану
+          </p>
+        </div>
+        <Button variant="outline" size="sm" onClick={() => setImportOpen(true)}>
+          <FileSpreadsheet className="w-4 h-4" />
+          Імпорт тарифікації
+        </Button>
       </div>
+
+      <TariffImportDialog
+        open={importOpen}
+        onOpenChange={setImportOpen}
+        defaultAcademicYear={academicYear}
+      />
 
       {/* ── Filters ── */}
       <div className="flex flex-wrap gap-3 items-end">
@@ -171,6 +188,8 @@ export function TeacherLoadPage() {
         <div className="rounded-b-md border-x border-b border-border overflow-hidden">
           {tab === 'all' ? (
             <AllTeachersTable academicYear={academicYear} />
+          ) : tab === 'diploma-quota' ? (
+            <DiplomaQuotaPanel academicYear={academicYear} />
           ) : effectiveWcId === '' ? (
             <div className="flex flex-col items-center justify-center py-16 gap-3 text-center text-muted-foreground">
               <BookOpenCheck className="w-10 h-10 opacity-30" />

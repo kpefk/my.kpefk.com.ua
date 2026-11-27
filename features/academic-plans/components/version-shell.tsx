@@ -2,14 +2,13 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { ArrowLeft, BookText, CalendarDays, GitBranch, Layers } from 'lucide-react'
+import { ArrowLeft, CalendarDays, GitBranch, Layers } from 'lucide-react'
 
-import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ElectiveThresholdBadge } from '@/features/individual-plans/components/ElectiveThresholdBadge'
 import { cn } from '@/lib/utils'
 
-import { formatDate, type CurriculumVersionDetailDto } from '../types'
+import { type CurriculumVersionDetailDto } from '../types'
 
 interface VersionShellProps {
   curriculumId: string
@@ -22,8 +21,27 @@ interface VersionShellProps {
 const TABS = [
   { label: 'Структура', icon: Layers, segment: 'structure' },
   { label: 'Групи', icon: GitBranch, segment: 'groups' },
-  { label: 'Робочий план', icon: CalendarDays, segment: 'working' },
+  { label: 'РНП', icon: CalendarDays, segment: 'working' },
 ] as const
+
+function VersionStatus({ version }: { version: CurriculumVersionDetailDto }) {
+  const tone = !version.isPublished ? 'accent' : version.deprecatedAt ? 'hollow' : 'solid'
+  const label = !version.isPublished ? 'Чернетка' : version.deprecatedAt ? 'Застаріла' : 'Опублікована'
+  return (
+    <span className="inline-flex items-center gap-2 whitespace-nowrap text-sm text-muted-foreground">
+      <span
+        aria-hidden
+        className={cn(
+          'size-2 rounded-full',
+          tone === 'solid' && 'bg-foreground/70',
+          tone === 'accent' && 'bg-primary',
+          tone === 'hollow' && 'border border-muted-foreground/50',
+        )}
+      />
+      {label}
+    </span>
+  )
+}
 
 export function VersionShell({
   curriculumId,
@@ -38,49 +56,27 @@ export function VersionShell({
   return (
     <div className="flex flex-col gap-0">
       {/* Back link */}
-      <div className="px-4 sm:px-6 pt-4 pb-2">
+      <div className="px-4 pt-4 sm:px-6">
         <Link
           href={`/academic-plans/${curriculumId}`}
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+          className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
-          <ArrowLeft size={14} />
-          До навчального плану
+          <ArrowLeft size={16} strokeWidth={1.5} />
+          {version?.curriculum?.program?.name ?? 'Навчальний план'}
         </Link>
       </div>
 
       {/* Version header */}
-      <div className="px-4 sm:px-6 py-3 border-b border-border bg-card">
+      <div className="px-4 pb-4 pt-3 sm:px-6">
         {isLoading ? (
-          <div className="flex flex-col gap-2">
-            <Skeleton className="h-5 w-56" />
-            <Skeleton className="h-4 w-80" />
-          </div>
+          <Skeleton className="h-8 w-64" />
         ) : version ? (
-          <div className="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-4">
-            <div className="flex items-center gap-2 shrink-0">
-              <BookText size={18} className="text-muted-foreground shrink-0" />
-              <span className="font-semibold">
-                {version.curriculum?.program?.name ?? '—'} — версія v{version.versionNumber}
-              </span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-              {/* Status badge */}
-              {version.isPublished && !version.deprecatedAt && (
-                <Badge className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 text-xs">
-                  Опублікований
-                </Badge>
-              )}
-              {version.isPublished && version.deprecatedAt && (
-                <Badge variant="outline" className="text-muted-foreground text-xs">
-                  Застарілий
-                </Badge>
-              )}
-              {!version.isPublished && (
-                <Badge className="bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 text-xs">
-                  Чернетка
-                </Badge>
-              )}
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <h1 className="text-2xl font-medium tracking-tight">
+              Версія <span className="font-mono">v{version.versionNumber}</span>
+            </h1>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <VersionStatus version={version} />
               <ElectiveThresholdBadge versionId={version.id} />
             </div>
           </div>
@@ -88,8 +84,8 @@ export function VersionShell({
       </div>
 
       {/* Tab navigation */}
-      <div className="px-4 sm:px-6 border-b border-border bg-card">
-        <nav className="flex gap-0 -mb-px">
+      <div className="border-b border-border px-4 sm:px-6">
+        <nav aria-label="Розділи версії" className="-mb-px flex">
           {TABS.map(({ label, icon: Icon, segment }) => {
             const href = `${base}/${segment}`
             const isActive = pathname.startsWith(href)
@@ -97,14 +93,15 @@ export function VersionShell({
               <Link
                 key={segment}
                 href={href}
+                aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'inline-flex items-center gap-1.5 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap',
+                  'inline-flex items-center gap-2 whitespace-nowrap border-b-2 px-4 py-3 text-sm font-medium transition-colors',
                   isActive
-                    ? 'border-primary text-primary'
-                    : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border',
+                    ? 'border-foreground text-foreground'
+                    : 'border-transparent text-muted-foreground hover:border-border hover:text-foreground',
                 )}
               >
-                <Icon size={15} />
+                <Icon size={16} strokeWidth={1.5} />
                 {label}
               </Link>
             )

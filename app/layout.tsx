@@ -1,14 +1,24 @@
 import type { Metadata } from 'next'
-import { Fira_Code, Inter } from 'next/font/google'
+import { Fira_Code, Onest, Unbounded } from 'next/font/google'
 import { Providers } from './providers'
 import { Preloader } from '@/components/preloader'
 import { cn } from '@/lib/utils'
 import './globals.css'
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-sans' })
+const onest = Onest({
+	variable: '--font-onest',
+	subsets: ['latin', 'cyrillic'],
+	display: 'swap'
+})
+
+const unbounded = Unbounded({
+	variable: '--font-unbounded',
+	subsets: ['latin', 'cyrillic'],
+	display: 'swap'
+})
 
 const firaCode = Fira_Code({
-	variable: '--font-mono',
+	variable: '--font-fira-code',
 	subsets: ['latin', 'cyrillic'],
 	display: 'swap'
 })
@@ -33,7 +43,7 @@ export const metadata: Metadata = {
 		'успішність студента онлайн'
 	],
 	icons: {
-		icon: 'icons/favicon.ico'
+		icon: '/icons/favicon.ico'
 	},
 	category: 'education',
 	alternates: {
@@ -92,7 +102,7 @@ export default function RootLayout({
 		<html
 			lang='uk'
 			suppressHydrationWarning
-			className={cn('h-full', 'antialiased', firaCode.variable, 'font-sans', inter.variable)}
+			className={cn('h-full', 'antialiased', onest.variable, unbounded.variable, firaCode.variable, 'font-sans')}
 		>
 			<body className='flex min-h-full flex-col'>
 				<Providers>

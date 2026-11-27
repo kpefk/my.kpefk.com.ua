@@ -1,9 +1,9 @@
 'use client'
 
 import { useState } from 'react'
-import { ChevronDown, ChevronUp, Mail, Smartphone, Users } from 'lucide-react'
+import { ChevronDown, ChevronUp, ChevronsUpDown } from 'lucide-react'
 
-import { Badge } from '@/components/ui/badge'
+import { StatusMark } from '@/components/common/status-mark'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
   Table,
@@ -14,7 +14,8 @@ import {
   TableRow,
 } from '@/components/ui/table'
 
-import { USER_ROLE_COLORS, USER_ROLE_LABELS } from '@/lib/types/user-role.types'
+import { USER_ROLE_LABELS } from '@/lib/types/user-role.types'
+import { cn } from '@/lib/utils'
 
 import { getUserDisplayName, type AdminUserDto } from '../types'
 
@@ -30,11 +31,20 @@ interface UsersTableProps {
 }
 
 function SortIcon({ column, sort }: { column: SortState['column']; sort: SortState }) {
-  if (sort.column !== column) return null
+  const cls = 'ml-1 inline align-[-3px]'
+  if (sort.column !== column) {
+    return <ChevronsUpDown size={14} strokeWidth={1.5} className={cn(cls, 'text-muted-foreground/60')} />
+  }
   return sort.direction === 'asc'
-    ? <ChevronUp size={14} className="inline ml-1" />
-    : <ChevronDown size={14} className="inline ml-1" />
+    ? <ChevronUp size={14} strokeWidth={1.5} className={cls} />
+    : <ChevronDown size={14} strokeWidth={1.5} className={cls} />
 }
+
+const TWO_FACTOR_LABELS: Record<string, string> = {
+  TOTP: 'Застосунок',
+  EMAIL: 'Пошта',
+}
+
 
 function sortUsers(users: AdminUserDto[], sort: SortState): AdminUserDto[] {
   if (!sort.column) return users
@@ -84,7 +94,7 @@ export function UsersTable({ users, isLoading, onRowClick }: UsersTableProps) {
             <TableHead className="cursor-pointer select-none" onClick={() => handleSort('isActive')}>
               Статус <SortIcon column="isActive" sort={sort} />
             </TableHead>
-            <TableHead className="text-center">2FA</TableHead>
+            <TableHead>2FA</TableHead>
             <TableHead className="cursor-pointer select-none hidden lg:table-cell" onClick={() => handleSort('createdAt')}>
               Зареєстровано <SortIcon column="createdAt" sort={sort} />
             </TableHead>
@@ -96,10 +106,10 @@ export function UsersTable({ users, isLoading, onRowClick }: UsersTableProps) {
             <TableRow key={i}>
               <TableCell><Skeleton className="h-4 w-44" /></TableCell>
               <TableCell className="hidden md:table-cell"><Skeleton className="h-4 w-36" /></TableCell>
-              <TableCell className="hidden sm:table-cell"><Skeleton className="h-5 w-24 rounded-full" /></TableCell>
+              <TableCell className="hidden sm:table-cell"><Skeleton className="h-4 w-24" /></TableCell>
               <TableCell className="hidden lg:table-cell"><Skeleton className="h-4 w-28" /></TableCell>
-              <TableCell><Skeleton className="h-5 w-20 rounded-full" /></TableCell>
-              <TableCell className="text-center"><Skeleton className="h-4 w-4 mx-auto rounded-full" /></TableCell>
+              <TableCell><Skeleton className="h-4 w-20" /></TableCell>
+              <TableCell><Skeleton className="h-4 w-16" /></TableCell>
               <TableCell className="hidden lg:table-cell"><Skeleton className="h-4 w-20" /></TableCell>
             </TableRow>
           ))}
@@ -107,9 +117,8 @@ export function UsersTable({ users, isLoading, onRowClick }: UsersTableProps) {
           {!isLoading && sorted.length === 0 && (
             <TableRow>
               <TableCell colSpan={7}>
-                <div className="flex flex-col items-center justify-center py-16 gap-3 text-center">
-                  <Users size={48} className="text-muted-foreground/40" />
-                  <p className="font-semibold">Користувачів не знайдено</p>
+                <div className="flex flex-col items-center justify-center gap-1 py-16 text-center">
+                  <p className="text-base font-medium">Користувачів не знайдено</p>
                   <p className="text-sm text-muted-foreground">Спробуйте змінити параметри пошуку</p>
                 </div>
               </TableCell>
@@ -122,43 +131,31 @@ export function UsersTable({ users, isLoading, onRowClick }: UsersTableProps) {
               className="cursor-pointer hover:bg-muted/50 transition-colors"
               onClick={() => onRowClick(user)}
             >
-              <TableCell className="font-medium font-mono text-sm">{user.email}</TableCell>
+              <TableCell className="text-sm">{user.email}</TableCell>
               <TableCell className="text-muted-foreground text-sm hidden md:table-cell">
                 {getUserDisplayName(user) === user.email ? '—' : getUserDisplayName(user)}
               </TableCell>
               <TableCell className="hidden sm:table-cell">
-                <Badge className={`${USER_ROLE_COLORS[user.role]} hover:${USER_ROLE_COLORS[user.role]} whitespace-nowrap`}>
-                  {USER_ROLE_LABELS[user.role]}
-                </Badge>
+                <span className="whitespace-nowrap text-sm">{USER_ROLE_LABELS[user.role]}</span>
               </TableCell>
               <TableCell className="text-muted-foreground text-sm hidden lg:table-cell">
                 {user.student?.groupName ?? user.teacher?.positionName ?? '—'}
               </TableCell>
               <TableCell>
                 {user.isActive ? (
-                  <Badge className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 hover:bg-emerald-100">
-                    Активний
-                  </Badge>
+                  <StatusMark tone="solid">Активний</StatusMark>
                 ) : (
-                  <Badge className="bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 hover:bg-red-100">
-                    Деактивований
-                  </Badge>
+                  <StatusMark tone="destructive">Деактивований</StatusMark>
                 )}
               </TableCell>
-              <TableCell className="text-center">
-                {user.twoFactorMethod === 'TOTP' ? (
-                  <Badge className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 hover:bg-emerald-100 gap-1 text-[10px] px-1.5">
-                    <Smartphone size={10} /> Auth
-                  </Badge>
-                ) : user.twoFactorMethod === 'EMAIL' ? (
-                  <Badge className="bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 hover:bg-blue-100 gap-1 text-[10px] px-1.5">
-                    <Mail size={10} /> Email
-                  </Badge>
+              <TableCell>
+                {TWO_FACTOR_LABELS[user.twoFactorMethod] ? (
+                  <StatusMark tone="solid">{TWO_FACTOR_LABELS[user.twoFactorMethod]}</StatusMark>
                 ) : (
-                  <span className="text-muted-foreground/40 text-xs">—</span>
+                  <StatusMark tone="hollow">Вимкнено</StatusMark>
                 )}
               </TableCell>
-              <TableCell className="text-muted-foreground text-sm hidden lg:table-cell">
+              <TableCell className="hidden text-sm tabular-nums text-muted-foreground lg:table-cell">
                 {new Intl.DateTimeFormat('uk-UA', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(user.createdAt))}
               </TableCell>
             </TableRow>

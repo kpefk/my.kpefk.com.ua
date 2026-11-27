@@ -218,11 +218,11 @@ export function EducationalProgramsTable({
                 {/* Status */}
                 <TableCell>
                   {program.isActive ? (
-                    <Badge className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 hover:bg-emerald-100">
+                    <Badge variant="success">
                       Активна
                     </Badge>
                   ) : (
-                    <Badge className="bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 hover:bg-red-100">
+                    <Badge variant="destructive">
                       Заблокована
                     </Badge>
                   )}

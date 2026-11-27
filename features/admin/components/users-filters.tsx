@@ -56,13 +56,14 @@ export function UsersFilters({ filters, onChange }: UsersFiltersProps) {
       <FilterField label="Пошук">
         <div className="relative">
           <Search
-            size={15}
+            size={16}
+            strokeWidth={1.5}
             className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
           />
           <Input
             value={searchValue}
             onChange={(e) => setSearchValue(e.target.value)}
-            placeholder="Email або ПІБ…"
+            placeholder="Email або ПІБ"
             className="pl-9"
           />
         </div>

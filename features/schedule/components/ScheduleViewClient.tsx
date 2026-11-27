@@ -29,11 +29,16 @@ import type { ScheduleDto } from '../types'
 import { exportStandingXlsx, printStanding } from '../lib/standing-grid'
 import {
   BELL_TIMES,
+  bellsForShift,
   HOMEROOM_BELL,
   LESSON_TYPE_COLOR,
   LESSON_TYPE_LABELS,
   WORKING_DAYS,
+  SATURDAY,
+  SATURDAY_DAY,
+  isActiveOnDate,
   isVisibleOnParity,
+  type BellTime,
   type LessonType,
   type ScheduleEntryDto,
   type WeekParity,
@@ -69,6 +74,11 @@ function addDays(d: Date, n: number): Date {
   const date = new Date(d)
   date.setDate(date.getDate() + n)
   return date
+}
+
+/** Локальна дата → `YYYY-MM-DD`. */
+function toIsoDate(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
 function sameDay(a: Date, b: Date): boolean {
@@ -116,10 +126,8 @@ export function ScheduleViewClient() {
     () => addDays(mondayOf(today), weekOffset * 7),
     [today, weekOffset],
   )
-  const weekDates = useMemo(
-    () => WORKING_DAYS.map((d, i) => ({ ...d, date: addDays(displayedMonday, i) })),
-    [displayedMonday],
-  )
+  // Субота відображуваного тижня: суботні пари прив'язані до дат.
+  const saturdayIso = toIsoDate(addDays(displayedMonday, 5))
 
   const academicYear = academicYearOf(displayedMonday)
   const parity = academicParity(displayedMonday)
@@ -165,7 +173,22 @@ export function ScheduleViewClient() {
     isAllGroups,
   )
   const schedule = response?.schedule ?? null
-  const entries = schedule?.entries ?? []
+  const entries = useMemo(() => schedule?.entries ?? [], [schedule])
+  // Суботній стовпець — лише якщо цієї суботи в групи є пари, щоб у звичайний
+  // тиждень сітка лишалась Пн–Пт.
+  const hasSaturday = entries.some(
+    (e) => e.dayOfWeek === SATURDAY && isActiveOnDate(e, saturdayIso),
+  )
+  const weekDates = useMemo(
+    () =>
+      [...WORKING_DAYS, ...(hasSaturday ? [SATURDAY_DAY] : [])].map((d) => ({
+        ...d,
+        date: addDays(displayedMonday, d.day - 1),
+      })),
+    [displayedMonday, hasSaturday],
+  )
+  // Час пар залежить від зміни групи (Фаза 6).
+  const viewBells = bellsForShift(schedule?.shift ?? 1)
 
   // Розклади всіх груп для поточного сезону (осінь = непарні семестри, весна = парні).
   const allGroupsForSeason = useMemo(
@@ -181,7 +204,9 @@ export function ScheduleViewClient() {
   const cellIndex = useMemo(() => {
     const map = new Map<string, ScheduleEntryDto[]>()
     for (const e of entries) {
-      if (!isVisibleOnParity(e.weekParity, parity)) continue
+      if (e.dayOfWeek === SATURDAY) {
+        if (!isActiveOnDate(e, saturdayIso)) continue
+      } else if (!isVisibleOnParity(e.weekParity, parity)) continue
       const key = `${e.dayOfWeek}:${e.slotNumber}`
       const arr = map.get(key) ?? []
       arr.push(e)
@@ -191,7 +216,7 @@ export function ScheduleViewClient() {
       arr.sort((a, b) => (a.subgroupNumber ?? 0) - (b.subgroupNumber ?? 0))
     }
     return map
-  }, [entries, parity])
+  }, [entries, parity, saturdayIso])
 
   function setParity(target: 'ODD' | 'EVEN') {
     if (target !== parity) setWeekOffset((o) => o + 1)
@@ -225,7 +250,7 @@ export function ScheduleViewClient() {
     printStanding(exportSchedules, exportTitle)
   }
 
-  const weekLabel = `${fmtShort.format(displayedMonday)} – ${fmtShort.format(addDays(displayedMonday, 4))}`
+  const weekLabel = `${fmtShort.format(displayedMonday)} – ${fmtShort.format(addDays(displayedMonday, hasSaturday ? 5 : 4))}`
   const subLabel =
     weekOffset === 0
       ? 'Поточний тиждень'
@@ -372,13 +397,19 @@ export function ScheduleViewClient() {
           </p>
         </div>
       ) : view === 'week' ? (
-        <WeekGrid weekDates={weekDates} today={today} cellIndex={cellIndex} />
+        <WeekGrid
+          weekDates={weekDates}
+          today={today}
+          cellIndex={cellIndex}
+          bells={viewBells}
+        />
       ) : (
         <DayView
           weekDates={weekDates}
           selectedDay={selectedDay}
           onSelectDay={setSelectedDay}
           cellIndex={cellIndex}
+          bells={viewBells}
         />
       )}
     </div>
@@ -388,6 +419,7 @@ export function ScheduleViewClient() {
 // ─── Week grid ─────────────────────────────────────────────────────────────
 
 function WeekGrid({
+  bells,
   weekDates,
   today,
   cellIndex,
@@ -395,12 +427,16 @@ function WeekGrid({
   weekDates: { day: number; long: string; date: Date }[]
   today: Date
   cellIndex: Map<string, ScheduleEntryDto[]>
+  /** Дзвінки зміни цієї групи (Фаза 6). */
+  bells: BellTime[]
 }) {
+  // 5 або 6 днів (субота — коли цього тижня є суботні пари).
+  const cols = { gridTemplateColumns: `88px repeat(${weekDates.length}, minmax(0, 1fr))` }
   return (
     <div className="overflow-x-auto rounded-2xl border border-border">
-      <div className="min-w-[920px]">
+      <div className={weekDates.length > 5 ? 'min-w-[1080px]' : 'min-w-[920px]'}>
         {/* Header */}
-        <div className="grid grid-cols-[88px_repeat(5,1fr)] bg-muted/40 border-b border-border">
+        <div className="grid bg-muted/40 border-b border-border" style={cols}>
           <div className="px-3 py-3 text-xs font-medium text-muted-foreground">Час</div>
           {weekDates.map((d) => {
             const isToday = sameDay(d.date, today)
@@ -420,11 +456,8 @@ function WeekGrid({
         </div>
 
         {/* Rows */}
-        {BELL_TIMES.map((b) => (
-          <div
-            key={b.slot}
-            className="grid grid-cols-[88px_repeat(5,1fr)] border-b border-border"
-          >
+        {bells.map((b) => (
+          <div key={b.slot} className="grid border-b border-border" style={cols}>
             <div className="px-3 py-3 flex flex-col justify-center">
               <span className="text-sm font-bold">{b.slot} пара</span>
               <span className="text-[11px] text-muted-foreground tabular-nums">
@@ -446,7 +479,7 @@ function WeekGrid({
         ))}
 
         {/* Виховна година */}
-        <div className="grid grid-cols-[88px_repeat(5,1fr)] bg-muted/20">
+        <div className="grid bg-muted/20" style={cols}>
           <div className="px-3 py-3 flex flex-col justify-center">
             <span className="text-sm font-bold text-muted-foreground">Вих. год.</span>
             <span className="text-[11px] text-muted-foreground tabular-nums">
@@ -463,7 +496,9 @@ function WeekGrid({
                   isToday && 'bg-primary/[0.04]',
                 )}
               >
-                <span className="text-xs text-muted-foreground/50 italic">Виховна година</span>
+                {d.day !== SATURDAY && (
+                  <span className="text-xs text-muted-foreground/50 italic">Виховна година</span>
+                )}
               </div>
             )
           })}
@@ -476,6 +511,7 @@ function WeekGrid({
 // ─── Day view ──────────────────────────────────────────────────────────────
 
 function DayView({
+  bells,
   weekDates,
   selectedDay,
   onSelectDay,
@@ -485,8 +521,9 @@ function DayView({
   selectedDay: number
   onSelectDay: (d: number) => void
   cellIndex: Map<string, ScheduleEntryDto[]>
+  bells: BellTime[]
 }) {
-  const lessons = BELL_TIMES.map((b) => ({
+  const lessons = bells.map((b) => ({
     bell: b,
     entries: cellIndex.get(`${selectedDay}:${b.slot}`) ?? [],
   })).filter((l) => l.entries.length > 0)

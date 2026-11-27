@@ -54,14 +54,14 @@ function buildSteps(stats: AdminDashboardStats): SetupStep[] {
   return [
     {
       key: 'edbo',
-      title: 'Крок 1. Дані закладу з ЄДЕБО',
+      title: 'Дані закладу з ЄДЕБО',
       tasks: [
         {
           key: 'university',
           icon: Building2,
           title: 'Підтягніть картку закладу',
           description:
-            'Назва, ЄДРПОУ та реквізити керівника — використовуються в дипломах і звітах.',
+            'Назва, ЄДРПОУ та реквізити керівника — використовуються в дипломах і звітах',
           path: 'Про заклад → Синхронізувати з ЄДЕБО',
           href: '/institution',
           done: setup.university > 0,
@@ -81,8 +81,7 @@ function buildSteps(stats: AdminDashboardStats): SetupStep[] {
           key: 'classrooms',
           icon: School,
           title: 'Додайте навчальні кабінети',
-          description:
-            'Потрібні конструктору розкладу: без них заняття нікуди ставити.',
+          description: 'Потрібні конструктору розкладу: без них заняття нікуди ставити',
           path: 'Навчальні кабінети → Додати',
           href: '/classrooms',
           done: setup.classrooms > 0,
@@ -91,7 +90,7 @@ function buildSteps(stats: AdminDashboardStats): SetupStep[] {
     },
     {
       key: 'academic',
-      title: 'Крок 2. Академічна структура',
+      title: 'Академічна структура',
       tasks: [
         {
           key: 'programs',
@@ -102,14 +101,14 @@ function buildSteps(stats: AdminDashboardStats): SetupStep[] {
           path: 'Список ОПП → Додати',
           href: '/educational-programs',
           done: setup.educationalPrograms > 0,
-          note: 'Без нормативного обсягу перевірка плану пропустить звірку зі стандартом і лише попередить.',
+          note: 'Без нормативного обсягу перевірка плану пропустить звірку зі стандартом і лише попередить',
         },
         {
           key: 'curriculum',
           icon: Library,
           title: 'Створіть і опублікуйте навчальний план',
           description:
-            'План складається окремо для кожної ОПП, форми навчання, основи вступу та року вступу.',
+            'План складається окремо для кожної ОПП, форми навчання, основи вступу та року вступу',
           path: 'Навчальні плани → Створити → Версія → Опублікувати',
           href: '/academic-plans',
           done: setup.publishedCurriculumVersions > 0,
@@ -119,8 +118,7 @@ function buildSteps(stats: AdminDashboardStats): SetupStep[] {
           key: 'assignments',
           icon: Users,
           title: "Прив'яжіть групи до версій планів",
-          description:
-            'Саме ця прив’язка визначає, за яким планом навчається кожна група.',
+          description: 'Саме ця прив’язка визначає, за яким планом навчається кожна група',
           path: 'Навчальні плани → Версія → Групи',
           href: '/academic-plans',
           done: setup.groupCurriculumAssignments > 0,
@@ -130,7 +128,7 @@ function buildSteps(stats: AdminDashboardStats): SetupStep[] {
           icon: ClipboardPen,
           title: 'Сформуйте робочі навчальні плани',
           description:
-            'РНП розподіляє години плану по видах занять на конкретний навчальний рік.',
+            'РНП розподіляє години плану по видах занять на конкретний навчальний рік',
           path: 'Навчальні плани → Робочі плани → Створити',
           href: '/academic-plans',
           done: setup.workingCurricula > 0,
@@ -139,14 +137,14 @@ function buildSteps(stats: AdminDashboardStats): SetupStep[] {
     },
     {
       key: 'process',
-      title: 'Крок 3. Навантаження та розклад',
+      title: 'Навантаження та розклад',
       tasks: [
         {
           key: 'load',
           icon: BookOpenCheck,
           title: 'Розподіліть і затвердіть педагогічне навантаження',
           description:
-            'Навантаження генерується з робочого плану за нормами часу, далі підтверджується наказом.',
+            'Навантаження генерується з робочого плану за нормами часу, далі підтверджується наказом',
           path: 'Педагогічне навантаження → Згенерувати → Підтвердити наказом',
           href: '/teacher-load',
           done: setup.confirmedTeacherLoad > 0,
@@ -156,108 +154,137 @@ function buildSteps(stats: AdminDashboardStats): SetupStep[] {
           key: 'schedule',
           icon: CalendarRange,
           title: 'Складіть і опублікуйте розклад',
-          description:
-            'Доки розклад у чернетці, студенти та викладачі його не бачать.',
+          description: 'Доки розклад у чернетці, студенти та викладачі його не бачать',
           path: 'Конструктор розкладу → Згенерувати → Опублікувати',
           href: '/schedule/builder',
           done: setup.publishedSchedules > 0,
-          note: 'Потрібен користувач із роллю «Диспетчер розкладу» або права адміністратора.',
+          note: 'Потрібен користувач із роллю «Диспетчер розкладу» або права адміністратора',
         },
       ],
     },
     {
       key: 'access',
-      title: 'Крок 4. Доступи та відповідальні',
+      title: 'Доступи та відповідальні',
       tasks: [
         {
           key: 'users',
           icon: UserSearch,
           title: 'Створіть облікові записи співробітників',
           description:
-            'Заступник директора, диспетчер розкладу, завідувачі відділень — кожен бачить лише свій розділ.',
+            'Заступник директора, диспетчер розкладу, завідувачі відділень — кожен бачить лише свій розділ',
           path: 'Список користувачів → Додати',
           href: '/users',
           done: users.total > 1,
-          note: 'Зараз у системі лише ваш обліковий запис.',
+          note: 'Зараз у системі лише ваш обліковий запис',
         },
         {
           key: 'curators',
           icon: Users,
           title: 'Призначте кураторів групам',
-          description:
-            'Куратор веде контакти батьків і журнал своєї групи.',
+          description: 'Куратор веде контакти батьків і журнал своєї групи',
           path: 'Навчальні групи → Група → Куратор',
           href: '/academic-groups',
           done: groups.active > 0 && groups.withoutCurator === 0,
           note:
             groups.active > 0
-              ? `Без куратора: ${groups.withoutCurator} з ${groups.active} активних груп.`
-              : 'Групи з’являться після синхронізації студентів.',
+              ? `Без куратора: ${groups.withoutCurator} з ${groups.active} активних груп`
+              : 'Групи з’являться після синхронізації студентів',
         },
       ],
     },
   ]
 }
 
-function TaskRow({ task }: { task: SetupTask }) {
-  const Icon = task.icon
+/** Ланцюжок: по засічці на кожне завдання, згруповані за кроками. Видно, де ланцюжок рветься. */
+function SetupChain({ steps }: { steps: SetupStep[] }) {
+  const tasks = steps.flatMap((s) => s.tasks)
+  const nextKey = tasks.find((t) => !t.done)?.key
 
   return (
-    <div
-      className={cn(
-        'rounded-xl border p-4 transition-colors',
-        task.done ? 'border-border bg-muted/30' : 'border-border bg-card',
-      )}
-    >
-      <div className="flex items-start gap-3">
-        <Icon
-          size={18}
-          className={cn('mt-0.5 shrink-0', task.done ? 'text-muted-foreground' : 'text-primary')}
-        />
-
-        <div className="min-w-0 flex-1">
-          <h3
-            className={cn(
-              'text-sm font-semibold',
-              task.done && 'text-muted-foreground',
-            )}
-          >
-            {task.title}
-          </h3>
-          <p className="mt-0.5 text-xs text-muted-foreground">{task.description}</p>
-
-          <Link
-            href={task.href}
-            className="mt-2 inline-block text-xs text-primary hover:underline"
-          >
-            {task.path}
-          </Link>
-
-          {!task.done && task.note && (
-            <div className="mt-3 flex items-start gap-2 rounded-lg border-l-2 border-primary/50 bg-primary/5 px-3 py-2">
-              <Info size={13} className="mt-0.5 shrink-0 text-primary" />
-              <p className="text-xs text-muted-foreground">{task.note}</p>
+    <div className="flex gap-3" aria-hidden>
+      {steps.map((step, i) => {
+        const stepDone = step.tasks.every((t) => t.done)
+        return (
+          <div key={step.key} className="flex flex-col gap-2" style={{ flexGrow: step.tasks.length }}>
+            <div className="flex gap-1">
+              {step.tasks.map((task) => (
+                <span
+                  key={task.key}
+                  className={cn(
+                    'h-1.5 flex-1 rounded-full',
+                    task.done
+                      ? 'bg-primary'
+                      : task.key === nextKey
+                        ? 'bg-primary/30'
+                        : 'bg-muted',
+                  )}
+                />
+              ))}
             </div>
-          )}
-        </div>
-
-        <span
-          className={cn(
-            'mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border',
-            task.done
-              ? 'border-transparent bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-              : 'border-dashed border-muted-foreground/40',
-          )}
-          aria-label={task.done ? 'Виконано' : 'Не виконано'}
-        >
-          {task.done && <Check size={12} strokeWidth={3} />}
-        </span>
-      </div>
+            <span
+              className={cn(
+                'truncate text-xs',
+                stepDone ? 'text-muted-foreground' : 'text-foreground',
+              )}
+            >
+              <span className="font-mono tabular-nums">{i + 1}</span> {step.title}
+            </span>
+          </div>
+        )
+      })}
     </div>
   )
 }
 
-function StepBlock({ step, defaultOpen }: { step: SetupStep; defaultOpen: boolean }) {
+function TaskRow({ task }: { task: SetupTask }) {
+  const Icon = task.icon
+
+  return (
+    <div className="flex items-start gap-3 rounded-lg border border-border p-4">
+      <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" strokeWidth={1.5} />
+
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <h3 className={cn('text-sm font-medium', task.done && 'text-muted-foreground')}>
+          {task.title}
+        </h3>
+        <p className="text-sm text-muted-foreground">{task.description}</p>
+
+        <Link href={task.href} className="mt-1 self-start text-sm text-primary hover:underline">
+          {task.path}
+        </Link>
+
+        {!task.done && task.note && (
+          <div className="mt-2 flex items-start gap-2 rounded-lg bg-muted/50 px-3 py-2">
+            <Info className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" strokeWidth={1.5} />
+            <p className="text-xs text-muted-foreground">{task.note}</p>
+          </div>
+        )}
+      </div>
+
+      <span
+        className={cn(
+          'mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border',
+          task.done
+            ? 'border-transparent bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+            : 'border-dashed border-muted-foreground/40',
+        )}
+        aria-label={task.done ? 'Виконано' : 'Не виконано'}
+      >
+        {task.done && <Check className="size-3" strokeWidth={2.5} />}
+      </span>
+    </div>
+  )
+}
+
+function StepBlock({
+  step,
+  index,
+  defaultOpen,
+}: {
+  step: SetupStep
+  index: number
+  defaultOpen: boolean
+}) {
   const [open, setOpen] = useState(defaultOpen)
   const done = step.tasks.filter((t) => t.done).length
 
@@ -266,21 +293,25 @@ function StepBlock({ step, defaultOpen }: { step: SetupStep; defaultOpen: boolea
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center gap-2 bg-muted/40 px-4 py-3 text-left transition-colors hover:bg-muted/60"
+        className="flex h-12 w-full items-center gap-2 px-4 text-left transition-colors hover:bg-muted/50"
         aria-expanded={open}
       >
         <ChevronDown
-          size={16}
-          className={cn('shrink-0 text-muted-foreground transition-transform', !open && '-rotate-90')}
+          className={cn(
+            'size-4 shrink-0 text-muted-foreground transition-transform',
+            !open && '-rotate-90',
+          )}
         />
-        <span className="text-sm font-semibold">{step.title}</span>
-        <span className="ml-auto shrink-0 text-xs text-muted-foreground">
+        <span className="text-sm font-medium">
+          Крок {index + 1}. {step.title}
+        </span>
+        <span className="ml-auto shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
           {done} / {step.tasks.length}
         </span>
       </button>
 
       {open && (
-        <div className="space-y-3 p-3">
+        <div className="flex flex-col gap-2 border-t border-border p-2">
           {step.tasks.map((task) => (
             <TaskRow key={task.key} task={task} />
           ))}
@@ -311,26 +342,34 @@ export function SetupGuide({ stats }: { stats: AdminDashboardStats }) {
   if (allDone && dismissed) return null
 
   return (
-    <section className="rounded-2xl border border-border bg-card p-5">
-      <div className="mb-4 flex items-start justify-between gap-3">
+    <section className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5">
+      <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <h2 className="text-sm font-semibold">Налаштування системи</h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">
+          <h2 className="text-base font-medium">Налаштування системи</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
             {allDone
-              ? 'Усі кроки виконано — система готова до роботи.'
-              : 'Пройдіть кроки послідовно: кожен наступний спирається на дані попереднього.'}
+              ? 'Усі кроки виконано — система готова до роботи'
+              : 'Пройдіть кроки послідовно: кожен наступний спирається на дані попереднього'}
           </p>
         </div>
 
-        <div className="flex shrink-0 items-center gap-3">
-          <span className="text-xs font-medium tabular-nums text-muted-foreground">
-            {done} / {total}
+        <div className="flex shrink-0 items-center gap-4">
+          <span
+            className="font-mono text-sm tabular-nums"
+            role="progressbar"
+            aria-label="Виконано завдань"
+            aria-valuenow={done}
+            aria-valuemin={0}
+            aria-valuemax={total}
+          >
+            {done}
+            <span className="text-muted-foreground"> / {total}</span>
           </span>
           {allDone && (
             <button
               type="button"
               onClick={() => setDismissed(true)}
-              className="text-xs text-primary hover:underline"
+              className="text-sm text-primary hover:underline"
             >
               Приховати
             </button>
@@ -338,27 +377,14 @@ export function SetupGuide({ stats }: { stats: AdminDashboardStats }) {
         </div>
       </div>
 
-      <div
-        className="mb-4 h-1.5 w-full overflow-hidden rounded-full bg-muted"
-        role="progressbar"
-        aria-valuenow={done}
-        aria-valuemin={0}
-        aria-valuemax={total}
-      >
-        <div
-          className={cn(
-            'h-full rounded-full transition-all',
-            allDone ? 'bg-emerald-500' : 'bg-primary',
-          )}
-          style={{ width: `${total > 0 ? (done / total) * 100 : 0}%` }}
-        />
-      </div>
+      <SetupChain steps={steps} />
 
-      <div className="space-y-3">
-        {steps.map((step) => (
+      <div className="flex flex-col gap-2">
+        {steps.map((step, i) => (
           <StepBlock
             key={step.key}
             step={step}
+            index={i}
             defaultOpen={firstIncomplete ? step.key === firstIncomplete.key : false}
           />
         ))}

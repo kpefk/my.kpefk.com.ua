@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 
 import { apiGet, apiPatch, apiPost } from '@/lib/api/client'
 import { ENDPOINTS } from '@/lib/api/endpoints'
+import { sortGroups } from '@/lib/group-order'
 import { ApiError, type PaginatedResponse } from '@/types/api'
 
 import type { GroupDto, GroupFilters } from '../types'
@@ -25,7 +26,7 @@ export function useGroups(filters: GroupFilters) {
   return useQuery({
     queryKey: groupKeys.list(filters),
     queryFn: () => apiGet<GroupDto[] | PaginatedResponse<GroupDto>>(ENDPOINTS.GROUPS.LIST),
-    select: (data) => (Array.isArray(data) ? data : data.data),
+    select: (data) => sortGroups(Array.isArray(data) ? data : data.data),
     staleTime: 60_000,
   })
 }

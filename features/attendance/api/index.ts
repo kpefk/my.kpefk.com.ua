@@ -101,6 +101,12 @@ export function useSaveRecords() {
       apiPut<LessonSessionDto>(ENDPOINTS.ATTENDANCE.SESSION_RECORDS(id), data),
     onSuccess: (session) => {
       cacheSession(queryClient, session)
+      // Інші заняття могли стати джерелом для «Перенести відвідуваність» —
+      // їхній прапорець canCarryOver треба перечитати.
+      queryClient.invalidateQueries({
+        queryKey: [...attendanceKeys.all, 'session'],
+        predicate: (q) => q.queryKey[2] !== session.id,
+      })
       toast.success('Відвідуваність збережено')
     },
     onError: (err: unknown) => {

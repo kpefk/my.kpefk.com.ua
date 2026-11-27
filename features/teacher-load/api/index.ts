@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
-import { apiDelete, apiGet, apiPatch, apiPost } from '@/lib/api/client'
+import { apiDelete, apiGet, apiPatch, apiPost, apiPut } from '@/lib/api/client'
 import { ApiError } from '@/types/api'
 import { ENDPOINTS } from '@/lib/api/endpoints'
 
@@ -11,6 +11,7 @@ import type {
   AllTeachersLoadDto,
   ConfirmAssignmentsPayload,
   ConfirmResult,
+  DiplomaQuotaRowDto,
   DiplomaStudentRowDto,
   LessonAssignmentDto,
   MyTeacherLoadDto,
@@ -20,6 +21,10 @@ import type {
   SubjectAssignmentDto,
   SupervisionRole,
   TeacherLoadDto,
+  TeacherLoadImportCommitPayload,
+  TeacherLoadImportCommitResult,
+  TeacherLoadImportPreview,
+  UpsertDiplomaQuotaPayload,
 } from '../types'
 
 // ─── Query key factory ────────────────────────────────────────────────────────
@@ -37,6 +42,8 @@ export const teacherLoadKeys = {
     [...teacherLoadKeys.all, 'subject-assignments', workingCurriculumId] as const,
   diplomaSupervision: (workingCurriculumId: string, componentTermId: string) =>
     [...teacherLoadKeys.all, 'diploma-supervision', workingCurriculumId, componentTermId] as const,
+  diplomaQuota: (academicYear: string) =>
+    [...teacherLoadKeys.all, 'diploma-quota', academicYear] as const,
 }
 
 // ─── My load + manager overview ───────────────────────────────────────────────
@@ -314,6 +321,100 @@ export function useUnassignDiplomaSupervisor() {
     },
     onError: (err: unknown) => {
       const msg = err instanceof ApiError ? err.message : 'Помилка зняття призначення'
+      toast.error(msg)
+    },
+  })
+}
+
+// ─── Diploma supervision quotas (заздалегідь, до реального розподілу в березні) ──
+
+export function useDiplomaQuotas(academicYear: string) {
+  return useQuery({
+    queryKey: teacherLoadKeys.diplomaQuota(academicYear),
+    queryFn: () =>
+      apiGet<DiplomaQuotaRowDto[]>(
+        `${ENDPOINTS.TEACHER_LOAD.DIPLOMA_QUOTA}?academicYear=${encodeURIComponent(academicYear)}`,
+      ),
+    staleTime: 30_000,
+    enabled: academicYear !== '',
+  })
+}
+
+export function useUpsertDiplomaQuota() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (payload: UpsertDiplomaQuotaPayload) =>
+      apiPut<DiplomaQuotaRowDto>(ENDPOINTS.TEACHER_LOAD.DIPLOMA_QUOTA, payload),
+    onSuccess: (result) => {
+      queryClient.setQueryData<DiplomaQuotaRowDto[]>(
+        teacherLoadKeys.diplomaQuota(result.academicYear),
+        (old) =>
+          old === undefined
+            ? [result]
+            : old.some((q) => q.id === result.id)
+              ? old.map((q) => (q.id === result.id ? result : q))
+              : [...old, result],
+      )
+      void queryClient.invalidateQueries({ queryKey: teacherLoadKeys.allTeachers(result.academicYear) })
+      toast.success(`Квоту для ${result.teacherName} встановлено: ${result.maxSupervisions}`)
+    },
+    onError: (err: unknown) => {
+      const msg = err instanceof ApiError ? err.message : 'Помилка встановлення квоти'
+      toast.error(msg)
+    },
+  })
+}
+
+export function useDeleteDiplomaQuota() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id }: { id: string; academicYear: string }) =>
+      apiDelete<void>(ENDPOINTS.TEACHER_LOAD.DIPLOMA_QUOTA_ITEM(id)),
+    onSuccess: (_data, { id, academicYear }) => {
+      queryClient.setQueryData<DiplomaQuotaRowDto[]>(
+        teacherLoadKeys.diplomaQuota(academicYear),
+        (old) => old?.filter((q) => q.id !== id),
+      )
+      void queryClient.invalidateQueries({ queryKey: teacherLoadKeys.allTeachers(academicYear) })
+    },
+    onError: (err: unknown) => {
+      const msg = err instanceof ApiError ? err.message : 'Помилка видалення квоти'
+      toast.error(msg)
+    },
+  })
+}
+
+// ─── Імпорт тарифікації ───────────────────────────────────────────────────────
+
+export function useTeacherLoadImportPreview() {
+  return useMutation({
+    mutationFn: ({ file, academicYear }: { file: File; academicYear?: string }) => {
+      const fd = new FormData()
+      fd.append('file', file)
+      const query = academicYear ? `?academicYear=${encodeURIComponent(academicYear)}` : ''
+      return apiPost<TeacherLoadImportPreview>(ENDPOINTS.TEACHER_LOAD.IMPORT_PREVIEW + query, fd, {
+        headers: { 'Content-Type': undefined },
+      })
+    },
+    onError: (err: unknown) => {
+      const msg = err instanceof ApiError ? err.message : 'Не вдалося прочитати файл тарифікації'
+      toast.error(msg)
+    },
+  })
+}
+
+export function useTeacherLoadImportCommit() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (payload: TeacherLoadImportCommitPayload) =>
+      apiPost<TeacherLoadImportCommitResult>(ENDPOINTS.TEACHER_LOAD.IMPORT_COMMIT, payload),
+    onSuccess: (result) => {
+      // Імпорт зачіпає записи багатьох РНП і викладачів — оновлюємо все навантаження.
+      void queryClient.invalidateQueries({ queryKey: teacherLoadKeys.all })
+      toast.success(`Призначено записів: ${result.updated}`)
+    },
+    onError: (err: unknown) => {
+      const msg = err instanceof ApiError ? err.message : 'Помилка імпорту тарифікації'
       toast.error(msg)
     },
   })

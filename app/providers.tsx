@@ -34,7 +34,9 @@ function getUserFriendlyErrorMessage(error: unknown): string | null {
 
   switch (error.statusCode) {
     case 401:
-      return 'Сеанс завершився. Увійдіть у систему повторно.'
+      return error.credentialCheck
+        ? error.message.trim() || 'Невірні облікові дані.'
+        : 'Сеанс завершився. Увійдіть у систему повторно.'
     case 403:
       return 'У вас немає прав для виконання цієї дії.'
     case 404:

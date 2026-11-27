@@ -81,6 +81,7 @@ export function AllTeachersTable({ academicYear }: { academicYear: string }) {
             <TableHead className="text-center w-20">Ставка</TableHead>
             <TableHead className="text-center w-24">Дисциплін</TableHead>
             <TableHead className="text-center w-20">Планів</TableHead>
+            <TableHead className="text-center w-28">Дипломні (факт/план)</TableHead>
             <TableHead className="text-right w-32">Години / ліміт</TableHead>
           </TableRow>
         </TableHeader>
@@ -99,6 +100,22 @@ export function AllTeachersTable({ academicYear }: { academicYear: string }) {
               <TableCell className="text-center tabular-nums">{r.teacher.rate}</TableCell>
               <TableCell className="text-center tabular-nums">{r.disciplineCount}</TableCell>
               <TableCell className="text-center tabular-nums">{r.workingCurriculumCount}</TableCell>
+              <TableCell className="text-center tabular-nums text-xs">
+                {r.diplomaQuota === null && r.diplomaHoursActual === 0 ? (
+                  <span className="text-muted-foreground">—</span>
+                ) : (
+                  <span
+                    title={
+                      r.diplomaHoursActual < r.diplomaHoursPlanned
+                        ? 'Квота ще не вичерпана реальними призначеннями (березень)'
+                        : undefined
+                    }
+                  >
+                    {Math.round(r.diplomaHoursActual)}
+                    <span className="text-muted-foreground"> / {Math.round(r.diplomaHoursPlanned)} год</span>
+                  </span>
+                )}
+              </TableCell>
               <TableCell className="text-right">
                 <span
                   className={cn(

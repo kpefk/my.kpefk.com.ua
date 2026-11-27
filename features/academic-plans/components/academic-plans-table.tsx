@@ -2,9 +2,8 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { ChevronDown, ChevronUp, Library } from 'lucide-react'
+import { ChevronDown, ChevronUp, ChevronsUpDown } from 'lucide-react'
 
-import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
   Table,
@@ -31,11 +30,43 @@ interface SortState {
 }
 
 function SortIcon({ column, sort }: { column: SortState['column']; sort: SortState }) {
-  if (sort.column !== column) return null
+  const cls = 'ml-1 inline shrink-0 align-[-3px]'
+  if (sort.column !== column) {
+    return <ChevronsUpDown size={14} strokeWidth={1.5} className={cn(cls, 'text-muted-foreground/60')} />
+  }
   return sort.direction === 'asc' ? (
-    <ChevronUp size={14} className="inline ml-1 shrink-0" />
+    <ChevronUp size={14} strokeWidth={1.5} className={cls} />
   ) : (
-    <ChevronDown size={14} className="inline ml-1 shrink-0" />
+    <ChevronDown size={14} strokeWidth={1.5} className={cls} />
+  )
+}
+
+function ariaSort(column: SortState['column'], sort: SortState) {
+  if (sort.column !== column) return 'none' as const
+  return sort.direction === 'asc' ? ('ascending' as const) : ('descending' as const)
+}
+
+function StatusMark({ active }: { active: boolean }) {
+  return (
+    <span className="inline-flex items-center gap-2 whitespace-nowrap text-sm text-muted-foreground">
+      <span
+        aria-hidden
+        className={cn(
+          'size-2 rounded-full',
+          active ? 'bg-foreground/70' : 'border border-muted-foreground/50',
+        )}
+      />
+      {active ? 'Активний' : 'Архівний'}
+    </span>
+  )
+}
+
+function EmptyState({ title, text }: { title: string; text: string }) {
+  return (
+    <div className="flex flex-col items-center justify-center gap-1 py-16 text-center">
+      <p className="text-base font-medium text-foreground">{title}</p>
+      <p className="text-sm text-muted-foreground">{text}</p>
+    </div>
   )
 }
 
@@ -108,26 +139,29 @@ export function AcademicPlansTable({ curricula, isLoading, filters }: AcademicPl
           <TableRow className="bg-muted/40 hover:bg-muted/40">
             <TableHead
               className="cursor-pointer select-none whitespace-nowrap"
+              aria-sort={ariaSort('specialty', sort)}
               onClick={() => handleSort('specialty')}
             >
               Спеціальність <SortIcon column="specialty" sort={sort} />
             </TableHead>
             <TableHead
-              className="cursor-pointer select-none whitespace-nowrap hidden sm:table-cell"
+              className="hidden cursor-pointer select-none whitespace-nowrap sm:table-cell"
+              aria-sort={ariaSort('program', sort)}
               onClick={() => handleSort('program')}
             >
               Освітня програма <SortIcon column="program" sort={sort} />
             </TableHead>
             <TableHead className="hidden md:table-cell whitespace-nowrap">Форма / Підстава</TableHead>
             <TableHead
-              className="cursor-pointer select-none text-center hidden lg:table-cell whitespace-nowrap"
+              className="hidden cursor-pointer select-none whitespace-nowrap text-right lg:table-cell"
+              aria-sort={ariaSort('year', sort)}
               onClick={() => handleSort('year')}
             >
-              Рік вступу <SortIcon column="year" sort={sort} />
+              <SortIcon column="year" sort={sort} /> Рік вступу
             </TableHead>
-            <TableHead className="text-center hidden md:table-cell whitespace-nowrap">ЄКТС</TableHead>
+            <TableHead className="hidden whitespace-nowrap text-right md:table-cell">ЄКТС</TableHead>
             <TableHead className="hidden sm:table-cell whitespace-nowrap">Остання версія</TableHead>
-            <TableHead className="text-center hidden lg:table-cell whitespace-nowrap">Груп</TableHead>
+            <TableHead className="hidden whitespace-nowrap text-right lg:table-cell">Груп</TableHead>
             <TableHead className="hidden sm:table-cell whitespace-nowrap">Статус</TableHead>
           </TableRow>
         </TableHeader>
@@ -139,12 +173,12 @@ export function AcademicPlansTable({ curricula, isLoading, filters }: AcademicPl
               <TableRow key={i}>
                 <TableCell><Skeleton className="h-4 w-40" /></TableCell>
                 <TableCell className="hidden sm:table-cell"><Skeleton className="h-4 w-36" /></TableCell>
-                <TableCell className="hidden md:table-cell"><Skeleton className="h-5 w-24 rounded-full" /></TableCell>
-                <TableCell className="hidden lg:table-cell"><Skeleton className="h-4 w-12 mx-auto" /></TableCell>
-                <TableCell className="hidden md:table-cell"><Skeleton className="h-4 w-12 mx-auto" /></TableCell>
-                <TableCell className="hidden sm:table-cell"><Skeleton className="h-5 w-20 rounded-full" /></TableCell>
-                <TableCell className="hidden lg:table-cell"><Skeleton className="h-4 w-6 mx-auto" /></TableCell>
-                <TableCell className="hidden sm:table-cell"><Skeleton className="h-5 w-16 rounded-full" /></TableCell>
+                <TableCell className="hidden md:table-cell"><Skeleton className="h-4 w-24" /></TableCell>
+                <TableCell className="hidden lg:table-cell"><Skeleton className="ml-auto h-4 w-12" /></TableCell>
+                <TableCell className="hidden md:table-cell"><Skeleton className="ml-auto h-4 w-10" /></TableCell>
+                <TableCell className="hidden sm:table-cell"><Skeleton className="h-4 w-24" /></TableCell>
+                <TableCell className="hidden lg:table-cell"><Skeleton className="ml-auto h-4 w-6" /></TableCell>
+                <TableCell className="hidden sm:table-cell"><Skeleton className="h-4 w-20" /></TableCell>
               </TableRow>
             ))}
 
@@ -152,15 +186,10 @@ export function AcademicPlansTable({ curricula, isLoading, filters }: AcademicPl
           {!isLoading && curricula.length === 0 && (
             <TableRow>
               <TableCell colSpan={8}>
-                <div className="flex flex-col items-center justify-center py-16 gap-4 text-center">
-                  <Library size={48} className="text-muted-foreground/40" />
-                  <div>
-                    <p className="font-semibold text-foreground">Навчальних планів ще немає</p>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      Натисніть «Новий план», щоб створити перший
-                    </p>
-                  </div>
-                </div>
+                <EmptyState
+                  title="Навчальних планів ще немає"
+                  text="Натисніть «Новий план», щоб створити перший"
+                />
               </TableCell>
             </TableRow>
           )}
@@ -169,11 +198,7 @@ export function AcademicPlansTable({ curricula, isLoading, filters }: AcademicPl
           {!isLoading && curricula.length > 0 && sorted.length === 0 && (
             <TableRow>
               <TableCell colSpan={8}>
-                <div className="flex flex-col items-center justify-center py-16 gap-3 text-center">
-                  <Library size={48} className="text-muted-foreground/40" />
-                  <p className="font-semibold text-foreground">Не знайдено</p>
-                  <p className="text-sm text-muted-foreground">Спробуйте змінити фільтри</p>
-                </div>
+                <EmptyState title="Планів не знайдено" text="Спробуйте змінити фільтри" />
               </TableCell>
             </TableRow>
           )}
@@ -191,8 +216,8 @@ export function AcademicPlansTable({ curricula, isLoading, filters }: AcademicPl
                 >
                   {/* Specialty */}
                   <TableCell>
-                    <div className="flex flex-col gap-0.5">
-                      <span className="font-medium text-sm">{item.program.specialty.name}</span>
+                    <div className="flex max-w-64 flex-col gap-0.5 whitespace-normal">
+                      <span className="text-sm font-medium">{item.program.specialty.name}</span>
                       <span className="text-xs text-muted-foreground font-mono">
                         {item.program.specialty.code}
                       </span>
@@ -201,7 +226,7 @@ export function AcademicPlansTable({ curricula, isLoading, filters }: AcademicPl
 
                   {/* Program */}
                   <TableCell className="hidden sm:table-cell">
-                    <div className="flex flex-col gap-0.5 max-w-[220px]">
+                    <div className="flex max-w-56 flex-col gap-0.5">
                       <span className="text-sm truncate">{item.program.name}</span>
                       <span className="text-xs text-muted-foreground truncate">
                         {item.program.qualificationName}
@@ -211,69 +236,51 @@ export function AcademicPlansTable({ curricula, isLoading, filters }: AcademicPl
 
                   {/* Form / Basis */}
                   <TableCell className="hidden md:table-cell">
-                    <div className="flex flex-col gap-1">
-                      <Badge variant="outline" className="whitespace-nowrap font-normal w-fit text-xs">
+                    <div className="flex flex-col gap-0.5">
+                      <span className="whitespace-nowrap text-sm">
                         {EDUCATION_FORM_LABELS[item.educationForm]}
-                      </Badge>
-                      <span className="text-xs text-muted-foreground">
+                      </span>
+                      <span className="whitespace-nowrap text-xs text-muted-foreground">
                         {ADMISSION_BASIS_LABELS[item.admissionBasis]}
                       </span>
                     </div>
                   </TableCell>
 
                   {/* Entry year */}
-                  <TableCell className="text-center hidden lg:table-cell text-sm font-mono">
+                  <TableCell className="hidden text-right text-sm tabular-nums lg:table-cell">
                     {item.entryYear}
                   </TableCell>
 
                   {/* ECTS */}
-                  <TableCell className="text-center hidden md:table-cell text-sm font-mono">
+                  <TableCell className="hidden text-right text-sm tabular-nums md:table-cell">
                     {Number.isFinite(Number(item.totalEcts)) ? Number(item.totalEcts) : '—'}
                   </TableCell>
 
                   {/* Latest version */}
                   <TableCell className="hidden sm:table-cell">
                     {latestVersion ? (
-                      <div className="flex items-center gap-1.5">
-                        <Badge
-                          className={cn(
-                            'text-xs font-medium',
-                            'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400',
-                          )}
-                        >
-                          v{latestVersion.versionNumber}
-                        </Badge>
-                        <span className="text-xs text-muted-foreground">
-                          {formatDate(latestVersion.approvalDate)}
-                        </span>
-                      </div>
+                      <span className="whitespace-nowrap text-sm tabular-nums">
+                        <span className="font-mono">v{latestVersion.versionNumber}</span>
+                        <span className="text-muted-foreground"> · {formatDate(latestVersion.approvalDate)}</span>
+                      </span>
                     ) : hasDraft ? (
-                      <Badge
-                        className="text-xs bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
-                      >
+                      <span className="inline-flex items-center gap-2 whitespace-nowrap text-sm">
+                        <span aria-hidden className="size-2 rounded-full bg-primary" />
                         Чернетка
-                      </Badge>
+                      </span>
                     ) : (
-                      <span className="text-xs text-muted-foreground italic">Немає версій</span>
+                      <span className="whitespace-nowrap text-sm text-muted-foreground">Немає версій</span>
                     )}
                   </TableCell>
 
                   {/* Groups count */}
-                  <TableCell className="text-center hidden lg:table-cell text-sm text-muted-foreground">
+                  <TableCell className="hidden text-right text-sm tabular-nums text-muted-foreground lg:table-cell">
                     {item._count?.groupAssignments ?? 0}
                   </TableCell>
 
                   {/* Status */}
                   <TableCell className="hidden sm:table-cell">
-                    {item.isActive ? (
-                      <Badge className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 text-xs">
-                        Активний
-                      </Badge>
-                    ) : (
-                      <Badge variant="outline" className="text-muted-foreground text-xs">
-                        Архівний
-                      </Badge>
-                    )}
+                    <StatusMark active={item.isActive} />
                   </TableCell>
                 </TableRow>
               )

@@ -2,18 +2,11 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { Check, Copy, Edit2, Loader2, Save, X } from 'lucide-react'
+import { Copy, Edit2, Loader2, RotateCw, Save, Users } from 'lucide-react'
+import { RadioGroup as RadioGroupPrimitive } from 'radix-ui'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 import {
   Table,
   TableBody,
@@ -25,22 +18,21 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 
-import { LESSON_TYPE_LABELS, type LessonType } from '@/features/schedule/types'
+import { LESSON_TYPE_LABELS } from '@/features/schedule/types'
+import { SubgroupSplitDialog } from '@/features/subgroups/components/subgroup-split-dialog'
+import { canManageSubgroups } from '@/features/subgroups/types'
+import { useUser } from '@/store/auth.store'
 
-import {
-  useCarryOver,
-  useSaveRecords,
-  useSession,
-  useUpdateSession,
-} from '../api'
+import { useCarryOver, useSaveRecords, useSession } from '../api'
 import {
   ATTENDANCE_STATUS_COLOR,
   ATTENDANCE_STATUS_LABELS,
+  ATTENDANCE_STATUS_MARK,
   ATTENDANCE_STATUS_ORDER,
   type AttendanceStatus,
 } from '../types'
 
-const LESSON_TYPES = Object.keys(LESSON_TYPE_LABELS) as LessonType[]
+import { LessonDetailsDialog } from './lesson-details-dialog'
 
 interface RowEdit {
   status: AttendanceStatus
@@ -61,14 +53,14 @@ function parseGrade(value: string): number | null {
 }
 
 export function LessonJournal({ sessionId }: { sessionId: string }) {
-  const { data: session, isLoading } = useSession(sessionId)
+  const { data: session, isLoading, isError, isFetching, refetch } = useSession(sessionId)
   const saveMut = useSaveRecords()
-  const updateMut = useUpdateSession()
   const carryMut = useCarryOver()
+  const user = useUser()
+  const [subgroupsOpen, setSubgroupsOpen] = useState(false)
 
   const [edit, setEdit] = useState<EditState>({ sessionId: '', rows: {} })
-  const [editingTopic, setEditingTopic] = useState(false)
-  const [topicDraft, setTopicDraft] = useState('')
+  const [detailsOpen, setDetailsOpen] = useState(false)
 
   // Синхронізація локального стану з новою сесією — без useEffect (React 19):
   // коригуємо стан під час рендеру, коли id сесії змінився.
@@ -82,7 +74,19 @@ export function LessonJournal({ sessionId }: { sessionId: string }) {
       }
     }
     setEdit({ sessionId: session.id, rows })
-    setEditingTopic(false)
+    setDetailsOpen(false)
+  }
+
+  if (isError && !session) {
+    return (
+      <div className="flex items-center gap-4 text-sm text-muted-foreground">
+        <span>Не вдалося відкрити журнал заняття</span>
+        <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
+          {isFetching ? <Loader2 className="animate-spin" /> : <RotateCw />}
+          Спробувати ще раз
+        </Button>
+      </div>
+    )
   }
 
   if (isLoading || !session) {
@@ -90,6 +94,8 @@ export function LessonJournal({ sessionId }: { sessionId: string }) {
   }
 
   const canEdit = session.canEdit
+  const isSubgroupLesson = session.subgroupNumber > 0
+  const canSplit = isSubgroupLesson && canManageSubgroups(user?.role)
 
   function setRow(studentId: string, patch: Partial<RowEdit>) {
     setEdit((prev) => {
@@ -100,6 +106,12 @@ export function LessonJournal({ sessionId }: { sessionId: string }) {
       }
       return { ...prev, rows: { ...prev.rows, [studentId]: { ...base, ...patch } } }
     })
+  }
+
+  const tally: Record<AttendanceStatus, number> = { PRESENT: 0, LATE: 0, ABSENT: 0 }
+  for (const row of session.rows) {
+    const status = edit.rows[row.studentId]?.status
+    if (status) tally[status] += 1
   }
 
   function handleSave() {
@@ -117,18 +129,10 @@ export function LessonJournal({ sessionId }: { sessionId: string }) {
     })
   }
 
-  function saveTopic() {
-    if (!session) return
-    updateMut.mutate(
-      { id: session.id, data: { topic: topicDraft.trim() || undefined } },
-      { onSuccess: () => setEditingTopic(false) },
-    )
-  }
-
   return (
     <div className="flex flex-col gap-4">
       {/* ── Інфо про заняття ── */}
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-1">
         <InfoRow label="Предмет">
           <span className="text-sm">
             {session.componentCode ? `${session.componentCode}. ` : ''}
@@ -139,86 +143,71 @@ export function LessonJournal({ sessionId }: { sessionId: string }) {
         <InfoRow label="Група">
           <span className="text-sm">
             {session.groupName}
-            {session.subgroupNumber > 0 && ` · ${session.subgroupNumber} підгрупа`}
+            {isSubgroupLesson && ` · ${session.subgroupNumber} підгрупа`}
           </span>
+          {canSplit && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="ml-1"
+              onClick={() => setSubgroupsOpen(true)}
+            >
+              <Users />
+              Підгрупи
+            </Button>
+          )}
         </InfoRow>
 
         <InfoRow label="Вид заняття">
-          <Select
-            value={session.lessonType}
-            onValueChange={(v) =>
-              updateMut.mutate({ id: session.id, data: { lessonType: v as LessonType } })
-            }
-            disabled={!canEdit || updateMut.isPending}
-          >
-            <SelectTrigger className="h-7 text-sm w-[150px]">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {LESSON_TYPES.map((t) => (
-                <SelectItem key={t} value={t}>
-                  {LESSON_TYPE_LABELS[t]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <span className="text-sm">{LESSON_TYPE_LABELS[session.lessonType]}</span>
         </InfoRow>
 
         <InfoRow label="Тема уроку">
-          {editingTopic ? (
-            <div className="flex items-center gap-1.5">
-              <Input
-                value={topicDraft}
-                onChange={(e) => setTopicDraft(e.target.value)}
-                placeholder="Тема заняття…"
-                className="h-7 text-sm w-[280px]"
-                autoFocus
-                maxLength={500}
-              />
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-6 w-6"
-                onClick={saveTopic}
-                disabled={updateMut.isPending}
-              >
-                <Check className="h-3.5 w-3.5 text-green-600" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-6 w-6"
-                onClick={() => setEditingTopic(false)}
-              >
-                <X className="h-3.5 w-3.5" />
-              </Button>
-            </div>
-          ) : (
-            <div className="flex items-center gap-1">
-              <span className="text-sm">
-                {session.topic || <span className="text-muted-foreground italic">не вказано</span>}
-              </span>
-              {canEdit && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-5 w-5 ml-0.5"
-                  onClick={() => {
-                    setTopicDraft(session.topic ?? '')
-                    setEditingTopic(true)
-                  }}
-                >
-                  <Edit2 className="h-3 w-3" />
-                </Button>
-              )}
-            </div>
+          <span className="text-sm">
+            {session.topic || <span className="text-muted-foreground">не вказано</span>}
+          </span>
+          {canEdit && (
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              className="ml-1"
+              onClick={() => setDetailsOpen(true)}
+              title="Змінити тему і вид заняття"
+              aria-label="Змінити тему і вид заняття"
+            >
+              <Edit2 className="size-3.5" />
+            </Button>
           )}
         </InfoRow>
       </div>
 
       {!canEdit && (
-        <p className="text-xs text-amber-600 dark:text-amber-400">
-          Редагування недоступне (поза дозволеним періодом для вашої ролі).
+        <p className="text-sm text-amber-700 dark:text-amber-300">
+          Редагування недоступне — поза дозволеним періодом для вашої ролі
+        </p>
+      )}
+
+      {session.rows.length > 0 && (
+        <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground tabular-nums">
+          {ATTENDANCE_STATUS_ORDER.map((s) => (
+            <span key={s} className="flex items-center gap-1.5">
+              <span
+                aria-hidden
+                data-state="checked"
+                className={cn(
+                  'flex size-5 items-center justify-center rounded font-mono text-xs',
+                  ATTENDANCE_STATUS_COLOR[s],
+                )}
+              >
+                {ATTENDANCE_STATUS_MARK[s]}
+              </span>
+              {TALLY_LABELS[s]}
+              <span className="font-medium text-foreground">{tally[s]}</span>
+            </span>
+          ))}
+          <span>
+            з <span className="text-foreground">{session.rows.length}</span>
+          </span>
         </p>
       )}
 
@@ -228,7 +217,7 @@ export function LessonJournal({ sessionId }: { sessionId: string }) {
           <TableRow>
             <TableHead className="w-10">№</TableHead>
             <TableHead>Студент</TableHead>
-            <TableHead className="w-[160px]">Присутність</TableHead>
+            <TableHead className="w-32">Присутність</TableHead>
             <TableHead className="w-20">Оцінка</TableHead>
             <TableHead>Коментар</TableHead>
           </TableRow>
@@ -239,7 +228,9 @@ export function LessonJournal({ sessionId }: { sessionId: string }) {
             if (!r) return null
             return (
               <TableRow key={row.studentId}>
-                <TableCell className="text-muted-foreground">{i + 1}</TableCell>
+                <TableCell className="font-mono text-xs text-muted-foreground tabular-nums">
+                  {i + 1}
+                </TableCell>
                 <TableCell>
                   {row.userId ? (
                     <Link href={`/profile/${row.userId}`} className="hover:underline">
@@ -250,25 +241,31 @@ export function LessonJournal({ sessionId }: { sessionId: string }) {
                   )}
                 </TableCell>
                 <TableCell>
-                  <RadioGroup
+                  <RadioGroupPrimitive.Root
                     value={r.status}
                     onValueChange={(v) =>
                       setRow(row.studentId, { status: v as AttendanceStatus })
                     }
-                    className="flex flex-row gap-3"
+                    orientation="horizontal"
+                    aria-label={`Присутність: ${row.fullName}`}
+                    className="inline-flex h-8 gap-0.5 rounded-lg border border-border p-0.5"
                     disabled={!canEdit}
                   >
                     {ATTENDANCE_STATUS_ORDER.map((s) => (
-                      <RadioGroupItem
+                      <RadioGroupPrimitive.Item
                         key={s}
                         value={s}
-                        id={`${row.studentId}-${s}`}
                         aria-label={ATTENDANCE_STATUS_LABELS[s]}
                         title={ATTENDANCE_STATUS_LABELS[s]}
-                        className={cn(ATTENDANCE_STATUS_COLOR[s])}
-                      />
+                        className={cn(
+                          'flex h-full w-8 items-center justify-center rounded-md font-mono text-sm text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50',
+                          ATTENDANCE_STATUS_COLOR[s],
+                        )}
+                      >
+                        {ATTENDANCE_STATUS_MARK[s]}
+                      </RadioGroupPrimitive.Item>
                     ))}
-                  </RadioGroup>
+                  </RadioGroupPrimitive.Root>
                 </TableCell>
                 <TableCell>
                   <Input
@@ -276,7 +273,7 @@ export function LessonJournal({ sessionId }: { sessionId: string }) {
                     onChange={(e) => setRow(row.studentId, { grade: e.target.value })}
                     inputMode="numeric"
                     placeholder="—"
-                    className="h-8 w-16 text-center"
+                    className="h-8 w-16 text-center tabular-nums"
                     disabled={!canEdit}
                   />
                 </TableCell>
@@ -295,8 +292,27 @@ export function LessonJournal({ sessionId }: { sessionId: string }) {
           })}
           {session.rows.length === 0 && (
             <TableRow>
-              <TableCell colSpan={5} className="text-center text-sm text-muted-foreground py-6">
-                У цій групі/підгрупі немає активних студентів.
+              <TableCell colSpan={5} className="py-8 text-center text-sm text-muted-foreground">
+                {isSubgroupLesson ? (
+                  <div className="flex flex-col items-center gap-2">
+                    <span>
+                      У {session.subgroupNumber} підгрупі немає студентів — імовірно, групу ще не
+                      поділено на підгрупи з цієї дисципліни
+                    </span>
+                    {canSplit ? (
+                      <Button size="sm" onClick={() => setSubgroupsOpen(true)}>
+                        <Users />
+                        Розподілити на підгрупи
+                      </Button>
+                    ) : (
+                      <span className="text-xs">
+                        Зверніться до диспетчера розкладу, щоб розподілити студентів
+                      </span>
+                    )}
+                  </div>
+                ) : (
+                  'У цій групі немає активних студентів'
+                )}
               </TableCell>
             </TableRow>
           )}
@@ -307,35 +323,59 @@ export function LessonJournal({ sessionId }: { sessionId: string }) {
         <div className="flex items-center gap-2">
           <Button onClick={handleSave} disabled={saveMut.isPending}>
             {saveMut.isPending ? (
-              <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
+              <Loader2 className="animate-spin" />
             ) : (
-              <Save className="w-4 h-4 mr-1.5" />
+              <Save />
             )}
             Зберегти
           </Button>
-          <Button
-            variant="outline"
-            onClick={() => carryMut.mutate(session.id)}
-            disabled={carryMut.isPending}
-            title="Перенести позначки присутності з попереднього заняття цієї групи сьогодні"
-          >
-            {carryMut.isPending ? (
-              <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
-            ) : (
-              <Copy className="w-4 h-4 mr-1.5" />
-            )}
-            Перенести відвідуваність
-          </Button>
+          {session.canCarryOver && (
+            <Button
+              variant="outline"
+              onClick={() => carryMut.mutate(session.id)}
+              disabled={carryMut.isPending}
+              title="Перенести позначки присутності з попереднього заняття цієї групи сьогодні"
+            >
+              {carryMut.isPending ? (
+                <Loader2 className="animate-spin" />
+              ) : (
+                <Copy />
+              )}
+              Перенести відвідуваність
+            </Button>
+          )}
         </div>
+      )}
+
+      {canEdit && (
+        <LessonDetailsDialog open={detailsOpen} onOpenChange={setDetailsOpen} session={session} />
+      )}
+
+      {canSplit && (
+        <SubgroupSplitDialog
+          open={subgroupsOpen}
+          onOpenChange={setSubgroupsOpen}
+          componentTermId={session.curriculumComponentTermId}
+          groupId={session.groupId}
+          groupName={session.groupName}
+          academicYear={session.academicYear}
+          highlightSubgroup={session.subgroupNumber}
+        />
       )}
     </div>
   )
 }
 
+const TALLY_LABELS: Record<AttendanceStatus, string> = {
+  PRESENT: 'присутні',
+  LATE: 'запізнились',
+  ABSENT: 'відсутні',
+}
+
 function InfoRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex items-center gap-2 min-h-7">
-      <span className="text-sm text-muted-foreground w-28 shrink-0">{label}:</span>
+      <span className="w-28 shrink-0 text-sm text-muted-foreground">{label}</span>
       {children}
     </div>
   )
