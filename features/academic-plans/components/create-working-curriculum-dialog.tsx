@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Loader2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -42,13 +42,19 @@ export function CreateWorkingCurriculumDialog({
 
   const createWorking = useCreateWorkingCurriculum()
 
-  useEffect(() => {
+  // Скидання стану при відкритті — під час рендеру, а не в ефекті
+  // (react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes).
+  const [prevOpen, setPrevOpen] = useState(false)
+  const [prevCurrentYear, setPrevCurrentYear] = useState(currentYear)
+  if (open !== prevOpen || currentYear !== prevCurrentYear) {
+    setPrevOpen(open)
+    setPrevCurrentYear(currentYear)
     if (open) {
       setAcademicYear(`${currentYear}-${currentYear + 1}`)
       setSemesterNumbers([])
       setNotes('')
     }
-  }, [open, currentYear])
+  }
 
   const toggleSemester = (s: number) => {
     setSemesterNumbers((prev) =>

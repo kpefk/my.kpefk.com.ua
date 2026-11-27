@@ -54,7 +54,7 @@ export function Appendix3PrintView({ data }: Appendix3PrintViewProps) {
                   №
                 </TableHead>
                 <TableHead className="print:border-black print:text-black">
-                  Прізвище, ім'я, по батькові
+                  Прізвище, ім&apos;я, по батькові
                 </TableHead>
                 <TableHead className="print:border-black print:text-black">
                   Назва ВК

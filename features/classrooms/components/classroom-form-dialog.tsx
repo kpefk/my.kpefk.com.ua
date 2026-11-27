@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Loader2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -52,8 +52,13 @@ export function ClassroomFormDialog({ open, onClose, classroom }: ClassroomFormD
   )
   const [type, setType] = useState<string>(classroom?.type ?? NO_TYPE)
 
-  // Синхронізуємо стан при відкритті в режимі редагування
-  useEffect(() => {
+  // Скидання стану при відкритті — під час рендеру, а не в ефекті
+  // (react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes).
+  const [prevOpen, setPrevOpen] = useState(false)
+  const [prevClassroom, setPrevClassroom] = useState(classroom)
+  if (open !== prevOpen || classroom !== prevClassroom) {
+    setPrevOpen(open)
+    setPrevClassroom(classroom)
     if (open) {
       setNumber(classroom?.number ?? '')
       setName(classroom?.name ?? '')
@@ -61,7 +66,7 @@ export function ClassroomFormDialog({ open, onClose, classroom }: ClassroomFormD
       setCapacity(classroom?.capacity != null ? String(classroom.capacity) : '')
       setType(classroom?.type ?? NO_TYPE)
     }
-  }, [open, classroom])
+  }
 
   const { data: teachers = [] } = useTeachers(DEFAULT_FILTERS)
   const createClassroom = useCreateClassroom()

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import Link from 'next/link'
 import {
   Award,
@@ -38,21 +38,19 @@ export function DiplomasClient() {
   const canManage = !!user && MANAGE_ROLES.includes(user.role)
   const canDelete = !!user && user.role === 'ADMINISTRATOR'
 
-  const [batchId, setBatchId] = useState('')
+  const [pickedBatchId, setBatchId] = useState('')
   const [importOpen, setImportOpen] = useState(false)
   const [editorId, setEditorId] = useState<string | null>(null)
   const [bulk, setBulk] = useState<string | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
 
   const { data: batches = [], isLoading: batchesLoading } = useBatches()
+  // Поки партію не обрано — типово перша (виводиться під час рендеру).
+  const batchId = pickedBatchId || batches[0]?.id || ''
   const { data: diplomas = [], isLoading: diplomasLoading } = useDiplomas(
     batchId || undefined,
   )
   const deleteBatchMut = useDeleteBatch()
-
-  useEffect(() => {
-    if (!batchId && batches.length > 0) setBatchId(batches[0]!.id)
-  }, [batches, batchId])
 
   if (!canManage) {
     return (

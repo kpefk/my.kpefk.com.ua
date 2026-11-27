@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -159,7 +159,15 @@ export function ComponentDialog({
   const [otherHours, setOtherHours] = useState(String(initialData?.otherHours ?? ''))
   const [znoHours, setZnoHours] = useState(String(initialData?.znoPreparationHours ?? ''))
 
-  useEffect(() => {
+  // Скидання стану при відкритті — під час рендеру, а не в ефекті
+  // (react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes).
+  const [prevOpen, setPrevOpen] = useState(false)
+  const [prevInitialData, setPrevInitialData] = useState(initialData)
+  const [prevSuggestedCode, setPrevSuggestedCode] = useState(suggestedCode)
+  if (open !== prevOpen || initialData !== prevInitialData || suggestedCode !== prevSuggestedCode) {
+    setPrevOpen(open)
+    setPrevInitialData(initialData)
+    setPrevSuggestedCode(suggestedCode)
     if (open) {
       setName(initialData?.name ?? '')
       // Edit mode: restore saved code. Create mode: use suggestion if provided.
@@ -189,7 +197,7 @@ export function ComponentDialog({
       setOtherHours(String(initialData?.otherHours ?? ''))
       setZnoHours(String(initialData?.znoPreparationHours ?? ''))
     }
-  }, [open, initialData, suggestedCode])
+  }
 
   // ── Validation ─────────────────────────────────────────────────────────────
   const ectsVal = isSecondaryEdu ? 0 : parseFloat(totalEcts.replace(',', '.'))
@@ -330,7 +338,7 @@ export function ComponentDialog({
               <>
                 {componentKind === 'ELECTIVE_GROUP' && (
                   <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="comp-elective-block">Блок ВК (прив'язка)</Label>
+                    <Label htmlFor="comp-elective-block">Блок ВК (прив&apos;язка)</Label>
                     <Select
                       value={electiveBlockId || '__none__'}
                       onValueChange={(v) => setElectiveBlockId(v === '__none__' ? '' : v)}
@@ -339,7 +347,7 @@ export function ComponentDialog({
                         <SelectValue placeholder="Не прив'язано" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="__none__">— Не прив'язано —</SelectItem>
+                        <SelectItem value="__none__">— Не прив&apos;язано —</SelectItem>
                         {electiveBlocks.map((b) => (
                           <SelectItem key={b.id} value={b.id}>
                             {b.name} (С{b.semesterNumber})

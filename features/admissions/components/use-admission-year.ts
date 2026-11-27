@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 import { useAdmissionYears } from '../api'
 import type { AdmissionYearDto } from '../types'
@@ -14,11 +14,9 @@ export function useAdmissionYear(): {
   selectedCampaign: AdmissionYearDto | undefined
 } {
   const { data: years = [], isLoading: yearsLoading } = useAdmissionYears()
-  const [year, setYear] = useState<number | null>(null)
-
-  useEffect(() => {
-    if (year === null && years.length > 0) setYear(years[0]!.admissionYear)
-  }, [years, year])
+  const [pickedYear, setYear] = useState<number | null>(null)
+  // Поки користувач нічого не обрав — типово найновіший рік (виводиться під час рендеру).
+  const year = pickedYear ?? years[0]?.admissionYear ?? null
 
   const selectedCampaign = years.find((y) => y.admissionYear === year)
   return { years, yearsLoading, year, setYear, selectedCampaign }

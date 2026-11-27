@@ -62,7 +62,7 @@ export function RevokeOrderDialog({
 
         <div className="flex flex-col gap-1.5 py-2">
           <Label htmlFor="revoke-reason" className="text-sm">
-            Причина <span className="text-muted-foreground">(необов'язково)</span>
+            Причина <span className="text-muted-foreground">(необов&apos;язково)</span>
           </Label>
           <Textarea
             id="revoke-reason"

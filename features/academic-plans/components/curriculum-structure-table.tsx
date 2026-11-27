@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { ChevronDown, ChevronRight, Link, Pencil, Plus, Trash2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -958,14 +958,18 @@ function ElectiveBlockDialog({
   const [minSelections, setMinSelections] = useState('1')
   const [maxSelections, setMaxSelections] = useState('1')
 
-  useEffect(() => {
+  // Скидання стану при відкритті — під час рендеру, а не в ефекті
+  // (react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes).
+  const [prevOpen, setPrevOpen] = useState(false)
+  if (open !== prevOpen) {
+    setPrevOpen(open)
     if (open) {
       setName('')
       setSemesterNumber('1')
       setMinSelections('1')
       setMaxSelections('1')
     }
-  }, [open])
+  }
 
   const semVal = parseInt(semesterNumber, 10)
   const minVal = parseInt(minSelections, 10)
@@ -982,7 +986,7 @@ function ElectiveBlockDialog({
         <DialogHeader>
           <DialogTitle>Новий блок ВК — {sectionName}</DialogTitle>
           <DialogDescription>
-            Блок об'єднує дисципліни-варіанти вибіркового компонента. Студент обирає задану кількість дисциплін з блоку.
+            Блок об&apos;єднує дисципліни-варіанти вибіркового компонента. Студент обирає задану кількість дисциплін з блоку.
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-3 py-2">
@@ -1075,10 +1079,15 @@ function AddProjectionDialog({
 }: AddProjectionDialogProps) {
   const [selectedSectionId, setSelectedSectionId] = useState<string>('')
 
-  // Reset selection when dialog opens
-  useEffect(() => {
-    if (open) setSelectedSectionId('')
-  }, [open])
+  // Скидання стану при відкритті — під час рендеру, а не в ефекті
+  // (react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes).
+  const [prevOpen, setPrevOpen] = useState(false)
+  if (open !== prevOpen) {
+    setPrevOpen(open)
+    if (open) {
+      setSelectedSectionId('')
+    }
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -1649,7 +1658,7 @@ export function CurriculumStructureTable({
             <DialogTitle>Видалити блок ВК?</DialogTitle>
             <DialogDescription>
               {dialog?.kind === 'deleteElectiveBlock' && (
-                <>Блок «{dialog.block.name}» у розділі «{dialog.sectionName}» буде видалено. Переконайтесь, що жоден компонент не прив'язаний до цього блоку.</>
+                <>Блок «{dialog.block.name}» у розділі «{dialog.sectionName}» буде видалено. Переконайтесь, що жоден компонент не прив&apos;язаний до цього блоку.</>
               )}
             </DialogDescription>
           </DialogHeader>

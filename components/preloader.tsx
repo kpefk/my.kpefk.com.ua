@@ -4,6 +4,7 @@ import { AnimatePresence, motion, type Variants } from "framer-motion"
 import Image from "next/image"
 import { useEffect, useMemo, useState } from "react"
 import { useTheme } from "next-themes"
+import { useMounted } from "@/hooks/use-mounted"
 
 const overlayVariants: Variants = {
   visible: { opacity: 1 },
@@ -24,11 +25,10 @@ const logoVariants: Variants = {
 
 export function Preloader() {
   const [visible, setVisible] = useState(true)
-  const [mounted, setMounted] = useState(false)
+  const mounted = useMounted()
   const { resolvedTheme } = useTheme()
 
   useEffect(() => {
-    setMounted(true)
     const id = setTimeout(() => setVisible(false), 1800)
     return () => clearTimeout(id)
   }, [])

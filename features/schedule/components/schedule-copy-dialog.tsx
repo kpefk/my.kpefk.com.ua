@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Loader2 } from 'lucide-react'
 
 import {
@@ -50,14 +50,20 @@ export function ScheduleCopyDialog({
   const { data: groups = [] } = useEligibleGroups(toYear)
   const copyMut = useCopySchedule()
 
-  useEffect(() => {
+  // Скидання стану при відкритті — під час рендеру, а не в ефекті
+  // (react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes).
+  const [prevOpen, setPrevOpen] = useState(false)
+  const [prevDefaultYear, setPrevDefaultYear] = useState(defaultYear)
+  if (open !== prevOpen || defaultYear !== prevDefaultYear) {
+    setPrevOpen(open)
+    setPrevDefaultYear(defaultYear)
     if (open) {
       setToYear(defaultYear)
       setToGroupId('')
       setToSemester(1)
       setOverwrite(false)
     }
-  }, [open, defaultYear])
+  }
 
   function submit() {
     if (!toGroupId) return

@@ -806,7 +806,7 @@ function StandingCells({
     if (every.length === 0) return empty
     return (
       <>
-        <td className={cn(base, 'text-center text-muted-foreground')}>//</td>
+        <td className={cn(base, 'text-center text-muted-foreground')}>{'//'}</td>
         <td className={base} />
         <td className={base} />
       </>

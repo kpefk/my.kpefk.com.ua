@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Loader2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -64,28 +64,30 @@ export function AttestationDialog({ open, onClose, teacherId, attestation }: Att
   const [nextTouched, setNextTouched] = useState(false)
   const [notes, setNotes] = useState('')
 
-  useEffect(() => {
-    if (!open) return
-    const [cs, co] = splitOption(attestation?.resultCategory ?? '', STANDARD_CATEGORIES)
-    const [ts, to] = splitOption(attestation?.resultTitle ?? null, STANDARD_TITLES)
-    setAttestationDate(isoDay(attestation?.attestationDate))
-    setType(attestation?.type ?? 'REGULAR')
-    setCatSelect(cs)
-    setCatOther(co)
-    setTitleSelect(ts)
-    setTitleOther(to)
-    setCorresponds(attestation?.correspondsToPosition ?? true)
-    setOrderNumber(attestation?.orderNumber ?? '')
-    setOrderDate(isoDay(attestation?.orderDate))
-    setNextDate(isoDay(attestation?.nextAttestationDate))
-    setNextTouched(false)
-    setNotes(attestation?.notes ?? '')
-  }, [open, attestation])
-
-  // Автозаповнення наступної атестації (+5р), поки користувач не редагував вручну.
-  useEffect(() => {
-    if (!nextTouched && attestationDate) setNextDate(plusFiveYears(attestationDate))
-  }, [attestationDate, nextTouched])
+  // Скидання стану при відкритті — під час рендеру, а не в ефекті
+  // (react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes).
+  const [prevOpen, setPrevOpen] = useState(false)
+  const [prevAttestation, setPrevAttestation] = useState(attestation)
+  if (open !== prevOpen || attestation !== prevAttestation) {
+    setPrevOpen(open)
+    setPrevAttestation(attestation)
+    if (open) {
+      const [cs, co] = splitOption(attestation?.resultCategory ?? '', STANDARD_CATEGORIES)
+      const [ts, to] = splitOption(attestation?.resultTitle ?? null, STANDARD_TITLES)
+      setAttestationDate(isoDay(attestation?.attestationDate))
+      setType(attestation?.type ?? 'REGULAR')
+      setCatSelect(cs)
+      setCatOther(co)
+      setTitleSelect(ts)
+      setTitleOther(to)
+      setCorresponds(attestation?.correspondsToPosition ?? true)
+      setOrderNumber(attestation?.orderNumber ?? '')
+      setOrderDate(isoDay(attestation?.orderDate))
+      setNextDate(isoDay(attestation?.nextAttestationDate))
+      setNextTouched(false)
+      setNotes(attestation?.notes ?? '')
+    }
+  }
 
   const resultCategory = catSelect === OTHER ? catOther.trim() : catSelect
   const resultTitle = titleSelect === OTHER ? titleOther.trim() : titleSelect
@@ -127,7 +129,12 @@ export function AttestationDialog({ open, onClose, teacherId, attestation }: Att
                 id="att-date"
                 type="date"
                 value={attestationDate}
-                onChange={(e) => setAttestationDate(e.target.value)}
+                onChange={(e) => {
+                  const value = e.target.value
+                  setAttestationDate(value)
+                  // Автозаповнення наступної атестації (+5р), поки користувач не редагував вручну.
+                  if (!nextTouched && value) setNextDate(plusFiveYears(value))
+                }}
               />
             </div>
             <div className="space-y-2">

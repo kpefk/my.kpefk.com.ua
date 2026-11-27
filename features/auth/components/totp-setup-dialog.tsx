@@ -32,14 +32,20 @@ export function TotpSetupDialog({ open, onClose }: TotpSetupDialogProps) {
   const setup = useTotpSetup()
   const verify = useTotpVerifySetup()
 
-  // Initiate setup when dialog opens
-  useEffect(() => {
+  // Скидання стану при закритті — під час рендеру, а не в ефекті.
+  const [prevOpen, setPrevOpen] = useState(open)
+  if (open !== prevOpen) {
+    setPrevOpen(open)
     if (!open) {
       setStep('qr')
       setCode('')
       setSetupData(null)
-      return
     }
+  }
+
+  // Initiate setup when dialog opens
+  useEffect(() => {
+    if (!open) return
     setup.mutate(undefined, {
       onSuccess: (data) => setSetupData(data),
     })

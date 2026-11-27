@@ -1,6 +1,6 @@
 'use client'
 
-import { Fragment, useCallback, useEffect, useState } from 'react'
+import { Fragment, useCallback, useState } from 'react'
 import { CalendarDays, CheckCircle, Clock, Pencil, Plus, Trash2, Users } from 'lucide-react'
 
 import {
@@ -182,10 +182,11 @@ function HourDistributionTable({
   const [deviationComponentId, setDeviationComponentId] = useState<string | null>(null)
   const [addTermOpen, setAddTermOpen] = useState(false)
 
-  // Sync: add newly-loaded terms that aren't in drafts yet
-  useEffect(() => {
-    if (!wc) return
-    setDrafts((prev) => {
+  // Sync: add newly-loaded terms that aren't in drafts yet (під час рендеру, а не в ефекті)
+  const [syncedWc, setSyncedWc] = useState<typeof wc>(undefined)
+  if (wc !== syncedWc) {
+    setSyncedWc(wc)
+    if (wc) setDrafts((prev) => {
       const next = { ...prev }
       let changed = false
       for (const t of wc.componentTerms) {
@@ -196,7 +197,7 @@ function HourDistributionTable({
       }
       return changed ? next : prev
     })
-  }, [wc])
+  }
 
   const setField = useCallback(
     <K extends keyof DraftRow>(termId: string, field: K, value: DraftRow[K]) => {
