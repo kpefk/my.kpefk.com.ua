@@ -65,8 +65,9 @@ export function SignInForm({ className, ...props }: React.ComponentProps<'form'>
         if ('message' in result) return
 
         router.push('/dashboard')
-      } catch (error) {
-        toast.error(error instanceof Error ? error.message : 'Помилка входу')
+      } catch {
+        // Помилку вже показав глобальний onError мутацій (app/providers.tsx);
+        // власний toast тут дублював би повідомлення.
       }
     },
   })
