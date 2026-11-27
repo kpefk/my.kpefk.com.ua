@@ -43,7 +43,7 @@ export const metadata: Metadata = {
 		'успішність студента онлайн'
 	],
 	icons: {
-		icon: 'icons/favicon.ico'
+		icon: '/icons/favicon.ico'
 	},
 	category: 'education',
 	alternates: {
