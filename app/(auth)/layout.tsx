@@ -5,6 +5,7 @@ import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useMounted } from "@/hooks/use-mounted";
 import { Button } from "@/components/ui/button";
+import { LogoProduct } from "@/components/brand/logo";
 
 function ThemeToggle() {
   const { theme, setTheme } = useTheme();
@@ -31,23 +32,7 @@ export default function AuthLayout({ children }: Readonly<{ children: React.Reac
 
         {/* Top bar */}
         <div className="flex items-center justify-between px-6 pt-6 pb-2">
-          <div className="flex items-center gap-2.5">
-            <Image
-              src="/logo-dark.png"
-              alt="MyKPEFK"
-              width={36}
-              height={36}
-              className="block dark:hidden"
-            />
-            <Image
-              src="/logo-light.png"
-              alt="MyKPEFK"
-              width={36}
-              height={36}
-              className="hidden dark:block"
-            />
-            <span className="font-semibold text-sm tracking-tight">MyKPEFK</span>
-          </div>
+          <LogoProduct />
           <ThemeToggle />
         </div>
 
@@ -75,7 +60,7 @@ export default function AuthLayout({ children }: Readonly<{ children: React.Reac
           priority
         />
         {/* Teal gradient overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[oklch(0.52_0.07_212/0.85)] via-[oklch(0.52_0.07_212/0.3)] to-transparent dark:from-background/90 dark:via-background/40" />
+        <div className="absolute inset-0 bg-gradient-to-t from-brand-900/85 via-brand-900/30 to-transparent dark:from-background/90 dark:via-background/40" />
         {/* Branding text */}
         <div className="absolute bottom-10 left-10 right-10 text-white dark:text-foreground">
           <p className="text-xs font-medium uppercase tracking-widest opacity-80 mb-2">

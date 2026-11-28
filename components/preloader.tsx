@@ -1,10 +1,8 @@
 "use client"
 
 import { AnimatePresence, motion, type Variants } from "framer-motion"
-import Image from "next/image"
-import { useEffect, useMemo, useState } from "react"
-import { useTheme } from "next-themes"
-import { useMounted } from "@/hooks/use-mounted"
+import { useEffect, useState } from "react"
+import { LogoEmblem } from "@/components/brand/logo"
 
 const overlayVariants: Variants = {
   visible: { opacity: 1 },
@@ -25,18 +23,11 @@ const logoVariants: Variants = {
 
 export function Preloader() {
   const [visible, setVisible] = useState(true)
-  const mounted = useMounted()
-  const { resolvedTheme } = useTheme()
 
   useEffect(() => {
     const id = setTimeout(() => setVisible(false), 1800)
     return () => clearTimeout(id)
   }, [])
-
-  const logoSrc = useMemo(() => {
-    if (!mounted) return "/logo-light.png"
-    return resolvedTheme === "dark" ? "/logo-light.png" : "/logo-dark.png"
-  }, [mounted, resolvedTheme])
 
   return (
     <AnimatePresence>
@@ -73,14 +64,7 @@ export function Preloader() {
             >
               <div className="absolute inset-[10px] z-[-1] rounded-[30px] bg-background" />
 
-              <Image
-                src={logoSrc}
-                alt="Логотип"
-                width={120}
-                height={120}
-                priority
-                className="object-contain"
-              />
+              <LogoEmblem title="Логотип КПЕФК" className="h-[96px] w-auto" />
             </motion.div>
           </div>
 

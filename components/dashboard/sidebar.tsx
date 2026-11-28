@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 
-import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
@@ -47,6 +46,7 @@ import { useMyGroups } from '@/features/group-leader/api'
 import type { UserRole } from '@/lib/types/user-role.types'
 import { cn } from '@/lib/utils'
 import { useUser } from '@/store/auth.store'
+import { LogoEmblem, LogoProduct } from '@/components/brand/logo'
 
 type PersonalAccessRequirement = 'GROUP_LEADER' | 'CLASSROOM_HEAD' | 'TEACHER_PROFILE'
 
@@ -359,26 +359,12 @@ export function Sidebar({ collapsed }: SidebarProps) {
 					className='focus-visible:ring-ring/50 flex min-w-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-3'
 					aria-label='MyKPEFK — головна'
 				>
-					<div className='flex size-8 shrink-0 items-center justify-center'>
-						<Image
-							src='/logo-dark.png'
-							alt=''
-							width={32}
-							height={32}
-							className='block object-contain dark:hidden'
-						/>
-						<Image
-							src='/logo-light.png'
-							alt=''
-							width={32}
-							height={32}
-							className='hidden object-contain dark:block'
-						/>
-					</div>
-					{!collapsed && (
-						<span className='font-heading truncate text-base font-semibold tracking-[-0.015em]'>
-							My<span className='text-primary'>KPEFK</span>
-						</span>
+					{collapsed ? (
+						<div className='flex size-8 shrink-0 items-center justify-center'>
+							<LogoEmblem className='h-8 w-auto' />
+						</div>
+					) : (
+						<LogoProduct className='h-9' />
 					)}
 				</Link>
 			</div>

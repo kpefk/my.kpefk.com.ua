@@ -1,12 +1,12 @@
 "use client"
 
 import Link from "next/link"
-import Image from "next/image"
 import { Bell, LogOut, Menu } from "lucide-react"
 import { HeaderIconButton } from "@/components/dashboard/header-icon-button"
 import { ThemeToggle } from "@/components/dashboard/theme-toggle"
 import { UserMenu } from "@/components/dashboard/user-menu"
 import { useLogout } from "@/features/auth/api"
+import { LogoEmblem } from "@/components/brand/logo"
 
 interface HeaderProps {
   user: {
@@ -36,20 +36,7 @@ export function Header({ user, onMenuClick }: HeaderProps) {
 
       {/* Logo — mobile only */}
       <Link href="/dashboard" className="flex items-center gap-2.5 rounded-xl md:hidden">
-        <Image
-          src="/logo-dark.png"
-          alt=""
-          width={32}
-          height={32}
-          className="block dark:hidden"
-        />
-        <Image
-          src="/logo-light.png"
-          alt=""
-          width={32}
-          height={32}
-          className="hidden dark:block"
-        />
+        <LogoEmblem className="h-8 w-auto" />
         <span className="font-heading text-sm font-semibold tracking-[-0.015em]">
           My<span className="text-primary">KPEFK</span>
         </span>
