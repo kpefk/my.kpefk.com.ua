@@ -42,9 +42,6 @@ export const metadata: Metadata = {
 		'особистий кабінет студента',
 		'успішність студента онлайн'
 	],
-	icons: {
-		icon: '/icons/favicon.ico'
-	},
 	category: 'education',
 	alternates: {
 		canonical: 'https://my.kpefk.com.ua',
@@ -56,6 +53,7 @@ export const metadata: Metadata = {
 	authors: [
 		{ name: 'MyKPEFK Dev Team', url: 'https://github.com/kpefk' },
 		{ name: 'Tymchenko Serhii', url: 'https://github.com/ts03-coder' },
+		{ name: 'Tymchenko Mariia', url: 'https://github.com/tm05-front' },
 		{ name: 'mickey', url: 'https://github.com/mccormickk' }
 	],
 	creator: 'MyKPEFK Dev Team',
