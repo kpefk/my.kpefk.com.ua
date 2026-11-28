@@ -319,6 +319,7 @@ export const ENDPOINTS = {
     GRID_CELLS: '/attendance/grid/cells',
     GRID_COLUMNS: '/attendance/grid/columns',
     GRID_COLUMN: (id: string) => `/attendance/grid/columns/${id}`,
+    MY_JOURNAL: '/attendance/my-journal',
     GRID_SHEETS: '/attendance/grid/sheets',
     GRID_SHEET: (id: string) => `/attendance/grid/sheets/${id}`,
     GRID_SHEET_CLOSE: (id: string) => `/attendance/grid/sheets/${id}/close`,

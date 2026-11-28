@@ -9,6 +9,7 @@ import { ENDPOINTS } from '@/lib/api/endpoints'
 
 import type {
   AttendanceSummaryDto,
+  MyJournalDto,
   CreateGradeSheetPayload,
   UpdateGradeSheetPayload,
   CreateJournalColumnPayload,
@@ -38,6 +39,7 @@ export const attendanceKeys = {
     [...attendanceKeys.all, 'summary', componentTermId, groupId, academicYear, semesterNumber] as const,
   studentSummary: (studentId: string, academicYear: string, semesterNumber: number) =>
     [...attendanceKeys.all, 'student-summary', studentId, academicYear, semesterNumber] as const,
+  myJournal: (academicYear: string) => [...attendanceKeys.all, 'my-journal', academicYear] as const,
   gridOptions: (academicYear: string) => [...attendanceKeys.all, 'grid-options', academicYear] as const,
   grid: (key: JournalGridKey) =>
     [
@@ -370,5 +372,17 @@ export function useReopenGradeSheet() {
       toast.success('Відомість знову відкрито')
     },
     onError: (err: unknown) => toast.error(apiErrorMessage(err, 'Не вдалося відкрити відомість')),
+  })
+}
+
+// ─── Мої оцінки (студент) ───────────────────────────────────────────────────
+
+export function useMyJournal(academicYear: string) {
+  return useQuery({
+    queryKey: attendanceKeys.myJournal(academicYear),
+    queryFn: () =>
+      apiGet<MyJournalDto>(`${ENDPOINTS.ATTENDANCE.MY_JOURNAL}?${new URLSearchParams({ academicYear })}`),
+    staleTime: 60_000,
+    enabled: academicYear !== '',
   })
 }

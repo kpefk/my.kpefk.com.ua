@@ -427,3 +427,65 @@ export interface JournalColumnDto {
   title: string
   date: string
 }
+
+// ─── Мої оцінки (студент) — mirror backend dto/my-journal.dto.ts ─────────────
+
+export interface MyJournalLessonDto {
+  date: string
+  lessonType: LessonType
+  topic: string | null
+  status: AttendanceStatus | null
+  grade: number | null
+  madeUp: boolean
+}
+
+export interface MyJournalThematicDto {
+  title: string
+  date: string
+  value: number | null
+  notAttested: boolean
+}
+
+export interface MyJournalSheetDto {
+  kind: GradeSheetKind
+  admitted: boolean
+  outcome: GradeSheetOutcome | null
+  finalGrade: number | null
+  nationalGrade: JournalNationalGrade | null
+  controlDate: string | null
+}
+
+export interface MyJournalDisciplineDto {
+  componentTermId: string
+  subjectName: string
+  componentCode: string | null
+  semesterNumber: number
+  gradeScale: GradeScale
+  controlForm: 'EXAM' | 'CREDIT' | 'GRADED_CREDIT' | null
+  lessons: MyJournalLessonDto[]
+  thematic: MyJournalThematicDto[]
+  stats: {
+    lessons: number
+    present: number
+    late: number
+    absent: number
+    excused: number
+    madeUp: number
+    averageGrade: number | null
+  }
+  currentGrade: number | null
+  sheets: MyJournalSheetDto[]
+  result: {
+    finalGrade: number | null
+    nationalGrade: JournalNationalGrade
+    attempt: number
+    isAdjusted: boolean
+  } | null
+}
+
+export interface MyJournalDto {
+  academicYear: string
+  groupName: string | null
+  semesters: number[]
+  disciplines: MyJournalDisciplineDto[]
+}

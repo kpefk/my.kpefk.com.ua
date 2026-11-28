@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
+import { JournalGridClient } from '@/features/attendance/components/JournalGridClient'
+
 import { useGroupAttendance, useGroupStudents } from '../api'
 import type { AttendanceCounts, GroupStudentDto, GroupSummaryDto } from '../types'
 import {
@@ -128,6 +130,7 @@ export function GroupView({ group, period, onPeriodChange, onBack }: GroupViewPr
           <TabsList>
             <TabsTrigger value="students">Студенти</TabsTrigger>
             <TabsTrigger value="attendance">Відвідуваність</TabsTrigger>
+            <TabsTrigger value="journal">Журнал</TabsTrigger>
           </TabsList>
 
           <TabsContent value="students" className="mt-4">
@@ -159,6 +162,10 @@ export function GroupView({ group, period, onPeriodChange, onBack }: GroupViewPr
                 onStudentClick={(student) => setSelected({ student, tab: 'attendance' })}
               />
             )}
+          </TabsContent>
+
+          <TabsContent value="journal" className="mt-4">
+            <JournalGridClient fixedGroupId={detail.id} />
           </TabsContent>
         </Tabs>
       )}

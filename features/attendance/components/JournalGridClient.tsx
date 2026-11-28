@@ -30,7 +30,16 @@ function optionKey(o: JournalGridOptionDto): string {
   return `${o.componentTermId}:${o.semesterNumber}`
 }
 
-export function JournalGridClient() {
+interface JournalGridClientProps {
+  /**
+   * Вбудований режим (вкладка «Журнал» на «Моїй групі»): група фіксована,
+   * без заголовка сторінки й вибору групи.
+   */
+  fixedGroupId?: string
+}
+
+export function JournalGridClient({ fixedGroupId }: JournalGridClientProps = {}) {
+  const embedded = fixedGroupId !== undefined
   const [academicYear, setAcademicYear] = useState(CURRENT_YEAR)
   const [groupId, setGroupId] = useState('')
   const [disciplineKey, setDisciplineKey] = useState('')
@@ -55,7 +64,8 @@ export function JournalGridClient() {
 
   // Якщо група одна (типово для куратора) — обираємо її одразу.
   const effectiveGroupId =
-    groupId !== '' ? groupId : groupOptions.length === 1 ? (groupOptions[0]?.id ?? '') : ''
+    fixedGroupId ??
+    (groupId !== '' ? groupId : groupOptions.length === 1 ? (groupOptions[0]?.id ?? '') : '')
 
   const disciplines = options.filter((o) => o.groupId === effectiveGroupId)
   // Одна дисципліна в групі — обираємо її одразу.
@@ -74,14 +84,16 @@ export function JournalGridClient() {
     : null
 
   return (
-    <div className="flex flex-col gap-6 p-4 sm:p-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Журнал групи</h1>
-        <p className="text-sm text-muted-foreground">
-          Відвідуваність і поточні оцінки з дисципліни за семестр — ті самі дані, що й на
-          сторінці «Відвідуваність».
-        </p>
-      </div>
+    <div className={embedded ? 'flex flex-col gap-4' : 'flex flex-col gap-6 p-4 sm:p-6'}>
+      {!embedded && (
+        <div className="flex flex-col gap-1">
+          <h1 className="text-2xl font-semibold tracking-tight">Журнал групи</h1>
+          <p className="text-sm text-muted-foreground">
+            Відвідуваність і поточні оцінки з дисципліни за семестр — ті самі дані, що й на
+            сторінці «Відвідуваність».
+          </p>
+        </div>
+      )}
 
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1.5">
@@ -107,20 +119,22 @@ export function JournalGridClient() {
           </Select>
         </label>
 
-        <div className="flex w-64 flex-col gap-1.5">
-          <span className="text-xs text-muted-foreground">Група</span>
-          <Combobox
-            options={groupOptions}
-            value={effectiveGroupId}
-            onChange={(id) => {
-              setGroupId(id)
-              setDisciplineKey('')
-            }}
-            placeholder="Оберіть групу"
-            emptyText="Немає груп із заняттями в журналі"
-            loading={isLoading}
-          />
-        </div>
+        {!embedded && (
+          <div className="flex w-64 flex-col gap-1.5">
+            <span className="text-xs text-muted-foreground">Група</span>
+            <Combobox
+              options={groupOptions}
+              value={effectiveGroupId}
+              onChange={(id) => {
+                setGroupId(id)
+                setDisciplineKey('')
+              }}
+              placeholder="Оберіть групу"
+              emptyText="Немає груп із заняттями в журналі"
+              loading={isLoading}
+            />
+          </div>
+        )}
 
         <label className="flex min-w-72 flex-1 flex-col gap-1.5 sm:max-w-md">
           <span className="text-xs text-muted-foreground">Дисципліна</span>
@@ -156,6 +170,8 @@ export function JournalGridClient() {
         </div>
       ) : isLoading ? (
         <Skeleton className="h-64 w-full" />
+      ) : embedded && disciplines.length === 0 ? (
+        <EmptyState text="Для цієї групи в журналі цього навчального року ще немає занять." />
       ) : options.length === 0 ? (
         <EmptyState text="У цьому навчальному році немає занять у журналі, доступних вам. Заняття з'являються тут, щойно викладач відкриє їх на сторінці «Відвідуваність»." />
       ) : !gridKey ? (

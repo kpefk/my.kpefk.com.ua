@@ -10,6 +10,8 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { MyJournal } from '@/features/attendance/components/my-journal'
 import { useUser } from '@/store/auth.store'
 
 import { useMyDisciplines } from '../api'
@@ -69,12 +71,25 @@ function StudentGradesView({ studentId }: { studentId: string }) {
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Оцінки</h1>
-          <p className="text-muted-foreground text-sm mt-0.5">Залікова книжка</p>
+          <p className="text-muted-foreground text-sm mt-0.5">
+            Поточні оцінки, атестації та семестрові результати
+          </p>
         </div>
         <YearSelect value={academicYear} onChange={setAcademicYear} />
       </div>
 
-      <StudentTranscript studentId={studentId} academicYear={academicYear} />
+      <Tabs defaultValue="journal">
+        <TabsList>
+          <TabsTrigger value="journal">Поточні оцінки</TabsTrigger>
+          <TabsTrigger value="transcript">Залікова книжка</TabsTrigger>
+        </TabsList>
+        <TabsContent value="journal" className="mt-4">
+          <MyJournal academicYear={academicYear} />
+        </TabsContent>
+        <TabsContent value="transcript" className="mt-4">
+          <StudentTranscript studentId={studentId} academicYear={academicYear} />
+        </TabsContent>
+      </Tabs>
     </div>
   )
 }
