@@ -432,7 +432,7 @@ export function SurveyBuilderDialog({
               className={cn(
                 'flex w-full items-center justify-between rounded-lg border p-3 text-left transition-colors',
                 isAnonymous
-                  ? 'border-emerald-500/40 bg-emerald-50/50 dark:bg-emerald-950/20'
+                  ? 'border-success/40 bg-success-soft/50'
                   : '',
               )}
             >
@@ -441,7 +441,7 @@ export function SurveyBuilderDialog({
                   className={cn(
                     'h-5 w-5 shrink-0',
                     isAnonymous
-                      ? 'text-emerald-500'
+                      ? 'text-success'
                       : 'text-muted-foreground',
                   )}
                 />
@@ -458,7 +458,7 @@ export function SurveyBuilderDialog({
               <span
                 className={cn(
                   'relative ml-3 inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors',
-                  isAnonymous ? 'bg-emerald-500' : 'bg-muted-foreground/30',
+                  isAnonymous ? 'bg-success' : 'bg-muted-foreground/30',
                 )}
               >
                 <span

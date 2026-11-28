@@ -45,7 +45,7 @@ export function YearSelector({ years, year, onChange, selectedCampaign }: YearSe
             aria-hidden
             className={cn(
               'size-2 rounded-full',
-              selectedCampaign.status === 'ACTIVE' ? 'bg-emerald-500' : 'bg-muted-foreground/50',
+              selectedCampaign.status === 'ACTIVE' ? 'bg-success' : 'bg-muted-foreground/50',
             )}
           />
           {CAMPAIGN_STATUS_LABELS[selectedCampaign.status]}

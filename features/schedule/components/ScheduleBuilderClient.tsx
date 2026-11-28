@@ -1723,7 +1723,7 @@ function AllGroupsView({
                             <td
                               className={cn(
                                 'border border-border border-l-2 border-l-foreground/20 p-0 align-top',
-                                blocking ? 'bg-destructive/5' : warning ? 'bg-amber-500/5' : '',
+                                blocking ? 'bg-destructive/5' : warning ? 'bg-warning/5' : '',
                               )}
                             >
                               {cellEntries.length > 0 ? (
@@ -1751,7 +1751,7 @@ function AllGroupsView({
                                                 'size-3',
                                                 entry.hasBlockingConflict
                                                   ? 'text-destructive'
-                                                  : 'text-amber-600 dark:text-amber-400',
+                                                  : 'text-warning',
                                               )}
                                               aria-label={
                                                 entry.hasBlockingConflict

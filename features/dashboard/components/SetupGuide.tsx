@@ -205,7 +205,11 @@ function SetupChain({ steps }: { steps: SetupStep[] }) {
       {steps.map((step, i) => {
         const stepDone = step.tasks.every((t) => t.done)
         return (
-          <div key={step.key} className="flex flex-col gap-2" style={{ flexGrow: step.tasks.length }}>
+          <div
+            key={step.key}
+            className="flex min-w-0 basis-0 flex-col gap-2"
+            style={{ flexGrow: step.tasks.length }}
+          >
             <div className="flex gap-1">
               {step.tasks.map((task) => (
                 <span
@@ -276,7 +280,7 @@ function TaskRow({ task }: { task: SetupTask }) {
         className={cn(
           'mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border',
           task.done
-            ? 'border-transparent bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+            ? 'border-transparent bg-success/15 text-success'
             : 'border-dashed border-muted-foreground/40',
         )}
         aria-label={task.done ? 'Виконано' : 'Не виконано'}

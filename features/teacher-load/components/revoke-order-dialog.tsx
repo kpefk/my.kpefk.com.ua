@@ -50,7 +50,7 @@ export function RevokeOrderDialog({
       <DialogContent className="max-w-sm">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <TriangleAlert className="w-5 h-5 text-amber-500" />
+            <TriangleAlert className="w-5 h-5 text-warning" />
             Скасувати наказ
           </DialogTitle>
           <DialogDescription>

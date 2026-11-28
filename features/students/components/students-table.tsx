@@ -201,7 +201,7 @@ export function StudentsTable({ students, isLoading, onRowClick }: StudentsTable
                 </TableCell>
                 <TableCell className="text-center">
                   {student.userId ? (
-                    <UserCheck size={16} className="inline text-emerald-500" />
+                    <UserCheck size={16} className="inline text-success" />
                   ) : (
                     <UserX size={16} className="inline text-muted-foreground/50" />
                   )}

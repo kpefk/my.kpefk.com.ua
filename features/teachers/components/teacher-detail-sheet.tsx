@@ -225,7 +225,7 @@ export function TeacherDetailSheet({ teacher, open, onClose }: TeacherDetailShee
                         <span>{formatDate(a.attestationDate)}</span>
                         <span>{ATTESTATION_TYPE_LABELS[a.type]}</span>
                         {!a.correspondsToPosition && (
-                          <span className="text-amber-600 dark:text-amber-400">не відповідає посаді</span>
+                          <span className="text-warning">не відповідає посаді</span>
                         )}
                         <span>наступна: {formatDate(a.nextAttestationDate)}</span>
                       </div>
@@ -250,7 +250,7 @@ export function TeacherDetailSheet({ teacher, open, onClose }: TeacherDetailShee
             <div className="col-span-2">
               <p className="text-xs text-muted-foreground">Акаунт в системі</p>
               {teacher.userId ? (
-                <p className="text-sm font-medium text-emerald-600 dark:text-emerald-400">
+                <p className="text-sm font-medium text-success">
                   Підключено
                 </p>
               ) : (

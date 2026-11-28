@@ -85,7 +85,7 @@ export function ScheduleClearDialog({
             >
               <div className="flex items-center gap-1.5 text-sm font-medium">
                 {m.id === 'KEEP_LOCKED' && (
-                  <Pin className="w-3.5 h-3.5 fill-current text-amber-600 dark:text-amber-400" />
+                  <Pin className="w-3.5 h-3.5 fill-current text-warning" />
                 )}
                 {m.title}
               </div>

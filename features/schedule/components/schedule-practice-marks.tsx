@@ -9,7 +9,7 @@ export function PracticeDayBadge({ practice }: { practice: PracticePeriodDto }) 
   const partial = practice.mode === 'PARTIAL_DAY'
   return (
     <div
-      className="mt-1 inline-flex items-center gap-1 rounded bg-sky-500/10 px-1.5 py-0.5 text-[11px] font-medium text-sky-700 dark:text-sky-300"
+      className="mt-1 inline-flex items-center gap-1 rounded bg-info/10 px-1.5 py-0.5 text-[11px] font-medium text-info"
       title={`${practice.practiceName}: ${describePractice(practice)}`}
     >
       <BriefcaseBusiness className="size-3" strokeWidth={2} />
@@ -40,7 +40,7 @@ export function PracticeCellShade({
       )}
       title={`${practice.practiceName} — у цей день заняття не проводиться`}
     >
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-[1] px-1.5 pt-0.5 text-[10px] font-medium text-sky-700 dark:text-sky-300">
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-[1] px-1.5 pt-0.5 text-[10px] font-medium text-info">
         Практика
       </div>
       <div className="h-full pt-3.5 opacity-40">{children}</div>

@@ -84,17 +84,17 @@ export function ConfirmOrderDialog({
         {/* Warnings block — shown after confirmation if any */}
         {isDone && hasWarnings && (
           <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2 text-sm font-medium text-green-700 dark:text-green-400">
+            <div className="flex items-center gap-2 text-sm font-medium text-success">
               <CheckCircle2 className="w-4 h-4" />
               Підтверджено {result.confirmed} рядків. Зверніть увагу:
             </div>
             {result.warnings.map((w, i) => (
               <div
                 key={i}
-                className="flex gap-2 rounded-md border border-amber-300 bg-amber-50 dark:bg-amber-950/20 px-3 py-2.5"
+                className="flex gap-2 rounded-md border border-warning/30 bg-warning-soft px-3 py-2.5"
               >
-                <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
-                <p className="text-xs leading-relaxed text-amber-800 dark:text-amber-300">{w}</p>
+                <AlertTriangle className="h-4 w-4 shrink-0 text-warning mt-0.5" />
+                <p className="text-xs leading-relaxed text-warning">{w}</p>
               </div>
             ))}
           </div>
@@ -105,20 +105,20 @@ export function ConfirmOrderDialog({
           <div className="flex flex-col gap-3 py-2">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="order-number" className="text-sm">
-                Номер наказу <span className="text-red-500">*</span>
+                Номер наказу <span className="text-destructive">*</span>
               </Label>
               <Input
                 id="order-number"
                 value={orderNumber}
                 onChange={(e) => setOrderNumber(e.target.value)}
                 placeholder="Наприклад: 45-к"
-                className={cn(!orderNumber.trim() && 'border-amber-300')}
+                className={cn(!orderNumber.trim() && 'border-warning/30')}
               />
             </div>
 
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="order-date" className="text-sm">
-                Дата наказу <span className="text-red-500">*</span>
+                Дата наказу <span className="text-destructive">*</span>
               </Label>
               <Input
                 id="order-date"

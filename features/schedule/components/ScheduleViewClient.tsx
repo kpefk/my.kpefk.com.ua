@@ -63,16 +63,16 @@ function practiceOn(
 /** На місці пари, яку цього дня забирає практика, — позначка замість заняття. */
 function PracticeSlot({ practice }: { practice: PracticePeriodDto }) {
   return (
-    <div className="flex h-full min-h-[64px] flex-col justify-center rounded-lg border border-dashed border-sky-500/40 bg-sky-500/5 px-2.5 py-2">
-      <p className="text-xs font-semibold text-sky-700 dark:text-sky-300">Практика</p>
+    <div className="flex h-full min-h-[64px] flex-col justify-center rounded-lg border border-dashed border-info/40 bg-info/5 px-2.5 py-2">
+      <p className="text-xs font-semibold text-info">Практика</p>
       <p className="line-clamp-2 text-[11px] text-muted-foreground">{practice.practiceName}</p>
     </div>
   )
 }
 
 const TYPE_ACCENT: Record<LessonType, string> = {
-  LECTURE: 'border-l-blue-500',
-  PRACTICE: 'border-l-green-500',
+  LECTURE: 'border-l-info',
+  PRACTICE: 'border-l-success',
   LAB: 'border-l-purple-500',
   SEMINAR: 'border-l-orange-500',
   CONSULTATION: 'border-l-cyan-500',
@@ -80,7 +80,7 @@ const TYPE_ACCENT: Record<LessonType, string> = {
 }
 
 const SUBGROUP_PILL = [
-  'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
+  'bg-warning-soft text-warning',
   'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-400',
   'bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-400',
 ]

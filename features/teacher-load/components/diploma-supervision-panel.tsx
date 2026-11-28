@@ -257,7 +257,7 @@ export function DiplomaSupervisionPanel({ workingCurriculumId }: { workingCurric
                             className={cn(
                               'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px]',
                               a.role === 'SUPERVISOR'
-                                ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/30 dark:text-blue-300'
+                                ? 'bg-info-soft text-info'
                                 : 'bg-violet-50 text-violet-700 dark:bg-violet-950/30 dark:text-violet-300',
                             )}
                           >

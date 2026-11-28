@@ -191,7 +191,7 @@ export function LessonJournal({ sessionId }: { sessionId: string }) {
       </div>
 
       {!canEdit && (
-        <p className="text-sm text-amber-700 dark:text-amber-300">
+        <p className="text-sm text-warning">
           Редагування недоступне — поза дозволеним періодом для вашої ролі
         </p>
       )}

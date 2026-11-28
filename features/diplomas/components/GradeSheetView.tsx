@@ -11,9 +11,9 @@ import { GRADE_LABELS, type DiplomaGrade, type DiplomaSummary } from '../types'
 // ── Grade cell ─────────────────────────────────────────────────────────────────
 
 const GRADE_COLORS: Record<DiplomaGrade, string> = {
-  EXCELLENT: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
-  GOOD: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
-  SATISFACTORY: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
+  EXCELLENT: 'bg-success-soft text-success',
+  GOOD: 'bg-info-soft text-info',
+  SATISFACTORY: 'bg-warning-soft text-warning',
   PASSED: 'bg-muted text-muted-foreground',
 }
 

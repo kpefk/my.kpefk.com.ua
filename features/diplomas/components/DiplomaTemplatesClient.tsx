@@ -122,11 +122,11 @@ export function DiplomaTemplatesClient() {
               </div>
               <div className="flex gap-3 text-xs text-muted-foreground mt-1">
                 <span className="flex items-center gap-1">
-                  {t.hasDiplomaDocx ? <Check className="w-3 h-3 text-green-600" /> : <X className="w-3 h-3 text-muted-foreground/50" />}
+                  {t.hasDiplomaDocx ? <Check className="w-3 h-3 text-success" /> : <X className="w-3 h-3 text-muted-foreground/50" />}
                   Диплом
                 </span>
                 <span className="flex items-center gap-1">
-                  {t.hasAddendumDocx ? <Check className="w-3 h-3 text-green-600" /> : <X className="w-3 h-3 text-muted-foreground/50" />}
+                  {t.hasAddendumDocx ? <Check className="w-3 h-3 text-success" /> : <X className="w-3 h-3 text-muted-foreground/50" />}
                   Додаток
                 </span>
               </div>

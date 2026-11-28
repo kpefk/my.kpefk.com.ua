@@ -104,7 +104,7 @@ function SortablePhotoCard({
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <button
-              className="p-1.5 rounded bg-black/50 hover:bg-red-500/80 text-white transition-colors"
+              className="p-1.5 rounded bg-black/50 hover:bg-destructive/80 text-white transition-colors"
               onPointerDown={(e) => e.stopPropagation()}
               onClick={(e) => e.stopPropagation()}
               disabled={isDeleting}

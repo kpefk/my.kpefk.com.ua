@@ -120,13 +120,13 @@ export const ATTENDANCE_STATUS_MARK: Record<AttendanceStatus, string> = {
 /** Тон обраного сегмента: приглушені семантичні кольори (зелений / бурштиновий / червоний). */
 export const ATTENDANCE_STATUS_COLOR: Record<AttendanceStatus, string> = {
   PRESENT:
-    'data-[state=checked]:bg-emerald-600/10 data-[state=checked]:text-emerald-700 dark:data-[state=checked]:bg-emerald-400/15 dark:data-[state=checked]:text-emerald-300',
+    'data-[state=checked]:bg-success/10 data-[state=checked]:text-success',
   LATE:
-    'data-[state=checked]:bg-amber-500/15 data-[state=checked]:text-amber-800 dark:data-[state=checked]:bg-amber-400/15 dark:data-[state=checked]:text-amber-300',
+    'data-[state=checked]:bg-warning/15 data-[state=checked]:text-warning',
   EXCUSED:
-    'data-[state=checked]:bg-sky-600/10 data-[state=checked]:text-sky-700 dark:data-[state=checked]:bg-sky-400/15 dark:data-[state=checked]:text-sky-300',
+    'data-[state=checked]:bg-info/10 data-[state=checked]:text-info',
   ABSENT:
-    'data-[state=checked]:bg-red-600/10 data-[state=checked]:text-red-700 dark:data-[state=checked]:bg-red-400/15 dark:data-[state=checked]:text-red-300',
+    'data-[state=checked]:bg-destructive/10 data-[state=checked]:text-destructive',
 }
 
 export const ATTENDANCE_STATUS_ORDER: AttendanceStatus[] = ['PRESENT', 'LATE', 'EXCUSED', 'ABSENT']

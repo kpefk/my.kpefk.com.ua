@@ -95,8 +95,8 @@ const WC_PROPAGATION_LABELS: Record<ConfirmGroupSelectionResult['workingCurricul
 function StatusBadge({ status }: { status: CatalogStatus }) {
   const styles: Record<CatalogStatus, string> = {
     DRAFT: 'bg-muted text-muted-foreground',
-    OPEN: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400',
-    LATE: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
+    OPEN: 'bg-success-soft text-success',
+    LATE: 'bg-warning-soft text-warning',
     CLOSED: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400',
   }
   return (
@@ -327,7 +327,7 @@ function OfferingsPanel({ season }: { season: CampaignBlockSeason }) {
               <Button
                 size="icon"
                 variant="ghost"
-                className="h-6 w-6 shrink-0 text-destructive hover:text-destructive"
+                className="h-6 w-6 shrink-0 text-destructive hover:text-destructive/90"
                 onClick={() => handleRemove(o)}
                 disabled={remove.isPending}
                 title="Видалити дисципліну"
@@ -454,7 +454,7 @@ function BlockSeasonsSection({ campaignId }: { campaignId: string }) {
                       <Button
                         size="icon"
                         variant="ghost"
-                        className="h-7 w-7 text-destructive hover:text-destructive"
+                        className="h-7 w-7 text-destructive hover:text-destructive/90"
                         disabled={season.catalogStatus !== 'DRAFT' || season._count.selections > 0}
                         onClick={() => handleDelete(season)}
                         title={
@@ -555,8 +555,8 @@ function ConfirmGroupDialog({
           )}
 
           {needsOrder && (
-            <div className="rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 p-3 space-y-2">
-              <p className="text-xs text-amber-800 dark:text-amber-300">
+            <div className="rounded-lg border border-warning/30 bg-warning-soft p-3 space-y-2">
+              <p className="text-xs text-warning">
                 §3.4 Положення: без кворуму заявами підсумок фіксується наказом — вкажіть реквізити.
               </p>
               <div className="grid grid-cols-2 gap-2">
@@ -653,7 +653,7 @@ function CampaignProgressTable({ campaignId }: { campaignId: string }) {
                       {row.topComponent.name}
                       <span className={cn(
                         'ml-1.5 text-xs font-mono',
-                        row.quorumReached ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400',
+                        row.quorumReached ? 'text-success' : 'text-warning',
                       )}>
                         {row.group.studentCount > 0
                           ? Math.round((row.topComponent.count / row.group.studentCount) * 100)
@@ -666,7 +666,7 @@ function CampaignProgressTable({ campaignId }: { campaignId: string }) {
                 </TableCell>
                 <TableCell>
                   {row.outcome ? (
-                    <span className="flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+                    <span className="flex items-center gap-1 text-xs text-success font-medium">
                       <CheckCircle2 size={12} className="shrink-0" />
                       {row.outcome.componentName}
                       {row.outcome.orderNumber && (

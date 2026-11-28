@@ -136,7 +136,7 @@ export function Hint({ children, warn }: { children: React.ReactNode; warn?: boo
   return (
     <span className="font-normal text-muted-foreground/70 italic">
       {children}
-      {warn && <span className="text-amber-700 not-italic dark:text-amber-300">!</span>}
+      {warn && <span className="text-warning not-italic">!</span>}
     </span>
   )
 }
@@ -153,7 +153,7 @@ export function ResultEntryMark({
   const mark = resultMark(value)
   if (mark !== '') {
     return (
-      <span className={cn(isFailing(value, passMark) && 'text-red-700 dark:text-red-300')}>
+      <span className={cn(isFailing(value, passMark) && 'text-destructive')}>
         {mark}
       </span>
     )
@@ -165,8 +165,8 @@ export function ResultEntryMark({
 }
 
 export function AdmissionMark({ admitted, suggested }: { admitted: boolean; suggested: boolean }) {
-  if (!admitted) return <span className="text-red-700 dark:text-red-300">н/д</span>
-  if (!suggested) return <span className="font-normal text-amber-700 dark:text-amber-300">?</span>
+  if (!admitted) return <span className="text-destructive">н/д</span>
+  if (!suggested) return <span className="font-normal text-warning">?</span>
   return <span className="font-normal text-muted-foreground">+</span>
 }
 
@@ -185,7 +185,7 @@ export function FinalResultMark({
     r.nationalGrade === 'NOT_PASSED' ||
     (r.finalGrade !== null && r.finalGrade < passMark)
   return (
-    <span className={cn(failing && 'text-red-700 dark:text-red-300')}>
+    <span className={cn(failing && 'text-destructive')}>
       {text}
       {r.attempt > 1 && <sup className="ml-0.5 text-[9px] text-muted-foreground">{r.attempt}</sup>}
       {r.isAdjusted && <span className="ml-0.5 text-[9px] text-muted-foreground">ск.</span>}

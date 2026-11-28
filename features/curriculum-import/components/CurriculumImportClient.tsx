@@ -235,8 +235,8 @@ export function CurriculumImportClient() {
 
       {/* Попередження */}
       {parsed.warnings.length > 0 && (
-        <Card className="border-amber-500/40 bg-amber-50/50 dark:bg-amber-900/10 p-4">
-          <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400 font-medium text-sm mb-1.5">
+        <Card className="border-warning/40 bg-warning-soft/50 p-4">
+          <div className="flex items-center gap-2 text-warning font-medium text-sm mb-1.5">
             <AlertTriangle size={15} /> Попередження парсингу
           </div>
           <ul className="list-disc list-inside text-sm text-muted-foreground space-y-0.5">

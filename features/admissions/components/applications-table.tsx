@@ -241,7 +241,7 @@ export function ApplicationsTable({
                   <TableCell className="text-center text-xs">{claimLabel(a)}</TableCell>
                   <TableCell className="text-center hidden lg:table-cell">
                     {a.isOriginalDocumentsAdded ? (
-                      <Check className="w-3.5 h-3.5 text-emerald-600 mx-auto" />
+                      <Check className="w-3.5 h-3.5 text-success mx-auto" />
                     ) : (
                       <span className="text-muted-foreground">—</span>
                     )}

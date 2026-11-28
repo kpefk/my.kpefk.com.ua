@@ -984,7 +984,7 @@ export function JournalGridTable({ gridKey }: { gridKey: JournalGridKey }) {
                           !isDateColumn(dc) && 'min-w-14 bg-primary/5 font-semibold',
                           unavailable &&
                             'bg-[repeating-linear-gradient(135deg,transparent,transparent_4px,var(--color-muted)_4px,var(--color-muted)_5px)]',
-                          isDraft && 'bg-amber-500/10',
+                          isDraft && 'bg-warning/10',
                           isActive && 'outline-2 -outline-offset-2 outline-primary',
                           editable ? 'cursor-cell' : 'cursor-default',
                         )}
@@ -1022,7 +1022,7 @@ export function JournalGridTable({ gridKey }: { gridKey: JournalGridKey }) {
                   <StatCell>
                     {s.stats.averageGrade !== null ? s.stats.averageGrade.toFixed(1) : '—'}
                   </StatCell>
-                  <StatCell className={s.stats.absent > 0 ? 'text-red-700 dark:text-red-300' : undefined}>
+                  <StatCell className={s.stats.absent > 0 ? 'text-destructive' : undefined}>
                     {s.stats.absent}
                   </StatCell>
                   <StatCell>{s.stats.excused}</StatCell>
@@ -1174,7 +1174,7 @@ function ThematicMark({
 }) {
   const mark = thematicMark(value)
   if (mark !== '') {
-    return <span className={cn(value?.notAttested && 'text-red-700 dark:text-red-300')}>{mark}</span>
+    return <span className={cn(value?.notAttested && 'text-destructive')}>{mark}</span>
   }
   if (!suggestion) return null
   const hint = suggestion.notAttested ? 'н/а' : suggestion.value !== null ? String(suggestion.value) : ''
@@ -1183,7 +1183,7 @@ function ThematicMark({
     <span className="font-normal text-muted-foreground/70 italic">
       {hint}
       {suggestion.insufficient && !suggestion.notAttested && (
-        <span className="text-amber-700 not-italic dark:text-amber-300">!</span>
+        <span className="text-warning not-italic">!</span>
       )}
     </span>
   )
@@ -1195,9 +1195,9 @@ function CellMark({ cell }: { cell: GridCellValue | JournalGridCellDto | null })
   return (
     <span
       className={cn(
-        cell.grade === null && cell.status === 'ABSENT' && 'text-red-700 dark:text-red-300',
-        cell.grade === null && cell.status === 'EXCUSED' && 'text-sky-700 dark:text-sky-300',
-        cell.status === 'LATE' && 'text-amber-700 dark:text-amber-300',
+        cell.grade === null && cell.status === 'ABSENT' && 'text-destructive',
+        cell.grade === null && cell.status === 'EXCUSED' && 'text-info',
+        cell.status === 'LATE' && 'text-warning',
         cell.madeUp && 'text-muted-foreground line-through',
       )}
     >

@@ -19,7 +19,7 @@ function GradeBar({ name, average }: { name: string; average: number }) {
           className={cn(
             "font-semibold",
             average >= 4.5
-              ? "text-green-600 dark:text-green-400"
+              ? "text-success"
               : average >= 3.5
               ? "text-primary"
               : "text-orange-500"
@@ -44,7 +44,7 @@ export function GradesCard({ summary, delay = 0 }: GradesCardProps) {
   const avg = summary.average;
   const color =
     avg >= 4.5
-      ? "text-green-600 dark:text-green-400"
+      ? "text-success"
       : avg >= 3.5
       ? "text-primary"
       : "text-orange-500";

@@ -13,13 +13,13 @@ const CATEGORY_CONFIG: Record<
     icon: CalendarClock,
     label: "Розклад",
     color:
-      "bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400",
+      "bg-info-soft text-info",
   },
   important: {
     icon: AlertCircle,
     label: "Важливо",
     color:
-      "bg-red-50 text-red-600 dark:bg-red-900/20 dark:text-red-400",
+      "bg-destructive/10 text-destructive",
   },
   event: {
     icon: PartyPopper,

@@ -113,7 +113,7 @@ export function TotpSetupDialog({ open, onClose }: TotpSetupDialogProps) {
                       className="shrink-0 h-9 w-9"
                       onClick={handleCopySecret}
                     >
-                      {copied ? <Check size={14} className="text-emerald-500" /> : <Copy size={14} />}
+                      {copied ? <Check size={14} className="text-success" /> : <Copy size={14} />}
                     </Button>
                   </div>
                 </div>

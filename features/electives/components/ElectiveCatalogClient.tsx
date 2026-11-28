@@ -62,7 +62,7 @@ function StatusBanner({ status }: { status: CatalogStatus }) {
   }
   if (status === 'OPEN') {
     return (
-      <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300">
+      <div className="flex items-center gap-2 rounded-lg border border-success/30 bg-success-soft px-4 py-3 text-sm text-success">
         <CheckCircle2 size={15} className="shrink-0" />
         Вибір відкрито до 15 травня. Оберіть по одному ВК на кожен семестр.
       </div>
@@ -70,7 +70,7 @@ function StatusBanner({ status }: { status: CatalogStatus }) {
   }
   if (status === 'LATE') {
     return (
-      <div className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-300">
+      <div className="flex items-center gap-2 rounded-lg border border-warning/30 bg-warning-soft px-4 py-3 text-sm text-warning">
         <AlertCircle size={15} className="shrink-0" />
         Продовжений вибір за поважних причин — до 1 червня. Зверніться до адміністрації.
       </div>
@@ -177,7 +177,7 @@ function BlockSection({
                 key={offering.id}
                 className={cn(
                   'transition-colors',
-                  isSelected && 'bg-emerald-50/50 dark:bg-emerald-950/20',
+                  isSelected && 'bg-success-soft/50',
                 )}
               >
                 {/* Name */}
@@ -185,7 +185,7 @@ function BlockSection({
                   <div className="flex flex-col gap-0.5">
                     <span className="font-medium text-sm">{offering.component.name}</span>
                     {isSelected && (
-                      <span className="flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+                      <span className="flex items-center gap-1 text-xs text-success font-medium">
                         <CheckCircle2 size={11} />
                         {selectionConfirmed ? 'Підтверджено' : 'Вибрано'}
                         {mySelection?.method === 'ASSIGNED' && ' (наказом)'}
@@ -285,8 +285,8 @@ function BlockSection({
 function StatusBadgeInline({ status }: { status: CatalogStatus }) {
   const styles: Record<CatalogStatus, string> = {
     DRAFT: 'bg-muted text-muted-foreground',
-    OPEN: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400',
-    LATE: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
+    OPEN: 'bg-success-soft text-success',
+    LATE: 'bg-warning-soft text-warning',
     CLOSED: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400',
   }
   return (

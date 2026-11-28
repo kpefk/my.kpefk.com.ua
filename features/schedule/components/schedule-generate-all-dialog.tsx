@@ -233,7 +233,7 @@ export function ScheduleGenerateAllDialog({
                         </span>
                       )}
                       {!g.hasWorkingCurriculum && (
-                        <span className="text-[11px] text-amber-600 dark:text-amber-400">
+                        <span className="text-[11px] text-warning">
                           немає РНП
                         </span>
                       )}
@@ -275,7 +275,7 @@ export function ScheduleGenerateAllDialog({
                     <span className="text-right text-muted-foreground">
                       {r.entries} занять
                       {r.warnings.length > 0 && (
-                        <span className="block text-amber-600 dark:text-amber-400">
+                        <span className="block text-warning">
                           {r.entries === 0 && r.semesterNumber === 0
                             ? r.warnings[0]
                             : `${r.warnings.length} попереджень`}

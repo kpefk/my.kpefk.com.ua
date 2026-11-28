@@ -13,8 +13,8 @@ const STATUS_CONFIG: Record<AssignmentStatus, {
   bg: string
 }> = {
   pending: { label: 'Активне', icon: CircleDot, color: 'text-primary', bg: 'bg-primary-light' },
-  submitted: { label: 'Здано', icon: CheckCircle2, color: 'text-blue-600 dark:text-blue-400', bg: 'bg-blue-50 dark:bg-blue-900/20' },
-  graded: { label: 'Оцінено', icon: CheckCircle2, color: 'text-green-600 dark:text-green-400', bg: 'bg-green-50 dark:bg-green-900/20' },
+  submitted: { label: 'Здано', icon: CheckCircle2, color: 'text-info', bg: 'bg-info-soft' },
+  graded: { label: 'Оцінено', icon: CheckCircle2, color: 'text-success', bg: 'bg-success-soft' },
   overdue: { label: 'Прострочено', icon: XCircle, color: 'text-destructive', bg: 'bg-destructive/10' },
 }
 

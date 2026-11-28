@@ -174,7 +174,7 @@ export function SubgroupSplitDialog({
                   className={cn(
                     'rounded-md border px-2 py-0.5 text-xs',
                     unassigned > 0
-                      ? 'border-amber-400/70 text-amber-700 dark:text-amber-400'
+                      ? 'border-warning/70 text-warning'
                       : 'text-muted-foreground',
                   )}
                 >
@@ -235,7 +235,7 @@ export function SubgroupSplitDialog({
                       return (
                         <TableRow
                           key={s.studentId}
-                          className={cn(value === 0 && 'bg-amber-50/60 dark:bg-amber-950/20')}
+                          className={cn(value === 0 && 'bg-warning-soft/60')}
                         >
                           <TableCell className="text-muted-foreground">{i + 1}</TableCell>
                           <TableCell>{s.fullName}</TableCell>

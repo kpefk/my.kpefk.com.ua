@@ -124,7 +124,7 @@ function PersonalTab({ student }: { student: StudentDto }) {
         <div className="col-span-2">
           <p className="text-xs text-muted-foreground">Акаунт в системі</p>
           {student.userId ? (
-            <p className="text-sm font-medium text-emerald-600 dark:text-emerald-400">Підключено</p>
+            <p className="text-sm font-medium text-success">Підключено</p>
           ) : (
             <p className="text-sm font-medium text-muted-foreground">Відсутній</p>
           )}

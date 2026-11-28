@@ -244,7 +244,7 @@ export function DiplomasClient() {
                   <td className="px-3 py-2 font-medium">
                     {d.lastNameUk} {d.firstNameUk}
                     {d.isHonors && (
-                      <Award className="inline w-3.5 h-3.5 ml-1.5 text-amber-500" />
+                      <Award className="inline w-3.5 h-3.5 ml-1.5 text-warning" />
                     )}
                   </td>
                   <td className="px-3 py-2 tabular-nums whitespace-nowrap">

@@ -194,7 +194,7 @@ export function AdminDashboard() {
                       href={item.href}
                       className="flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-muted/50"
                     >
-                      <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-amber-500" />
+                      <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-warning" />
                       <span className="flex-1 text-sm">{item.label}</span>
                       <span className="font-mono text-sm tabular-nums">{item.count}</span>
                     </Link>

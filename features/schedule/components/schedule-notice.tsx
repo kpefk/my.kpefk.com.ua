@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 
 const TONE: Record<'warning' | 'danger' | 'info', { box: string; icon: string }> = {
   // Тиха панель: колір несе лише іконка, щоб справжні конфлікти в сітці лишались помітними.
-  warning: { box: 'bg-muted/60 text-muted-foreground', icon: 'text-amber-600 dark:text-amber-400' },
+  warning: { box: 'bg-muted/60 text-muted-foreground', icon: 'text-warning' },
   info: { box: 'bg-muted/60 text-muted-foreground', icon: 'text-muted-foreground' },
   // Блокує публікацію — єдиний тон, що забарвлює саму панель.
   danger: { box: 'border border-destructive/40 bg-destructive/5 text-foreground', icon: 'text-destructive' },

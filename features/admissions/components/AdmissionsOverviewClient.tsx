@@ -43,18 +43,18 @@ import { useAdmissionYear } from './use-admission-year'
 import { YearSelector } from './year-selector'
 
 const CHART_COLOR = 'var(--primary)'
-const ENROLLED_COLOR = '#16a34a'
-const CANCELLED_COLOR = '#dc2626'
+const ENROLLED_COLOR = 'var(--success)'
+const CANCELLED_COLOR = 'var(--destructive)'
 /** Палітра для серій ОПП на графіку подання по днях. */
 const SERIES_COLORS = [
-  'var(--primary)',
-  '#16a34a',
-  '#f59e0b',
-  '#dc2626',
-  '#8b5cf6',
-  '#06b6d4',
-  '#ec4899',
-  '#84cc16',
+  'var(--chart-1)',
+  'var(--chart-2)',
+  'var(--chart-3)',
+  'var(--chart-4)',
+  'var(--chart-5)',
+  'var(--success)',
+  'var(--warning)',
+  'var(--destructive)',
 ]
 
 export function AdmissionsOverviewClient() {

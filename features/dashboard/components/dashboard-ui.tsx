@@ -53,7 +53,7 @@ export function StatCard({
         <p
           className={cn(
             'font-mono text-2xl font-medium tabular-nums',
-            tone === 'warning' && 'text-amber-600 dark:text-amber-400',
+            tone === 'warning' && 'text-warning',
           )}
         >
           {value}

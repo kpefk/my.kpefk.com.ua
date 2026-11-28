@@ -138,7 +138,7 @@ export function ComponentTermDialog({
                   'font-mono font-semibold',
                   remainingHours < 0
                     ? 'text-destructive'
-                    : 'text-emerald-600 dark:text-emerald-400',
+                    : 'text-success',
                 )}
               >
                 {remainingHours}

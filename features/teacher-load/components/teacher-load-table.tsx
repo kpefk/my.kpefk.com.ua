@@ -112,7 +112,7 @@ function TeacherBlock({ entry }: { entry: TeacherLoadEntryDto }) {
           colSpan={20}
           className={cn(
             'px-3 py-1.5 border-b border-border',
-            'bg-blue-50/40 dark:bg-blue-950/20',
+            'bg-info-soft/40',
           )}
         >
           <div className="flex items-center justify-between gap-2">
@@ -154,7 +154,7 @@ function TeacherBlock({ entry }: { entry: TeacherLoadEntryDto }) {
               </span>
               {hasWarnings && !summary.teachingHoursExceeded && (
                 <span
-                  className="flex items-center gap-1 text-amber-600 dark:text-amber-400 font-medium"
+                  className="flex items-center gap-1 text-warning font-medium"
                   title={summary.warnings.join('\n')}
                 >
                   <AlertTriangle className="w-3 h-3" />
@@ -169,7 +169,7 @@ function TeacherBlock({ entry }: { entry: TeacherLoadEntryDto }) {
               {summary.warnings.map((w) => (
                 <li
                   key={w}
-                  className="flex items-center gap-1 text-[10px] text-amber-700 dark:text-amber-300"
+                  className="flex items-center gap-1 text-[10px] text-warning"
                 >
                   <AlertTriangle className="w-2.5 h-2.5 shrink-0" />
                   {w}
@@ -238,7 +238,7 @@ function TeacherBlock({ entry }: { entry: TeacherLoadEntryDto }) {
               className={cn(
                 'text-center font-mono font-semibold',
                 tot.subtotal > 0
-                  ? 'text-blue-700 dark:text-blue-400'
+                  ? 'text-info'
                   : 'text-muted-foreground/30',
               )}
             >
@@ -256,7 +256,7 @@ function TeacherBlock({ entry }: { entry: TeacherLoadEntryDto }) {
         >
           Разом по викладачу:
         </TD>
-        <TD className="text-center font-mono font-semibold text-blue-700 dark:text-blue-400 border-t border-border/50">
+        <TD className="text-center font-mono font-semibold text-info border-t border-border/50">
           {fmt(teacherTotal)}
         </TD>
       </tr>
@@ -406,7 +406,7 @@ export function TeacherLoadTable({ workingCurriculumId }: { workingCurriculumId:
             >
               Загальне навантаження
             </TD>
-            <TD className="text-center font-mono font-bold text-blue-800 dark:text-blue-300 border-t-2 border-border">
+            <TD className="text-center font-mono font-bold text-info border-t-2 border-border">
               {fmt(grandTotal)}
             </TD>
           </tr>

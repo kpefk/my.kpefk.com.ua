@@ -171,7 +171,7 @@ function DeviationForm({
                 <span className="text-sm font-medium">
                   {t.componentTerm.semesterNumber} семестр
                   {added && (
-                    <span className="ml-2 text-[11px] font-normal text-amber-700 dark:text-amber-400">
+                    <span className="ml-2 text-[11px] font-normal text-warning">
                       додано РНП — у плані немає
                     </span>
                   )}

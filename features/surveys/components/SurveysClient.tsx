@@ -99,7 +99,7 @@ function StudentSurveysView() {
                 <h3 className="font-medium leading-snug">{s.title}</h3>
                 {s.isAnonymous && (
                   <span title="Анонімне опитування">
-                    <ShieldCheck className="w-4 h-4 shrink-0 text-emerald-500" />
+                    <ShieldCheck className="w-4 h-4 shrink-0 text-success" />
                   </span>
                 )}
               </div>
@@ -249,7 +249,7 @@ function AdminSurveysView() {
                                 </span>
 
                                 {survey.isAnonymous && (
-                                  <span className="shrink-0 text-emerald-500">
+                                  <span className="shrink-0 text-success">
                                     <ShieldCheck className="h-3.5 w-3.5" />
                                     <span className="sr-only">
                                       Анонімне опитування
@@ -351,7 +351,7 @@ function AdminSurveysView() {
                                       type="button"
                                       size="icon"
                                       variant="ghost"
-                                      className="h-8 w-8 text-emerald-600 hover:text-emerald-700 dark:text-emerald-400"
+                                      className="h-8 w-8 text-success hover:text-success/90"
                                       disabled={
                                         survey.questionCount === 0 ||
                                         isStatusPending
@@ -387,7 +387,7 @@ function AdminSurveysView() {
                                       type="button"
                                       size="icon"
                                       variant="ghost"
-                                      className="h-8 w-8 text-destructive hover:text-destructive"
+                                      className="h-8 w-8 text-destructive hover:text-destructive/90"
                                       disabled={isDeletePending}
                                       onClick={() =>
                                         deleteMut.mutate(survey.id)

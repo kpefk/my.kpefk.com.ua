@@ -94,7 +94,7 @@ export function SchedulePracticeBar({
 
             <div className="flex flex-wrap items-center gap-2">
               {row.periods.length === 0 && (
-                <span className="text-xs text-amber-700 dark:text-amber-400">
+                <span className="text-xs text-warning">
                   Дати не задано
                 </span>
               )}
@@ -105,7 +105,7 @@ export function SchedulePracticeBar({
                 >
                   {p.warnings.length > 0 && (
                     <TriangleAlert
-                      className="size-3.5 text-amber-600 dark:text-amber-400"
+                      className="size-3.5 text-warning"
                       aria-label={p.warnings.join(' ')}
                     >
                       <title>{p.warnings.join(' ')}</title>

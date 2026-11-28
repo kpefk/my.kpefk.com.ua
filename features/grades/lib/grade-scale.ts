@@ -36,16 +36,16 @@ export function computeSuggestedGrade(
 export function nationalGradeColor(grade: NationalGrade): string {
   switch (grade) {
     case 'EXCELLENT':
-      return 'text-emerald-600 dark:text-emerald-400'
+      return 'text-success'
     case 'GOOD':
-      return 'text-blue-600 dark:text-blue-400'
+      return 'text-info'
     case 'SATISFACTORY':
-      return 'text-amber-600 dark:text-amber-400'
+      return 'text-warning'
     case 'UNSATISFACTORY':
     case 'NOT_PASSED':
-      return 'text-red-600 dark:text-red-400'
+      return 'text-destructive'
     case 'PASSED':
-      return 'text-emerald-600 dark:text-emerald-400'
+      return 'text-success'
   }
 }
 

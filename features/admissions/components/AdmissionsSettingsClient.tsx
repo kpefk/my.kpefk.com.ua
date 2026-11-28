@@ -120,7 +120,7 @@ function AutomationCard({ year, settings }: { year: number; settings: AdmissionS
         <h2 className="text-base font-medium">Автоматизація</h2>
         <div className="flex gap-3 rounded-lg bg-muted/60 p-3 text-sm text-muted-foreground">
           <AlertTriangle
-            className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400"
+            className="mt-0.5 size-4 shrink-0 text-warning"
             strokeWidth={1.75}
           />
           <p>

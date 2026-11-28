@@ -333,7 +333,7 @@ export function MobilityDialog({ open, onClose }: MobilityDialogProps) {
               <p className="text-xs text-muted-foreground">Спершу оберіть здобувача.</p>
             )}
             {studentId && !groupId && (
-              <p className="text-xs text-amber-600">
+              <p className="text-xs text-warning">
                 Групу студента не знайдено — неможливо підтягнути навчальний план.
               </p>
             )}

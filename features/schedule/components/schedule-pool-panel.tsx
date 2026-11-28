@@ -107,7 +107,7 @@ function PoolCard({
             </span>
             <span>з {formatPairs(subject.requiredPairs)} пар</span>
             {subject.subgroupCount > 1 && (
-              <span className="flex items-center gap-0.5 text-amber-600 dark:text-amber-400">
+              <span className="flex items-center gap-0.5 text-warning">
                 <Users className="w-3 h-3" />
                 {subject.subgroupCount} підгр.
               </span>
@@ -209,7 +209,7 @@ export function ScheduleProgressBar({
         <div
           className={cn(
             'h-full rounded-full transition-[width]',
-            done ? 'bg-emerald-500' : 'bg-primary',
+            done ? 'bg-success' : 'bg-primary',
           )}
           style={{ width: `${percent}%` }}
         />

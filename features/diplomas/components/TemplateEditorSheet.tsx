@@ -293,7 +293,7 @@ export function TemplateEditorSheet({ templateId, onOpenChange }: Props) {
                   disabled={uploadMut.isPending}
                 >
                   {template.hasDiplomaDocx
-                    ? <Check className="w-4 h-4 mr-1.5 text-green-600" />
+                    ? <Check className="w-4 h-4 mr-1.5 text-success" />
                     : <FileUp className="w-4 h-4 mr-1.5" />}
                   Диплом {template.hasDiplomaDocx ? '(завантажено)' : ''}
                 </Button>
@@ -304,7 +304,7 @@ export function TemplateEditorSheet({ templateId, onOpenChange }: Props) {
                   disabled={uploadMut.isPending}
                 >
                   {template.hasAddendumDocx
-                    ? <Check className="w-4 h-4 mr-1.5 text-green-600" />
+                    ? <Check className="w-4 h-4 mr-1.5 text-success" />
                     : <FileUp className="w-4 h-4 mr-1.5" />}
                   Додаток {template.hasAddendumDocx ? '(завантажено)' : ''}
                 </Button>

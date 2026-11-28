@@ -152,7 +152,7 @@ export function DiplomaEditorSheet({ diplomaId, onOpenChange }: Props) {
                   : `Застосовується до всієї групи${diploma.studyGroupName ? ` ${diploma.studyGroupName}` : ''}.`}
               </p>
               {!diploma.template && (
-                <p className="text-xs text-amber-600 dark:text-amber-400">
+                <p className="text-xs text-warning">
                   Призначте шаблон, щоб заповнити зведену відомість.
                 </p>
               )}

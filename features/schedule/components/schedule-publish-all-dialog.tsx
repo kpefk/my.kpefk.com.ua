@@ -252,7 +252,7 @@ function SkippedList({
                     {c.message}
                   </p>
                   {auto && (
-                    <p className="text-xs text-emerald-700 dark:text-emerald-400">
+                    <p className="text-xs text-success">
                       Авто: №{auto.fromRoom} → №{auto.toRoom}
                       {auto.ownRoom && ' (кабінет викладача)'}
                     </p>
@@ -268,7 +268,7 @@ function SkippedList({
                         />
                       </div>
                       {isResolved && (
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-success" />
                       )}
                     </div>
                   )}

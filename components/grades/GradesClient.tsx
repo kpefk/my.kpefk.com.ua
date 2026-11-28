@@ -14,13 +14,13 @@ const GRADE_TYPE_LABEL: Record<string, string> = {
 }
 
 function gradeColor(v: number) {
-  if (v >= 5) return 'text-green-600 dark:text-green-400'
+  if (v >= 5) return 'text-success'
   if (v >= 4) return 'text-primary'
   return 'text-orange-500'
 }
 
 function avgColor(v: number) {
-  if (v >= 4.5) return 'text-green-600 dark:text-green-400'
+  if (v >= 4.5) return 'text-success'
   if (v >= 3.5) return 'text-primary'
   return 'text-orange-500'
 }

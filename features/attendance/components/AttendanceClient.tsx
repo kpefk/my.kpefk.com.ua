@@ -177,7 +177,7 @@ export function AttendanceClient() {
                             aria-label="Журнал заповнено"
                             className={cn(
                               'size-3.5',
-                              active ? 'opacity-80' : 'text-emerald-600 dark:text-emerald-400',
+                              active ? 'opacity-80' : 'text-success',
                             )}
                           />
                         )
@@ -223,10 +223,10 @@ function PracticeNotices({ notices }: { notices: PracticeNoticeDto[] }) {
       {notices.map((n) => (
         <li
           key={`${n.groupId}:${n.dateFrom}`}
-          className="flex items-start gap-3 rounded-lg border border-sky-500/30 bg-sky-500/5 px-4 py-3 text-sm"
+          className="flex items-start gap-3 rounded-lg border border-info/30 bg-info/5 px-4 py-3 text-sm"
         >
           <BriefcaseBusiness
-            className="mt-0.5 size-4 shrink-0 text-sky-700 dark:text-sky-300"
+            className="mt-0.5 size-4 shrink-0 text-info"
             strokeWidth={1.75}
           />
           <div className="min-w-0">

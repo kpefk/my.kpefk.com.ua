@@ -135,7 +135,7 @@ export function ScheduleEntryCard({
             'flex items-center gap-1 text-[11px]',
             entry.hasBlockingConflict
               ? 'text-destructive'
-              : 'text-amber-600 dark:text-amber-400',
+              : 'text-warning',
           )}
         >
           <AlertTriangle className="size-3 shrink-0" />
@@ -177,7 +177,7 @@ function DraggableEntry({
         blocking
           ? 'border-destructive/60'
           : hasConflict
-            ? 'border-amber-500/60'
+            ? 'border-warning/60'
             : 'border-border',
         entry.isLocked && !hasConflict && 'border-foreground/30',
         isDragging && 'opacity-40',

@@ -317,7 +317,7 @@ export function SchedulePracticeDialog({
           )}
 
           {parallelNotEducational && (
-            <p className="flex gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 p-2.5 text-xs text-amber-700 dark:text-amber-400">
+            <p className="flex gap-2 rounded-md border border-warning/30 bg-warning/5 p-2.5 text-xs text-warning">
               <TriangleAlert className="size-4 shrink-0" />
               Паралельно із заняттями нормативно проводиться лише навчальна практика (п. 2.3
               Положення про практичну підготовку ФПО). Зберегти можна, але перевірте наказ.

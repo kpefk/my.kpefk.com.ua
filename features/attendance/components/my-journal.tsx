@@ -199,7 +199,7 @@ function FinalBadge({ discipline: d, pass }: { discipline: MyJournalDisciplineDt
         .join(' · ')}
       className={cn(
         'shrink-0 rounded-md px-2.5 py-1 text-center font-mono text-sm font-semibold tabular-nums',
-        failing ? 'bg-red-600/10 text-red-700 dark:text-red-300' : 'bg-primary/10 text-primary',
+        failing ? 'bg-destructive/10 text-destructive' : 'bg-primary/10 text-primary',
       )}
     >
       {r.finalGrade !== null ? r.finalGrade : nationalShort(r.nationalGrade)}
@@ -222,7 +222,7 @@ function Stat({
   return (
     <div className="flex flex-col gap-0.5 rounded-lg bg-muted/40 px-2.5 py-2">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className={cn('font-medium tabular-nums', danger && 'text-red-700 dark:text-red-300')}>
+      <dd className={cn('font-medium tabular-nums', danger && 'text-destructive')}>
         {value}
       </dd>
       {hint && <dd className="text-[11px] text-muted-foreground">{hint}</dd>}
@@ -250,7 +250,7 @@ function Row({
       <span
         className={cn(
           'shrink-0 font-mono font-semibold tabular-nums',
-          danger && 'text-red-700 dark:text-red-300',
+          danger && 'text-destructive',
         )}
       >
         {value}
@@ -276,8 +276,8 @@ function LessonChip({ lesson: l }: { lesson: MyJournalLessonDto }) {
       title={title}
       className={cn(
         'flex h-9 min-w-9 flex-col items-center justify-center rounded-md border border-border px-1 font-mono leading-none tabular-nums',
-        l.grade === null && l.status === 'ABSENT' && !l.madeUp && 'border-red-600/30 text-red-700 dark:text-red-300',
-        l.grade === null && l.status === 'EXCUSED' && 'text-sky-700 dark:text-sky-300',
+        l.grade === null && l.status === 'ABSENT' && !l.madeUp && 'border-destructive/30 text-destructive',
+        l.grade === null && l.status === 'EXCUSED' && 'text-info',
         l.madeUp && 'text-muted-foreground line-through',
       )}
     >

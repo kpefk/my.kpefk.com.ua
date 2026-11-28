@@ -235,7 +235,7 @@ export function StudentDashboard({ userId }: { userId: string }) {
                       <span
                         className={cn(
                           'shrink-0 font-mono tabular-nums',
-                          d.attendancePercent < 75 ? 'text-amber-600 dark:text-amber-400' : ''
+                          d.attendancePercent < 75 ? 'text-warning' : ''
                         )}
                       >
                         {d.attendancePercent}%
@@ -245,7 +245,7 @@ export function StudentDashboard({ userId }: { userId: string }) {
                       <div
                         className={cn(
                           'h-full rounded-full',
-                          d.attendancePercent < 75 ? 'bg-amber-500' : 'bg-primary'
+                          d.attendancePercent < 75 ? 'bg-warning' : 'bg-primary'
                         )}
                         style={{ width: `${Math.min(d.attendancePercent, 100)}%` }}
                       />

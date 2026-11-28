@@ -29,7 +29,7 @@ function DayCell({ entries }: { entries: ScheduleEntryDto[] }) {
             e.hasBlockingConflict
               ? 'border-destructive/60 bg-destructive/5'
               : e.conflicts.length > 0
-                ? 'border-amber-500/50 bg-amber-500/5'
+                ? 'border-warning/50 bg-warning/5'
                 : 'border-border',
           )}
         >
@@ -39,7 +39,7 @@ function DayCell({ entries }: { entries: ScheduleEntryDto[] }) {
             </span>
           </div>
           {e.subgroupNumber !== null && (
-            <div className="text-[11px] text-amber-600 dark:text-amber-400">
+            <div className="text-[11px] text-warning">
               {e.subgroupNumber} підгрупа
             </div>
           )}

@@ -120,9 +120,9 @@ function StatusDot({ status }: { status: RowStatus }) {
       }
       className={cn(
         'inline-block w-2.5 h-2.5 rounded-full shrink-0',
-        status === 'complete' && 'bg-emerald-500',
-        status === 'partial' && 'bg-amber-400',
-        status === 'error' && 'bg-red-500',
+        status === 'complete' && 'bg-success',
+        status === 'partial' && 'bg-warning',
+        status === 'error' && 'bg-destructive',
         status === 'empty' && 'bg-muted-foreground/30',
       )}
     />
@@ -142,7 +142,7 @@ interface EditCellProps {
 
 function EditCell({ value, onChange, onBlur, disabled, invalid = false, isDecimal = false }: EditCellProps) {
   return (
-    <td className={cn('border border-border p-0 text-center align-middle', invalid && 'bg-red-50/40 dark:bg-red-950/10')}>
+    <td className={cn('border border-border p-0 text-center align-middle', invalid && 'bg-destructive/10')}>
       <input
         type={isDecimal ? 'text' : 'number'}
         inputMode={isDecimal ? 'decimal' : 'numeric'}
@@ -154,9 +154,9 @@ function EditCell({ value, onChange, onBlur, disabled, invalid = false, isDecima
         disabled={disabled}
         className={cn(
           'w-full text-center font-mono text-[11px] bg-transparent outline-none py-1.5 px-0.5',
-          !disabled && 'focus:bg-blue-50/30 dark:focus:bg-blue-950/10',
+          !disabled && 'focus:bg-info-soft/30',
           disabled && 'cursor-default',
-          invalid && 'text-red-600 dark:text-red-400',
+          invalid && 'text-destructive',
         )}
       />
     </td>
@@ -651,7 +651,7 @@ function HourDistributionTable({
                       )}
                       {addedSems.length > 0 && (
                         <div
-                          className="text-[10px] text-amber-700 dark:text-amber-400"
+                          className="text-[10px] text-warning"
                           title="Цих семестрів немає в затвердженому навчальному плані — їх передбачає РНП"
                         >
                           сем. {addedSems.join(', ')} — лише в РНП
@@ -665,7 +665,7 @@ function HourDistributionTable({
                         title="Відхилення від навчального плану: кредити, контроль, назва"
                         className={cn(
                           'shrink-0 rounded p-0.5 hover:bg-muted',
-                          deviates ? 'text-amber-600 dark:text-amber-400' : 'text-muted-foreground/60',
+                          deviates ? 'text-warning' : 'text-muted-foreground/60',
                         )}
                       >
                         <Pencil className="w-3 h-3" />
@@ -716,7 +716,7 @@ function HourDistributionTable({
                       {/* Аудиторних Всього — computed display */}
                       <td className={cn(
                         'border border-border px-0.5 py-1.5 text-center font-mono font-semibold align-middle',
-                        isOver ? 'text-red-600 dark:text-red-400' : audTotal > 0 ? 'text-blue-700 dark:text-blue-400' : 'text-muted-foreground/40',
+                        isOver ? 'text-destructive' : audTotal > 0 ? 'text-info' : 'text-muted-foreground/40',
                       )}>
                         {audTotal > 0 ? audTotal : '—'}
                       </td>
@@ -819,7 +819,7 @@ function HourDistributionTable({
                         disabled={isReadOnly}
                         className={cn(
                           'w-full text-center font-mono text-[10px] bg-transparent outline-none py-1.5 px-0.5',
-                          !isReadOnly && 'focus:bg-blue-50/30 dark:focus:bg-blue-950/10',
+                          !isReadOnly && 'focus:bg-info-soft/30',
                           isReadOnly && 'cursor-default',
                         )}
                       >
@@ -932,7 +932,7 @@ function WorkingTab({ wc, isSelected, onClick }: WorkingTabProps) {
     >
       <span className="font-mono">{wc.academicYear}</span>
       {wc.isApproved ? (
-        <CheckCircle size={12} className={cn(isSelected ? 'text-primary-foreground/70' : 'text-emerald-500')} />
+        <CheckCircle size={12} className={cn(isSelected ? 'text-primary-foreground/70' : 'text-success')} />
       ) : (
         <Clock size={12} className="opacity-50" />
       )}
@@ -1023,7 +1023,7 @@ export function WorkingCurriculumPanel({
 
             if (selectedWc.isApproved) {
               return (
-                <span className="flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+                <span className="flex items-center gap-1.5 text-xs text-success font-medium">
                   <CheckCircle size={13} />
                   Затверджено
                 </span>
@@ -1050,7 +1050,7 @@ export function WorkingCurriculumPanel({
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="gap-1.5 text-destructive hover:text-destructive hover:bg-destructive/10"
+                        className="gap-1.5 text-destructive hover:text-destructive/90 hover:bg-destructive/10"
                         disabled={deleteWorking.isPending}
                       >
                         <Trash2 size={14} />

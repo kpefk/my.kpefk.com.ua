@@ -77,9 +77,9 @@ function cycleGrade(current: DiplomaGrade | null, credit: boolean): DiplomaGrade
 }
 
 const GRADE_CELL_STYLE: Record<DiplomaGrade, string> = {
-  EXCELLENT:    'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300',
-  GOOD:         'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300',
-  SATISFACTORY: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
+  EXCELLENT:    'bg-success-soft text-success',
+  GOOD:         'bg-info-soft text-info',
+  SATISFACTORY: 'bg-warning-soft text-warning',
   PASSED:       'bg-violet-100 text-violet-800 dark:bg-violet-900/40 dark:text-violet-300',
 }
 const GRADE_ABBR: Record<DiplomaGrade, string> = {
@@ -219,7 +219,7 @@ function GradeTable({
                 <td className="sticky left-0 z-10 bg-inherit border-b border-border/40 border-r border-border/40 px-3 py-1.5 whitespace-nowrap">
                   <span className="text-muted-foreground/60 mr-1.5 tabular-nums">{idx + 1}.</span>
                   <span className="font-medium">{row.lastNameUk} {row.firstNameUk}</span>
-                  {row.isHonors && <Award className="inline w-3 h-3 ml-1 text-amber-500" />}
+                  {row.isHonors && <Award className="inline w-3 h-3 ml-1 text-warning" />}
                   {pendingIds.has(row.diplomaId) && (
                     <Loader2 className="inline w-3 h-3 ml-1 animate-spin text-muted-foreground" />
                   )}

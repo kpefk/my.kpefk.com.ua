@@ -151,8 +151,7 @@ export function AssignGroupDialog({
             <div
               className={cn(
                 'flex items-start gap-2 rounded-lg border px-3 py-2 text-sm',
-                'border-amber-200 bg-amber-50 text-amber-800',
-                'dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300',
+                'border-warning/30 bg-warning-soft text-warning',
               )}
             >
               <AlertCircle size={15} className="shrink-0 mt-0.5" />
@@ -199,7 +198,7 @@ export function AssignGroupDialog({
             <Button
               type="submit"
               disabled={!isValid || createAssignment.isPending}
-              className={cn(existingAssignment && 'bg-amber-600 hover:bg-amber-700')}
+              className={cn(existingAssignment && 'bg-warning hover:bg-warning/90')}
             >
               {createAssignment.isPending ? (
                 <Loader2 size={16} className="animate-spin" />

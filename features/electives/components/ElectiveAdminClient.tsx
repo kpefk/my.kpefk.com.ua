@@ -96,7 +96,7 @@ function GroupStatsTab({ academicYear }: { academicYear: string }) {
       </div>
 
       {belowQuorum.length > 0 && (
-        <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-300">
+        <div className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning-soft px-4 py-3 text-sm text-warning">
           <AlertTriangle size={15} className="shrink-0 mt-0.5" />
           <span>
             {belowQuorum.length} ВК не досягли кворуму (≥75%). Потрібна консультація зі студентами.
@@ -140,7 +140,7 @@ function GroupStatsTab({ academicYear }: { academicYear: string }) {
                   <div className="space-y-1">
                     <Progress
                       value={s.percentage}
-                      className={cn('h-2', s.hasQuorum ? '[&>div]:bg-emerald-500' : '[&>div]:bg-amber-500')}
+                      className={cn('h-2', s.hasQuorum ? '[&>div]:bg-success' : '[&>div]:bg-warning')}
                     />
                     <p className="text-xs text-muted-foreground">
                       {s.count} з {s.total} ({s.percentage}%)
@@ -149,11 +149,11 @@ function GroupStatsTab({ academicYear }: { academicYear: string }) {
                 </TableCell>
                 <TableCell className="text-right">
                   {s.hasQuorum ? (
-                    <div className="flex items-center justify-end gap-1 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+                    <div className="flex items-center justify-end gap-1 text-xs text-success font-medium">
                       <CheckCircle2 size={13} />Кворум
                     </div>
                   ) : (
-                    <div className="flex items-center justify-end gap-1 text-xs text-amber-600 dark:text-amber-400 font-medium">
+                    <div className="flex items-center justify-end gap-1 text-xs text-warning font-medium">
                       <AlertTriangle size={13} />Мало
                     </div>
                   )}
@@ -315,11 +315,11 @@ function AutoAssignBulkDialog({
           <DialogTitle>Масове призначення наказом</DialogTitle>
         </DialogHeader>
         <div className="space-y-4 py-2">
-          <div className="rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 px-4 py-3">
-            <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
+          <div className="rounded-lg bg-warning-soft border border-warning/30 px-4 py-3">
+            <p className="text-sm font-medium text-warning">
               {unselectedCount} студент(ів) без вибору
             </p>
-            <p className="text-xs text-amber-700 dark:text-amber-400 mt-0.5">
+            <p className="text-xs text-warning mt-0.5">
               §3.6 Положення: студенти, що не подали заяву до дедлайну, отримують призначення наказом.
             </p>
           </div>
@@ -371,7 +371,7 @@ function AutoAssignBulkDialog({
           <Button
             onClick={handleAutoAssign}
             disabled={autoAssign.isPending || (!!componentId && !overrideReason.trim())}
-            className="bg-amber-600 hover:bg-amber-700 text-white"
+            className="bg-warning text-background hover:bg-warning/90"
           >
             {autoAssign.isPending && <Loader2 size={14} className="animate-spin mr-2" />}
             Призначити наказом ({unselectedCount})
@@ -424,7 +424,7 @@ function AssignTab({ academicYear }: { academicYear: string }) {
           <Button
             size="sm"
             variant="outline"
-            className="h-9 text-xs border-amber-300 text-amber-700 hover:bg-amber-50 dark:border-amber-700 dark:text-amber-400 dark:hover:bg-amber-900/20"
+            className="h-9 text-xs border-warning/30 text-warning hover:bg-warning-soft"
             onClick={() => setShowBulkDialog(true)}
           >
             <AlertTriangle size={13} className="mr-1.5" />
@@ -633,8 +633,8 @@ function EnrollmentListTab({ academicYear }: { academicYear: string }) {
                 <TableRow key={r.studentId} className="hover:bg-muted/50 transition-colors">
                   <TableCell className="text-sm text-muted-foreground font-mono">{r.no}</TableCell>
                   <TableCell className="text-sm">{r.fullName}</TableCell>
-                  <TableCell className="text-center text-emerald-600 dark:text-emerald-400 font-medium">{r.voluntary}</TableCell>
-                  <TableCell className="text-center text-amber-600 dark:text-amber-400 font-medium">{r.assigned}</TableCell>
+                  <TableCell className="text-center text-success font-medium">{r.voluntary}</TableCell>
+                  <TableCell className="text-center text-warning font-medium">{r.assigned}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

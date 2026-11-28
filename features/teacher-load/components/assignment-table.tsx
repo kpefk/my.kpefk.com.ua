@@ -271,7 +271,7 @@ function TeacherSelectCell({
         className={cn(
           'flex items-center gap-1 rounded px-1.5 py-0.5 text-xs w-full text-left transition-colors',
           currentLabel === null
-            ? 'text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30'
+            ? 'text-warning hover:bg-warning-soft'
             : 'text-foreground hover:bg-muted/60',
         )}
       >
@@ -303,7 +303,7 @@ function TeacherSelectCell({
                 <button
                   type="button"
                   onClick={() => assign(null)}
-                  className="flex items-center gap-1.5 w-full px-2 py-1 text-xs text-left hover:bg-muted text-amber-600 dark:text-amber-400"
+                  className="flex items-center gap-1.5 w-full px-2 py-1 text-xs text-left hover:bg-muted text-warning"
                 >
                   <UserX className="w-3 h-3 shrink-0" />
                   Зняти призначення
@@ -323,7 +323,7 @@ function TeacherSelectCell({
                     onClick={() => assign(t.id)}
                     className={cn(
                       'w-full px-2 py-1 text-xs text-left hover:bg-muted',
-                      t.id === currentTeacher?.id && 'bg-blue-50 dark:bg-blue-950/30 font-medium',
+                      t.id === currentTeacher?.id && 'bg-info-soft font-medium',
                     )}
                     title={label}
                   >
@@ -400,7 +400,7 @@ function LessonTeacherSelectCell({
         className={cn(
           'flex items-center gap-1 rounded px-1.5 py-0.5 text-xs w-full text-left transition-colors',
           currentLabel === null
-            ? 'text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30'
+            ? 'text-warning hover:bg-warning-soft'
             : isOverridden
               ? 'text-violet-700 dark:text-violet-300 hover:bg-violet-50 dark:hover:bg-violet-950/30'
               : 'text-muted-foreground hover:bg-muted/60',
@@ -434,7 +434,7 @@ function LessonTeacherSelectCell({
                 <button
                   type="button"
                   onClick={() => assign(null)}
-                  className="flex items-center gap-1.5 w-full px-2 py-1 text-xs text-left hover:bg-muted text-amber-600 dark:text-amber-400"
+                  className="flex items-center gap-1.5 w-full px-2 py-1 text-xs text-left hover:bg-muted text-warning"
                 >
                   <UserX className="w-3 h-3 shrink-0" />
                   Зняти заміну (основний)
@@ -454,7 +454,7 @@ function LessonTeacherSelectCell({
                     onClick={() => assign(t.id)}
                     className={cn(
                       'w-full px-2 py-1 text-xs text-left hover:bg-muted',
-                      t.id === current?.id && 'bg-blue-50 dark:bg-blue-950/30 font-medium',
+                      t.id === current?.id && 'bg-info-soft font-medium',
                     )}
                     title={label}
                   >
@@ -628,11 +628,11 @@ function ComponentGroupRow({
   const rowClass = cn(
     'group transition-colors',
     isUnassigned
-      ? 'bg-amber-50/30 dark:bg-amber-950/10 hover:bg-amber-50/60 dark:hover:bg-amber-950/20'
+      ? 'bg-warning-soft/30 hover:bg-warning-soft/60'
       : 'hover:bg-muted/20',
   )
   const stickyBg = isUnassigned
-    ? 'bg-amber-50/30 dark:bg-amber-950/10 group-hover:bg-amber-50/60 dark:group-hover:bg-amber-950/20'
+    ? 'bg-warning-soft/30 group-hover:bg-warning-soft/60'
     : 'bg-background group-hover:bg-muted/20'
 
   return (
@@ -705,7 +705,7 @@ function ComponentGroupRow({
             </div>
             {isMixed && (
               <span title="Різні викладачі по семестрах — розгорніть для редагування">
-                <SplitSquareHorizontal className="w-3 h-3 shrink-0 text-amber-500" />
+                <SplitSquareHorizontal className="w-3 h-3 shrink-0 text-warning" />
               </span>
             )}
           </div>
@@ -744,16 +744,16 @@ function ComponentGroupRow({
                 className={cn(
                   'group transition-colors',
                   isSubUnassigned
-                    ? 'bg-amber-50/30 dark:bg-amber-950/10 hover:bg-amber-50/60 dark:hover:bg-amber-950/20'
-                    : 'bg-blue-50/20 dark:bg-blue-950/10 hover:bg-blue-50/40 dark:hover:bg-blue-950/20',
+                    ? 'bg-warning-soft/30 hover:bg-warning-soft/60'
+                    : 'bg-info-soft/20 hover:bg-info-soft/40',
                 )}
               >
                 <TD
                   className={cn(
                     'sticky z-[1] transition-colors border-r border-border/30',
                     isSubUnassigned
-                      ? 'bg-amber-50/30 dark:bg-amber-950/10 group-hover:bg-amber-50/60 dark:group-hover:bg-amber-950/20'
-                      : 'bg-blue-50/20 dark:bg-blue-950/10 group-hover:bg-blue-50/40 dark:group-hover:bg-blue-950/20',
+                      ? 'bg-warning-soft/30 group-hover:bg-warning-soft/60'
+                      : 'bg-info-soft/20 group-hover:bg-info-soft/40',
                   )}
                   style={{ left: 0, width: NUM_W }}
                 />
@@ -761,8 +761,8 @@ function ComponentGroupRow({
                   className={cn(
                     'sticky z-[1] transition-colors border-r border-border/30',
                     isSubUnassigned
-                      ? 'bg-amber-50/30 dark:bg-amber-950/10 group-hover:bg-amber-50/60 dark:group-hover:bg-amber-950/20'
-                      : 'bg-blue-50/20 dark:bg-blue-950/10 group-hover:bg-blue-50/40 dark:group-hover:bg-blue-950/20',
+                      ? 'bg-warning-soft/30 group-hover:bg-warning-soft/60'
+                      : 'bg-info-soft/20 group-hover:bg-info-soft/40',
                   )}
                   style={{ left: CODE_LEFT, width: CODE_W }}
                 />
@@ -770,14 +770,14 @@ function ComponentGroupRow({
                   className={cn(
                     'sticky z-[1] pl-7 text-muted-foreground transition-colors border-r border-border/30',
                     isSubUnassigned
-                      ? 'bg-amber-50/30 dark:bg-amber-950/10 group-hover:bg-amber-50/60 dark:group-hover:bg-amber-950/20'
-                      : 'bg-blue-50/20 dark:bg-blue-950/10 group-hover:bg-blue-50/40 dark:group-hover:bg-blue-950/20',
+                      ? 'bg-warning-soft/30 group-hover:bg-warning-soft/60'
+                      : 'bg-info-soft/20 group-hover:bg-info-soft/40',
                   )}
                   style={{ left: NAME_LEFT, minWidth: NAME_W }}
                 >
                   └ {sa.semesterNumber} семестр
                   {sa.groupName !== null && (
-                    <span className="ml-1.5 text-[10px] text-blue-600 dark:text-blue-400">
+                    <span className="ml-1.5 text-[10px] text-info">
                       {sa.groupName}
                     </span>
                   )}
@@ -996,7 +996,7 @@ export function AssignmentTable({
         <div className="text-xs text-muted-foreground flex items-center gap-2">
           {hasRows ? (
             isConfirmed ? (
-              <span className="flex items-center gap-1.5 text-green-600 dark:text-green-400 font-medium">
+              <span className="flex items-center gap-1.5 text-success font-medium">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 Підтверджено наказом
                 {confirmedRecord?.orderNumber !== null && confirmedRecord !== undefined && (
@@ -1012,11 +1012,11 @@ export function AssignmentTable({
               <span>
                 {groups.length} позицій ·{' '}
                 {unassignedCount > 0 ? (
-                  <span className="text-amber-600 dark:text-amber-400">
+                  <span className="text-warning">
                     {unassignedCount} без викладача
                   </span>
                 ) : (
-                  <span className="text-green-600 dark:text-green-400">
+                  <span className="text-success">
                     всі викладачі призначені
                   </span>
                 )}

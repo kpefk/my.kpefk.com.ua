@@ -102,7 +102,7 @@ export function SurveyTakeForm({ survey, onClose }: SurveyTakeFormProps) {
         )}
 
         {survey.isAnonymous && (
-          <div className="flex items-center gap-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/20 p-2.5 text-xs text-emerald-700 dark:text-emerald-300">
+          <div className="flex items-center gap-2 rounded-lg bg-success-soft p-2.5 text-xs text-success">
             <ShieldCheck className="w-4 h-4 shrink-0" />
             Опитування анонімне: відповіді не привʼязуються до вашого імені.
           </div>

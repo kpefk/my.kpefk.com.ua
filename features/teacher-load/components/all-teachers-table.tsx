@@ -67,7 +67,7 @@ export function AllTeachersTable({ academicYear }: { academicYear: string }) {
           </span>
         )}
         {data.unassignedComponents > 0 && (
-          <span className="text-amber-600 dark:text-amber-400">
+          <span className="text-warning">
             Без викладача: {data.unassignedComponents} компонентів
           </span>
         )}
