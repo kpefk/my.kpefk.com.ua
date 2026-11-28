@@ -1,25 +1,29 @@
 import type { Metadata } from 'next'
-import { Fira_Code, Onest, Unbounded } from 'next/font/google'
+import { IBM_Plex_Mono, IBM_Plex_Sans, Source_Serif_4 } from 'next/font/google'
 import { Providers } from './providers'
 import { Preloader } from '@/components/preloader'
 import { cn } from '@/lib/utils'
 import './globals.css'
 
-const onest = Onest({
-	variable: '--font-onest',
-	subsets: ['latin', 'cyrillic'],
+// Інтерфейс — IBM Plex Sans: стриманий гротеск із повною українською кирилицею
+const plexSans = IBM_Plex_Sans({
+	variable: '--font-plex-sans',
+	subsets: ['latin', 'cyrillic', 'cyrillic-ext'],
 	display: 'swap'
 })
 
-const unbounded = Unbounded({
-	variable: '--font-unbounded',
-	subsets: ['latin', 'cyrillic'],
+// Заголовки — Source Serif 4: академічна антиква з оптичними розмірами
+const sourceSerif = Source_Serif_4({
+	variable: '--font-source-serif',
+	subsets: ['latin', 'cyrillic', 'cyrillic-ext'],
+	axes: ['opsz'],
 	display: 'swap'
 })
 
-const firaCode = Fira_Code({
-	variable: '--font-fira-code',
-	subsets: ['latin', 'cyrillic'],
+const plexMono = IBM_Plex_Mono({
+	variable: '--font-plex-mono',
+	weight: ['400', '500'],
+	subsets: ['latin', 'cyrillic', 'cyrillic-ext'],
 	display: 'swap'
 })
 
@@ -100,7 +104,7 @@ export default function RootLayout({
 		<html
 			lang='uk'
 			suppressHydrationWarning
-			className={cn('h-full', 'antialiased', onest.variable, unbounded.variable, firaCode.variable, 'font-sans')}
+			className={cn('h-full', 'antialiased', plexSans.variable, sourceSerif.variable, plexMono.variable, 'font-sans')}
 		>
 			<body className='flex min-h-full flex-col'>
 				<Providers>
