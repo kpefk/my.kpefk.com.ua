@@ -201,7 +201,7 @@ function SetupChain({ steps }: { steps: SetupStep[] }) {
   const nextKey = tasks.find((t) => !t.done)?.key
 
   return (
-    <div className="flex gap-3" aria-hidden>
+    <div className="flex gap-2 sm:gap-3" aria-hidden>
       {steps.map((step, i) => {
         const stepDone = step.tasks.every((t) => t.done)
         return (
@@ -227,7 +227,9 @@ function SetupChain({ steps }: { steps: SetupStep[] }) {
                 stepDone ? 'text-muted-foreground' : 'text-foreground',
               )}
             >
-              <span className="font-mono tabular-nums">{i + 1}</span> {step.title}
+              <span className="font-mono tabular-nums">{i + 1}</span>
+              {/* На телефоні назви кроків не вміщаються — лишаємо номери */}
+              <span className="hidden sm:inline"> {step.title}</span>
             </span>
           </div>
         )
@@ -240,8 +242,11 @@ function TaskRow({ task }: { task: SetupTask }) {
   const Icon = task.icon
 
   return (
-    <div className="flex items-start gap-3 rounded-lg border border-border p-4">
-      <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" strokeWidth={1.5} />
+    <div className="flex items-start gap-3 rounded-lg border border-border p-3 sm:p-4">
+      <Icon
+        className="mt-0.5 hidden size-4 shrink-0 text-muted-foreground sm:block"
+        strokeWidth={1.5}
+      />
 
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <h3 className={cn('text-sm font-medium', task.done && 'text-muted-foreground')}>
@@ -249,13 +254,19 @@ function TaskRow({ task }: { task: SetupTask }) {
         </h3>
         <p className="text-sm text-muted-foreground">{task.description}</p>
 
-        <Link href={task.href} className="mt-1 self-start text-sm text-primary hover:underline">
+        <Link
+          href={task.href}
+          className="mt-1 self-start py-1 text-sm text-primary hover:underline sm:py-0"
+        >
           {task.path}
         </Link>
 
         {!task.done && task.note && (
-          <div className="mt-2 flex items-start gap-2 rounded-lg bg-muted/50 px-3 py-2">
-            <Info className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" strokeWidth={1.5} />
+          <div className="mt-2 flex items-start gap-2 rounded-lg bg-muted/50 px-2.5 py-2 sm:px-3">
+            <Info
+              className="mt-0.5 hidden size-3.5 shrink-0 text-muted-foreground sm:block"
+              strokeWidth={1.5}
+            />
             <p className="text-xs text-muted-foreground">{task.note}</p>
           </div>
         )}
@@ -293,7 +304,7 @@ function StepBlock({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex h-12 w-full items-center gap-2 px-4 text-left transition-colors hover:bg-muted/50"
+        className="flex min-h-12 w-full items-center gap-2 px-3 py-3 text-left transition-colors hover:bg-muted/50 sm:px-4"
         aria-expanded={open}
       >
         <ChevronDown
@@ -302,7 +313,7 @@ function StepBlock({
             !open && '-rotate-90',
           )}
         />
-        <span className="text-sm font-medium">
+        <span className="min-w-0 text-sm font-medium">
           Крок {index + 1}. {step.title}
         </span>
         <span className="ml-auto shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
@@ -311,7 +322,7 @@ function StepBlock({
       </button>
 
       {open && (
-        <div className="flex flex-col gap-2 border-t border-border p-2">
+        <div className="flex flex-col gap-1.5 border-t border-border p-1.5 sm:gap-2 sm:p-2">
           {step.tasks.map((task) => (
             <TaskRow key={task.key} task={task} />
           ))}
@@ -342,8 +353,8 @@ export function SetupGuide({ stats }: { stats: AdminDashboardStats }) {
   if (allDone && dismissed) return null
 
   return (
-    <section className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5">
-      <div className="flex items-start justify-between gap-4">
+    <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 sm:gap-5 sm:p-5">
+      <div className="flex items-start justify-between gap-3 sm:gap-4">
         <div className="min-w-0">
           <h2 className="text-base font-medium">Налаштування системи</h2>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -353,7 +364,7 @@ export function SetupGuide({ stats }: { stats: AdminDashboardStats }) {
           </p>
         </div>
 
-        <div className="flex shrink-0 items-center gap-4">
+        <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-4">
           <span
             className="font-mono text-sm tabular-nums"
             role="progressbar"

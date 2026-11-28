@@ -64,28 +64,30 @@
 }
 
 @theme {
-  --shadow-md: 0 4px 16px 0 rgb(5 46 64 / 0.08);
-  --shadow-lg: 0 12px 32px 0 rgb(5 46 64 / 0.18);
-  --shadow-card: 0 4px 16px 0 rgb(5 46 64 / 0.08);
-  --shadow-floating: 0 12px 32px 0 rgb(5 46 64 / 0.18);
+  --shadow-md: 0 4px 16px 0 rgb(15 28 52 / 0.07);
+  --shadow-lg: 0 12px 32px 0 rgb(15 28 52 / 0.16);
+  --shadow-card: 0 1px 2px 0 rgb(15 28 52 / 0.04), 0 4px 16px 0 rgb(15 28 52 / 0.06);
+  --shadow-floating: 0 12px 32px 0 rgb(15 28 52 / 0.16);
 }
- 
-:root {
-  /* Палітра брендбуку КПЕФК (слайди 10–11, UI Style) */
-  --brand-950: #041f2b;
-  --brand-900: #062f40;
-  --brand-700: #0b5a78;
-  --brand-500: #1784a8;
-  --brand-100: #e3f1f6;
-  --gold-500: #e0a50f;
-  --gold-400: #f5b820;
-  --gold-100: #fdf3d6;
-  --neutral-900: #0f1e25;
-  --neutral-500: #5b6b74;
-  --neutral-200: #dce3e7;
-  --neutral-50: #f4f6f7;
 
-  --background: #ffffff;
+/* Академічна палітра: глибокий «університетський» синій + приглушене золото на холодних
+   сланцевих нейтралях. brand-* — шкала синього, gold-* — другорядний акцент (відзнаки, бейджі). */
+:root {
+  --brand-950: #0c1f45;
+  --brand-900: #132d63;
+  --brand-700: #1f4fa3;
+  --brand-500: #3b6fd1;
+  --brand-100: #e8eefa;
+  --gold-500: #b8860b;
+  --gold-400: #d9a520;
+  --gold-100: #fbf3dc;
+  --neutral-900: #111c30;
+  --neutral-600: #56627a;
+  --neutral-200: #dde2ea;
+  --neutral-100: #eef1f5;
+  --neutral-50: #f6f8fa;
+
+  --background: var(--neutral-50);
   --foreground: var(--neutral-900);
   --card: #ffffff;
   --card-foreground: var(--neutral-900);
@@ -94,30 +96,29 @@
   --primary: var(--brand-700);
   --primary-light: var(--brand-100);
   --primary-foreground: #ffffff;
-  --secondary: var(--neutral-50);
+  --secondary: var(--neutral-100);
   --secondary-foreground: var(--brand-900);
-  --muted: var(--neutral-50);
-  --muted-foreground: var(--neutral-500);
+  --muted: var(--neutral-100);
+  --muted-foreground: var(--neutral-600);
   --accent: var(--brand-100);
   --accent-foreground: var(--brand-900);
-  --destructive: #d9381e;
-  /* Статуси: warning — gold з брендбуку (текст затемнено для контрасту на gold-100), info — brand;
-     success у брендбуку немає — похідний зелений */
-  --success: #167a45;
-  --success-soft: #e3f4ea;
+  --destructive: #c8341c;
+  --success: #17784a;
+  --success-soft: #e3f3ea;
   --warning: #8a5d00;
   --warning-soft: var(--gold-100);
   --info: var(--brand-700);
   --info-soft: var(--brand-100);
+  --border: var(--neutral-200);
   --input: var(--neutral-200);
   --ring: var(--brand-500);
-  --chart-1: var(--gold-400);
-  --chart-2: var(--brand-500);
-  --chart-3: var(--brand-700);
-  --chart-4: var(--brand-900);
-  --chart-5: var(--neutral-500);
+  --chart-1: var(--brand-700);
+  --chart-2: var(--gold-400);
+  --chart-3: #7c93c3;
+  --chart-4: #2b8a85;
+  --chart-5: #94a0b4;
   --radius: 0.75rem;
-  --sidebar: var(--neutral-50);
+  --sidebar: #ffffff;
   --sidebar-foreground: var(--neutral-900);
   --sidebar-primary: var(--brand-700);
   --sidebar-primary-foreground: #ffffff;
@@ -126,52 +127,59 @@
   --sidebar-border: var(--neutral-200);
   --sidebar-ring: var(--brand-500);
 }
- 
-/* Темної теми в брендбуку немає: класичний графіт для поверхонь, акцент — gold 400 з брендбуку */
-.dark {
-  --graphite-950: #09090b;
-  --graphite-900: #18181b;
-  --graphite-800: #27272a;
-  --graphite-400: #a1a1aa;
 
-  --background: var(--graphite-950);
-  --foreground: #fafafa;
-  --card: var(--graphite-900);
-  --card-foreground: #fafafa;
-  --popover: var(--graphite-900);
-  --popover-foreground: #fafafa;
-  --primary: var(--gold-400);
-  --primary-light: rgb(245 184 32 / 14%);
-  --primary-foreground: var(--neutral-900);
-  --secondary: var(--graphite-800);
-  --secondary-foreground: #fafafa;
-  --muted: var(--graphite-800);
-  --muted-foreground: var(--graphite-400);
-  --accent: var(--graphite-800);
-  --accent-foreground: #fafafa;
-  --destructive: #f0644c;
-  --success: #4ade80;
-  --success-soft: rgb(74 222 128 / 14%);
+/* Темна тема — «чорнильний» темно-синій замість нейтрального графіту; акцент — світлий сапфір */
+.dark {
+  --ink-950: #0b1120;
+  --ink-900: #111a2e;
+  --ink-850: #152038;
+  --ink-800: #1b2742;
+  --ink-700: #26345a;
+  --ink-300: #95a1b8;
+  --blue-dark: #6e9cf0;
+
+  --brand-100: rgb(110 156 240 / 14%);
+  --gold-400: #e8bd4f;
+  --gold-100: rgb(232 189 79 / 14%);
+
+  --background: var(--ink-950);
+  --foreground: #e8ecf4;
+  --card: var(--ink-900);
+  --card-foreground: #e8ecf4;
+  --popover: var(--ink-850);
+  --popover-foreground: #e8ecf4;
+  --primary: var(--blue-dark);
+  --primary-light: rgb(110 156 240 / 14%);
+  --primary-foreground: var(--ink-950);
+  --secondary: var(--ink-800);
+  --secondary-foreground: #e8ecf4;
+  --muted: var(--ink-800);
+  --muted-foreground: var(--ink-300);
+  --accent: var(--ink-800);
+  --accent-foreground: #e8ecf4;
+  --destructive: #f26b55;
+  --success: #4fd18b;
+  --success-soft: rgb(79 209 139 / 14%);
   --warning: var(--gold-400);
-  --warning-soft: rgb(245 184 32 / 14%);
-  --info: #4fb0cf;
-  --info-soft: rgb(79 176 207 / 14%);
-  --border: var(--graphite-800);
-  --input: var(--graphite-800);
-  --ring: var(--gold-400);
-  --chart-1: var(--gold-400);
-  --chart-2: #4fb0cf;
-  --chart-3: var(--brand-500);
-  --chart-4: var(--graphite-400);
-  --chart-5: #52525b;
-  --sidebar: var(--graphite-900);
-  --sidebar-foreground: #fafafa;
-  --sidebar-primary: var(--gold-400);
-  --sidebar-primary-foreground: var(--neutral-900);
-  --sidebar-accent: var(--graphite-800);
-  --sidebar-accent-foreground: #fafafa;
-  --sidebar-border: var(--graphite-800);
-  --sidebar-ring: var(--gold-400);
+  --warning-soft: rgb(232 189 79 / 14%);
+  --info: #8fb6f5;
+  --info-soft: rgb(110 156 240 / 14%);
+  --border: var(--ink-800);
+  --input: var(--ink-700);
+  --ring: var(--blue-dark);
+  --chart-1: var(--blue-dark);
+  --chart-2: var(--gold-400);
+  --chart-3: #a5b8e0;
+  --chart-4: #4fb8b0;
+  --chart-5: #6b7894;
+  --sidebar: #0e1628;
+  --sidebar-foreground: #e8ecf4;
+  --sidebar-primary: var(--blue-dark);
+  --sidebar-primary-foreground: var(--ink-950);
+  --sidebar-accent: var(--ink-800);
+  --sidebar-accent-foreground: #e8ecf4;
+  --sidebar-border: var(--ink-800);
+  --sidebar-ring: var(--blue-dark);
 }
  
 @keyframes preloader-spin {
