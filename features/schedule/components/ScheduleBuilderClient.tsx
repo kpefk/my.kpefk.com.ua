@@ -62,6 +62,7 @@ import {
   useDaySchedule,
   usePlacementOptions,
   useSchedule,
+  usePracticePeriods,
   useScheduleProgress,
   useSetEntryLock,
   useSetHomeroom,
@@ -76,6 +77,7 @@ import {
   WORKING_DAYS,
   SATURDAY,
   SATURDAY_DAY,
+  findPractice,
   isActiveOnDate,
   isVisibleOnParity,
   readBlockingConflicts,
@@ -84,6 +86,7 @@ import {
   type EligibleGroupDto,
   type DragPayload,
   type PlacementOptionDto,
+  type PracticePeriodDto,
   type ScheduleDto,
   type ScheduleEntryDto,
   type ScheduleProgressDto,
@@ -105,6 +108,8 @@ import { ScheduleClearDialog } from './schedule-clear-dialog'
 import { ScheduleCopyDialog } from './schedule-copy-dialog'
 import { ScheduleCopyWeekDialog } from './schedule-copy-week-dialog'
 import { SchedulePeriodBar } from './schedule-period-bar'
+import { SchedulePracticeBar } from './schedule-practice-bar'
+import { PracticeCellShade, PracticeDayBadge } from './schedule-practice-marks'
 import { ScheduleDayGrid } from './schedule-day-grid'
 import { ScheduleEntryDialog } from './schedule-entry-dialog'
 import { ScheduleGenerateAllDialog } from './schedule-generate-all-dialog'
@@ -121,6 +126,7 @@ const DISPATCHER_ROLES = [
 ]
 
 const ALL_GROUPS_SENTINEL = '__all__'
+const NO_PRACTICES: PracticePeriodDto[] = []
 
 /**
  * Область розкладу з власною прокруткою: отримує фокус (клік або Tab), після
@@ -262,6 +268,11 @@ export function ScheduleBuilderClient() {
 
   const createEntriesMut = useCreateEntries()
   const updateEntryMut = useUpdateEntry()
+
+  const { data: practicePeriods = NO_PRACTICES } = usePracticePeriods(
+    isAllGroups ? '' : groupId,
+    academicYear,
+  )
 
   const { data: progress, isLoading: progressLoading } = useScheduleProgress(
     isAllGroups ? '' : groupId,
@@ -722,6 +733,18 @@ export function ScheduleBuilderClient() {
         />
       )}
 
+      {!isAllGroups && groupId && selectedGroup?.hasWorkingCurriculum && (
+        <SchedulePracticeBar
+          groupId={groupId}
+          groupName={selectedGroup.groupName}
+          academicYear={academicYear}
+          semesterNumber={effectiveSemester}
+          periods={practicePeriods}
+          canEdit={canManage && !semesterLocked}
+          maxSlot={bellsForShift(selectedGroup.shift).length}
+        />
+      )}
+
       {/* ── Body ── */}
       {isAllGroups ? (
         <div className="space-y-4">
@@ -871,6 +894,7 @@ export function ScheduleBuilderClient() {
                     homeroomBell={homeroomBellForShift(schedule.shift)}
                     weekDays={currentWeek?.days}
                     saturday={currentWeek?.saturday}
+                    practices={practicePeriods}
                   />
                 </div>
 
@@ -1067,6 +1091,7 @@ function ScheduleGrid({
   homeroomBell,
   weekDays,
   saturday,
+  practices,
 }: {
   cellIndex: Map<string, ScheduleEntryDto[]>
   onAdd: (day: number, slot: number) => void
@@ -1087,8 +1112,13 @@ function ScheduleGrid({
   weekDays?: PeriodDay[]
   /** Субота обраного тижня; без неї (або поза періодом) стовпець вимкнено. */
   saturday?: PeriodDay
+  /** Періоди практики групи: у ці дні/пари заняття не проводяться. */
+  practices: PracticePeriodDto[]
 }) {
   const saturdayOpen = !!saturday?.inPeriod
+  // Практика за датами обраного тижня; без дат тижня (немає періоду) — не показуємо.
+  const practiceAt = (day: PeriodDay | undefined, slot: number | null) =>
+    day?.inPeriod ? findPractice(practices, toDateOnly(day.date), slot) : undefined
   return (
     <div className="space-y-2">
       {hasBlockingConflicts ? (
@@ -1140,6 +1170,10 @@ function ScheduleGrid({
                       {!date.inPeriod && ' · поза періодом'}
                     </div>
                   )}
+                  {(() => {
+                    const practice = practiceAt(date, null)
+                    return practice && <PracticeDayBadge practice={practice} />
+                  })()}
                 </div>
               )
             })}
@@ -1160,6 +1194,10 @@ function ScheduleGrid({
                 {saturday ? formatShortDate(saturday.date) : 'додатковий день'}
                 {saturday && !saturday.inPeriod && ' · поза періодом'}
               </div>
+              {(() => {
+                const practice = practiceAt(saturday, null)
+                return practice && <PracticeDayBadge practice={practice} />
+              })()}
             </div>
           </div>
 
@@ -1175,7 +1213,7 @@ function ScheduleGrid({
                   {b.end}
                 </span>
               </div>
-              {WORKING_DAYS.map((d) => {
+              {WORKING_DAYS.map((d, i) => {
                 const key = `${d.day}:${b.slot}`
                 const cellEntries = cellIndex.get(key) ?? []
                 return (
@@ -1186,13 +1224,15 @@ function ScheduleGrid({
                     placement={placementByCell.get(key)}
                     dragging={dragging}
                   >
-                    <ScheduleCell
-                      entries={cellEntries}
-                      onAdd={() => onAdd(d.day, b.slot)}
-                      onEdit={onEdit}
-                      draggable={draggable}
-                      onToggleLock={onToggleLock}
-                    />
+                    <PracticeCellShade practice={practiceAt(weekDays?.[i], b.slot)}>
+                      <ScheduleCell
+                        entries={cellEntries}
+                        onAdd={() => onAdd(d.day, b.slot)}
+                        onEdit={onEdit}
+                        draggable={draggable}
+                        onToggleLock={onToggleLock}
+                      />
+                    </PracticeCellShade>
                   </DroppableCell>
                 )
               })}
@@ -1205,13 +1245,15 @@ function ScheduleGrid({
                 dashed
               >
                 {saturdayOpen ? (
-                  <ScheduleCell
-                    entries={cellIndex.get(`${SATURDAY}:${b.slot}`) ?? []}
-                    onAdd={() => onAdd(SATURDAY, b.slot)}
-                    onEdit={onEdit}
-                    draggable={draggable}
-                    onToggleLock={onToggleLock}
-                  />
+                  <PracticeCellShade practice={practiceAt(saturday, b.slot)}>
+                    <ScheduleCell
+                      entries={cellIndex.get(`${SATURDAY}:${b.slot}`) ?? []}
+                      onAdd={() => onAdd(SATURDAY, b.slot)}
+                      onEdit={onEdit}
+                      draggable={draggable}
+                      onToggleLock={onToggleLock}
+                    />
+                  </PracticeCellShade>
                 ) : (
                   <div className="h-full min-h-[88px]" />
                 )}

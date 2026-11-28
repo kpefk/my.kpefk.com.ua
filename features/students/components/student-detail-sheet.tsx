@@ -14,6 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useAuthStore } from '@/store/auth.store'
 import { useAdminParentInfo, useAdminUpdateParentInfo } from '@/features/group-leader/api'
 import { ParentInfoForm } from '@/features/group-leader/components/ParentInfoForm'
+import { ApiError } from '@/types/api'
 
 import { formatDate, isStudentActive, studentStatus, type StudentDto } from '../types'
 
@@ -133,12 +134,28 @@ function PersonalTab({ student }: { student: StudentDto }) {
   )
 }
 
+/** Відмова в доступі (завідувач і студент не його спеціальності) або інша помилка. */
+function ParentInfoError({ error }: { error: Error }) {
+  const forbidden = error instanceof ApiError && error.statusCode === 403
+  return (
+    <p className="text-sm text-muted-foreground">
+      {forbidden
+        ? 'Контакти батьків доступні лише для студентів закріплених за вами спеціальностей.'
+        : 'Не вдалося завантажити контакти батьків.'}
+    </p>
+  )
+}
+
 function AdminParentInfoTab({ studentId }: { studentId: string }) {
-  const { data: parentInfo, isLoading } = useAdminParentInfo(studentId)
+  const { data: parentInfo, isLoading, error } = useAdminParentInfo(studentId)
   const update = useAdminUpdateParentInfo(studentId)
 
   if (isLoading) {
     return <p className="text-sm text-muted-foreground">Завантаження…</p>
+  }
+
+  if (error) {
+    return <ParentInfoError error={error} />
   }
 
   return (
@@ -153,11 +170,15 @@ function AdminParentInfoTab({ studentId }: { studentId: string }) {
 }
 
 function AdminNotesTab({ studentId }: { studentId: string }) {
-  const { data: parentInfo, isLoading } = useAdminParentInfo(studentId)
+  const { data: parentInfo, isLoading, error } = useAdminParentInfo(studentId)
   const update = useAdminUpdateParentInfo(studentId)
 
   if (isLoading) {
     return <p className="text-sm text-muted-foreground">Завантаження…</p>
+  }
+
+  if (error) {
+    return <ParentInfoError error={error} />
   }
 
   return (

@@ -589,3 +589,123 @@ export function isVisibleOnParity(
 ): boolean {
   return entryParity === 'EVERY' || entryParity === viewParity
 }
+
+// ─── Практика (періоди за наказом; пари в ці дні не проводяться) ───────────────
+
+/** Як практика співвідноситься з парами групи (наказ МОН № 510, п. 2.3). */
+export type PracticeScheduleMode = 'FULL_TIME' | 'WEEKDAYS' | 'PARTIAL_DAY'
+
+export type PracticeType = 'EDUCATIONAL' | 'TECHNOLOGICAL' | 'PRE_GRADUATION'
+
+export const PRACTICE_MODE_LABELS: Record<PracticeScheduleMode, string> = {
+  FULL_TIME: 'Суцільно',
+  WEEKDAYS: 'Обрані дні тижня',
+  PARTIAL_DAY: 'Частина дня',
+}
+
+export const PRACTICE_TYPE_LABELS: Record<PracticeType, string> = {
+  EDUCATIONAL: 'Навчальна',
+  TECHNOLOGICAL: 'Виробнича',
+  PRE_GRADUATION: 'Переддипломна',
+}
+
+export interface PracticePeriodDto {
+  id: string
+  groupId: string
+  groupName: string
+  academicYear: string
+  semesterNumber: number
+  curriculumComponentTermId: string
+  componentCode: string | null
+  practiceName: string
+  practiceType: PracticeType | null
+  durationWeeks: number | null
+  dateFrom: string
+  dateTo: string
+  mode: PracticeScheduleMode
+  daysOfWeek: number[]
+  slotFrom: number | null
+  slotTo: number | null
+  orderNumber: string | null
+  orderDate: string | null
+  notes: string | null
+  warnings: string[]
+}
+
+export interface PracticeOptionDto {
+  curriculumComponentTermId: string
+  componentCode: string | null
+  practiceName: string
+  practiceType: PracticeType | null
+  semesterNumber: number
+  durationWeeks: number | null
+}
+
+export interface PracticeOptionsDto {
+  workingCurriculumId: string | null
+  practices: PracticeOptionDto[]
+  siblingGroups: { groupId: string; groupName: string }[]
+}
+
+export interface PracticePeriodFields {
+  curriculumComponentTermId: string
+  dateFrom: string
+  dateTo: string
+  mode: PracticeScheduleMode
+  daysOfWeek: number[]
+  slotFrom: number | null
+  slotTo: number | null
+  orderNumber: string | null
+  orderDate: string | null
+  notes: string | null
+}
+
+export interface CreatePracticePeriodsPayload extends PracticePeriodFields {
+  academicYear: string
+  groupIds: string[]
+}
+
+type PracticeWindow = Pick<
+  PracticePeriodDto,
+  'dateFrom' | 'dateTo' | 'mode' | 'daysOfWeek' | 'slotFrom' | 'slotTo'
+>
+
+/** ISO-день тижня дати `YYYY-MM-DD`: 1 = Пн … 7 = Нд. */
+function isoWeekdayOf(date: string): number {
+  const wd = new Date(`${date}T00:00:00Z`).getUTCDay()
+  return wd === 0 ? 7 : wd
+}
+
+/**
+ * Чи забирає практика дату (і пару). `slot = null` — день загалом: для
+ * «частини дня» він зайнятий, якщо входить в обрані дні. Дзеркало
+ * `practiceBlocks` бекенду (src/schedule/schedule-practice.ts).
+ */
+export function practiceBlocks(practice: PracticeWindow, date: string, slot: number | null): boolean {
+  if (date < practice.dateFrom || date > practice.dateTo) return false
+  const weekday = isoWeekdayOf(date)
+  if (practice.mode === 'FULL_TIME') return weekday <= 6
+  if (!practice.daysOfWeek.includes(weekday)) return false
+  if (practice.mode === 'WEEKDAYS' || slot === null) return true
+  return slot >= (practice.slotFrom ?? 1) && slot <= (practice.slotTo ?? Number.MAX_SAFE_INTEGER)
+}
+
+export function findPractice<T extends PracticeWindow>(
+  periods: readonly T[],
+  date: string,
+  slot: number | null,
+): T | undefined {
+  return periods.find((p) => practiceBlocks(p, date, slot))
+}
+
+const PRACTICE_DAY_SHORT = ['', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб']
+
+/** «02.11–27.11 · суцільно» / «… · ср» / «… · ср, пари 3–4». */
+export function describePractice(p: PracticePeriodDto): string {
+  const fmt = (iso: string) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}`
+  const range = `${fmt(p.dateFrom)}–${fmt(p.dateTo)}`
+  const days = p.daysOfWeek.map((d) => PRACTICE_DAY_SHORT[d]).join(', ')
+  if (p.mode === 'FULL_TIME') return `${range} · суцільно`
+  if (p.mode === 'WEEKDAYS') return `${range} · ${days}`
+  return `${range} · ${days}, пари ${p.slotFrom}–${p.slotTo}`
+}

@@ -1,18 +1,14 @@
 'use client'
 
+import { useState } from 'react'
+
 import { Preloader } from '@/components/preloader'
-import { Skeleton } from '@/components/ui/skeleton'
+import { useUser } from '@/store/auth.store'
 
-import { useMyGroups, useGroupStudents } from '../api'
-import { GroupStudentTable } from './GroupStudentTable'
-
-function pluralStudents(n: number): string {
-  const mod10 = n % 10
-  const mod100 = n % 100
-  if (mod10 === 1 && mod100 !== 11) return 'студент'
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'студенти'
-  return 'студентів'
-}
+import { useMyGroups } from '../api'
+import { currentMonthKey, type AttendancePeriod } from './attendance-ui'
+import { GroupsOverview } from './GroupsOverview'
+import { GroupView } from './GroupView'
 
 function StateMessage({ title, text }: { title: string; text: string }) {
   return (
@@ -23,42 +19,18 @@ function StateMessage({ title, text }: { title: string; text: string }) {
   )
 }
 
-function ParentInfoProgress({ filled, total }: { filled: number; total: number }) {
-  const pct = total > 0 ? Math.round((filled / total) * 100) : 0
-  return (
-    <div className="w-full space-y-2 sm:w-64">
-      <div className="flex items-baseline justify-between gap-4 text-sm">
-        <span className="text-muted-foreground">Дані батьків</span>
-        <span className="tabular-nums text-foreground">
-          {filled} <span className="text-muted-foreground">з {total}</span>
-        </span>
-      </div>
-      <div
-        className="h-1 overflow-hidden rounded-full bg-foreground/10"
-        role="progressbar"
-        aria-valuemin={0}
-        aria-valuemax={total}
-        aria-valuenow={filled}
-        aria-label="Заповнено дані батьків"
-      >
-        <div
-          className="h-full rounded-full bg-primary transition-[width] duration-300 ease-out"
-          style={{ width: `${pct}%` }}
-        />
-      </div>
-    </div>
-  )
-}
-
+/**
+ * «Моя група»: куратор одразу бачить свою групу; завідувач відділення — список
+ * груп закріплених спеціальностей із відвідуваністю, звідки переходить у групу.
+ */
 export function MyGroupClient() {
-  const { data: groups, isLoading: groupsLoading, isError } = useMyGroups()
+  const isDepartmentHead = useUser()?.role === 'HEAD_OF_DEPARTMENT'
+  // Період статистики спільний для списку груп і сторінки групи; за замовчуванням — поточний місяць.
+  const [period, setPeriod] = useState<AttendancePeriod>(currentMonthKey)
+  const { data: groups, isLoading, isError } = useMyGroups(true, period)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
 
-  // Only one group possible given @unique curatorId constraint
-  const group = groups?.[0]
-
-  const { data: detail, isLoading: detailLoading } = useGroupStudents(group?.id ?? '')
-
-  if (groupsLoading) return <Preloader />
+  if (isLoading) return <Preloader />
 
   if (isError) {
     return (
@@ -69,8 +41,13 @@ export function MyGroupClient() {
     )
   }
 
-  if (!groups || groups.length === 0 || !group) {
-    return (
+  if (!groups || groups.length === 0) {
+    return isDepartmentHead ? (
+      <StateMessage
+        title="Спеціальності не закріплено"
+        text="За вами ще не закріплено жодної спеціальності відділення. Зверніться до адміністратора"
+      />
+    ) : (
       <StateMessage
         title="Групу не призначено"
         text="Вас ще не призначено куратором жодної групи. Зверніться до адміністратора"
@@ -78,38 +55,31 @@ export function MyGroupClient() {
     )
   }
 
-  const filledCount = detail?.students.filter((s) => s.hasParentInfo).length ?? 0
+  // Одна група (куратор без відділення) — показуємо її одразу, без списку.
+  const [onlyGroup] = groups
+  if (groups.length === 1 && onlyGroup && !isDepartmentHead) {
+    return <GroupView group={onlyGroup} period={period} onPeriodChange={setPeriod} />
+  }
+
+  const selected = groups.find((g) => g.id === selectedId)
+  if (selected) {
+    return (
+      <GroupView
+        key={selected.id}
+        group={selected}
+        period={period}
+        onPeriodChange={setPeriod}
+        onBack={() => setSelectedId(null)}
+      />
+    )
+  }
 
   return (
-    <div className="space-y-6 p-6">
-      <header className="flex flex-wrap items-end justify-between gap-6">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-medium tracking-tight">{group.name}</h1>
-          <p className="text-sm text-muted-foreground">
-            {group.speciality ?? '—'} ·{' '}
-            <span className="tabular-nums">{group.studentCount}</span>{' '}
-            {pluralStudents(group.studentCount)}
-          </p>
-        </div>
-        {detail ? (
-          <ParentInfoProgress filled={filledCount} total={detail.students.length} />
-        ) : (
-          <Skeleton className="h-8 w-64" />
-        )}
-      </header>
-
-      {detailLoading || !detail ? (
-        <div className="space-y-4">
-          <Skeleton className="h-9 w-64" />
-          <Skeleton className="h-56 w-full" />
-        </div>
-      ) : (
-        <GroupStudentTable
-          groupId={detail.id}
-          groupName={detail.name}
-          students={detail.students}
-        />
-      )}
-    </div>
+    <GroupsOverview
+      groups={groups}
+      period={period}
+      onPeriodChange={setPeriod}
+      onSelect={setSelectedId}
+    />
   )
 }

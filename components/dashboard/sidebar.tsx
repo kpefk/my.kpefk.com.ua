@@ -81,6 +81,7 @@ const ALL_ROLES: readonly UserRole[] = [
 // бачить власні пари, тож без профілю викладача сторінка йому нічого не покаже.
 const ATTENDANCE_ROLES: readonly UserRole[] = [
 	'TEACHER',
+	'HEAD_OF_DEPARTMENT',
 	'DEPUTY_DIRECTOR',
 	'DIRECTOR',
 	'ADMINISTRATOR'
@@ -140,6 +141,14 @@ const NAV_ITEMS: NavItem[] = [
 		label: 'Відвідуваність',
 		roles: ATTENDANCE_ROLES,
 		personalAccessRequirement: 'TEACHER_PROFILE'
+	},
+	{
+		// Зведена таблиця «студенти × заняття»: викладач — свої дисципліни,
+		// куратор і завідувач — перегляд своїх груп, керівництво — будь-які.
+		href: '/journal',
+		icon: BookOpenCheck,
+		label: 'Журнал групи',
+		roles: ATTENDANCE_ROLES
 	},
 	{
 		href: '/my-group',
@@ -292,7 +301,9 @@ export function Sidebar({ collapsed }: SidebarProps) {
 	const pathname = usePathname()
 	const user = useUser()
 	const hasTeacherProfile = user?.teacher != null
-	const { data: groups = [] } = useMyGroups(hasTeacherProfile)
+	const { data: groups = [] } = useMyGroups(
+		hasTeacherProfile || user?.role === 'HEAD_OF_DEPARTMENT'
+	)
 	const { data: classroom } = useMyClassroom(hasTeacherProfile)
 	const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({})
 

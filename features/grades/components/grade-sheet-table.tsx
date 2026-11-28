@@ -1,5 +1,7 @@
 'use client'
 
+import Link from 'next/link'
+
 import { useState } from 'react'
 import { BookOpen, Download, Loader2, Pencil } from 'lucide-react'
 
@@ -21,10 +23,9 @@ import {
   downloadJournal,
   downloadVidomist,
   useGradeSheet,
-  useGradeWeightSettings,
   useRecordGradesBulk,
 } from '../api'
-import { computeSuggestedGrade, gradeRange, isCredit, nationalGradeBadgeVariant } from '../lib/grade-scale'
+import { gradeRange, isCredit, nationalGradeBadgeVariant } from '../lib/grade-scale'
 import type {
   GradeScale,
   GradeSheetStudentDto,
@@ -53,7 +54,6 @@ export function GradeSheetTable({
   subjectName,
 }: GradeSheetTableProps) {
   const { data: sheet, isLoading } = useGradeSheet(componentTermId, groupId, academicYear)
-  const { data: weights } = useGradeWeightSettings()
   const bulkMutation = useRecordGradesBulk()
 
   const [bulkMode, setBulkMode] = useState(false)
@@ -155,7 +155,7 @@ export function GradeSheetTable({
           </div>
         </div>
         <div className="flex gap-2">
-          {bulkMode ? (
+          {bulkMode && !sheet.inJournal ? (
             <>
               <Button variant="outline" size="sm" onClick={cancelBulk}>
                 Скасувати
@@ -199,14 +199,26 @@ export function GradeSheetTable({
                 )}
                 Журнал
               </Button>
-              <Button variant="outline" size="sm" onClick={() => setBulkMode(true)}>
-                <Pencil className="w-4 h-4 mr-1.5" />
-                Масове введення
-              </Button>
+              {!sheet.inJournal && (
+                <Button variant="outline" size="sm" onClick={() => setBulkMode(true)}>
+                  <Pencil className="w-4 h-4 mr-1.5" />
+                  Масове введення
+                </Button>
+              )}
             </>
           )}
         </div>
       </div>
+
+      {sheet.inJournal && (
+        <p className="rounded-lg border border-border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
+          Семестровий контроль цієї дисципліни ведеться в{' '}
+          <Link href="/journal" className="font-medium text-foreground underline-offset-4 hover:underline">
+            журналі групи
+          </Link>
+          : допуск, екзамен / залік, перескладання й закриття відомості — там. Тут лише перегляд.
+        </p>
+      )}
 
       {/* Table */}
       <div className="rounded-xl border">
@@ -246,29 +258,6 @@ export function GradeSheetTable({
                           placeholder={s.grade?.finalGrade?.toString() ?? `${min}–${max}`}
                           className="w-20 mx-auto text-center h-8"
                         />
-                        {weights && (() => {
-                          const raw = bulkGrades.get(s.studentId)
-                          if (!raw) return null
-                          const n = Number(raw)
-                          if (Number.isNaN(n)) return null
-                          const suggested = computeSuggestedGrade(
-                            s.currentAverage,
-                            n,
-                            weights,
-                            sheet.gradeScale,
-                          )
-                          if (suggested === n) return null
-                          return (
-                            <button
-                              type="button"
-                              onClick={() => setBulkGrade(s.studentId, String(suggested))}
-                              title={`За формулою (${weights.currentWeight}/${weights.examWeight}): ${suggested}`}
-                              className="text-[10px] text-primary hover:underline whitespace-nowrap"
-                            >
-                              Формула: {suggested}
-                            </button>
-                          )
-                        })()}
                       </div>
                     )
                   ) : s.grade?.finalGrade !== null && s.grade?.finalGrade !== undefined ? (
@@ -293,6 +282,7 @@ export function GradeSheetTable({
                 </TableCell>
                 {!bulkMode && (
                   <TableCell>
+                    {!sheet.inJournal && (
                     <Button
                       variant="ghost"
                       size="icon"
@@ -301,6 +291,7 @@ export function GradeSheetTable({
                     >
                       <Pencil className="w-3.5 h-3.5" />
                     </Button>
+                    )}
                   </TableCell>
                 )}
               </TableRow>

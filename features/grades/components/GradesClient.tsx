@@ -10,6 +10,8 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { MyJournal } from '@/features/attendance/components/my-journal'
 import { useUser } from '@/store/auth.store'
 
 import { useMyDisciplines } from '../api'
@@ -17,7 +19,6 @@ import type { TeacherDisciplineDto } from '../types'
 
 import { DisciplineSelector } from './discipline-selector'
 import { GradeSheetTable } from './grade-sheet-table'
-import { GradeWeightSettingsDialog } from './grade-weight-settings-dialog'
 import { StudentTranscript } from './student-transcript'
 
 const CURRENT_YEAR = new Date().getFullYear()
@@ -70,23 +71,34 @@ function StudentGradesView({ studentId }: { studentId: string }) {
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Оцінки</h1>
-          <p className="text-muted-foreground text-sm mt-0.5">Залікова книжка</p>
+          <p className="text-muted-foreground text-sm mt-0.5">
+            Поточні оцінки, атестації та семестрові результати
+          </p>
         </div>
         <YearSelect value={academicYear} onChange={setAcademicYear} />
       </div>
 
-      <StudentTranscript studentId={studentId} academicYear={academicYear} />
+      <Tabs defaultValue="journal">
+        <TabsList>
+          <TabsTrigger value="journal">Поточні оцінки</TabsTrigger>
+          <TabsTrigger value="transcript">Залікова книжка</TabsTrigger>
+        </TabsList>
+        <TabsContent value="journal" className="mt-4">
+          <MyJournal academicYear={academicYear} />
+        </TabsContent>
+        <TabsContent value="transcript" className="mt-4">
+          <StudentTranscript studentId={studentId} academicYear={academicYear} />
+        </TabsContent>
+      </Tabs>
     </div>
   )
 }
 
 function TeacherGradesView() {
-  const user = useUser()
   const [academicYear, setAcademicYear] = useState(defaultAcademicYear)
   const [selected, setSelected] = useState<TeacherDisciplineDto | null>(null)
 
   const { data: disciplines = [], isLoading } = useMyDisciplines(academicYear)
-  const canManageWeights = !!user && ELEVATED_ROLES.includes(user.role)
 
   function handleSelect(d: TeacherDisciplineDto) {
     setSelected(d)
@@ -102,7 +114,6 @@ function TeacherGradesView() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          {canManageWeights && <GradeWeightSettingsDialog />}
           <YearSelect value={academicYear} onChange={setAcademicYear} />
         </div>
       </div>

@@ -5,7 +5,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 import { useUpdateParentInfo } from '../api'
 import type { GroupStudentDto } from '../types'
+import type { AttendancePeriod } from './attendance-ui'
 import { ParentInfoForm } from './ParentInfoForm'
+import { StudentAttendanceTab } from './StudentAttendanceTab'
+
+export type StudentPanelTab = 'personal' | 'attendance' | 'parents' | 'notes'
 
 function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
@@ -21,9 +25,20 @@ interface StudentDetailPanelProps {
   groupId: string
   open: boolean
   onClose: () => void
+  /** Вкладка, з якої відкривається картка. */
+  initialTab?: StudentPanelTab
+  /** Період статистики відвідуваності: місяць або (null) увесь н. р. */
+  period: AttendancePeriod
 }
 
-export function StudentDetailPanel({ student, groupId, open, onClose }: StudentDetailPanelProps) {
+export function StudentDetailPanel({
+  student,
+  groupId,
+  open,
+  onClose,
+  initialTab = 'personal',
+  period,
+}: StudentDetailPanelProps) {
   const update = useUpdateParentInfo(groupId, student?.id ?? '')
 
   if (!student) return null
@@ -46,10 +61,11 @@ export function StudentDetailPanel({ student, groupId, open, onClose }: StudentD
         </SheetHeader>
 
         <div className="flex-1 overflow-y-auto px-6 py-5">
-          <Tabs defaultValue="personal">
+          <Tabs key={`${student.id}-${initialTab}`} defaultValue={initialTab}>
             <TabsList className="mb-5 w-full">
               <TabsTrigger value="personal" className="flex-1">Особисті дані</TabsTrigger>
-              <TabsTrigger value="parents" className="flex-1">Батьки / Опікуни</TabsTrigger>
+              <TabsTrigger value="attendance" className="flex-1">Відвідуваність</TabsTrigger>
+              <TabsTrigger value="parents" className="flex-1">Батьки</TabsTrigger>
               <TabsTrigger value="notes" className="flex-1">Нотатки</TabsTrigger>
             </TabsList>
 
@@ -60,6 +76,15 @@ export function StudentDetailPanel({ student, groupId, open, onClose }: StudentD
               <div className="col-span-2">
                 <InfoRow label="Корпоративна пошта" value={student.email} />
               </div>
+            </TabsContent>
+
+            <TabsContent value="attendance">
+              <StudentAttendanceTab
+                groupId={groupId}
+                studentId={student.id}
+                period={period}
+                enabled={open}
+              />
             </TabsContent>
 
             <TabsContent value="parents">

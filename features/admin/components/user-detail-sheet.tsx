@@ -51,6 +51,7 @@ import {
 } from '../api'
 import { canLinkTeacher, formatDate, getUserDisplayName, type AdminUserDto } from '../types'
 import { Combobox, toTeacherOptions } from './combobox'
+import { SupervisedSpecialtiesSection } from './supervised-specialties-section'
 
 function InfoSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -254,6 +255,11 @@ export function UserDetailSheet({ user, open, onClose }: UserDetailSheetProps) {
                 <InfoField label="Посада" value={user.teacher.positionName} span />
               </InfoSection>
             )
+          )}
+
+          {/* Спеціальності відділення — лише для завідувача (ключ скидає чернетку при зміні користувача) */}
+          {user.role === 'HEAD_OF_DEPARTMENT' && (
+            <SupervisedSpecialtiesSection key={user.id} user={user} />
           )}
 
           {/* Зміна ролі */}

@@ -18,6 +18,7 @@ import type {
   CopyWeekSource,
   CopySchedulePayload,
   CreateEntryPayload,
+  CreatePracticePeriodsPayload,
   CreateSubstitutionPayload,
   CrossScheduleEntryDto,
   DayScheduleDto,
@@ -29,6 +30,9 @@ import type {
   LessonType,
   MassReplacePayload,
   PlacementOptionsDto,
+  PracticeOptionsDto,
+  PracticePeriodDto,
+  PracticePeriodFields,
   PublishManyResultDto,
   ScheduleProgressDto,
   ScheduleDto,
@@ -64,6 +68,10 @@ export const scheduleKeys = {
   audit: (scheduleId: string) => [...scheduleKeys.all, 'audit', scheduleId] as const,
   progress: (groupId: string, academicYear: string, semesterNumber: number) =>
     [...scheduleKeys.all, 'progress', groupId, academicYear, semesterNumber] as const,
+  practicePeriods: (groupId: string, academicYear: string) =>
+    [...scheduleKeys.all, 'practice-periods', groupId, academicYear] as const,
+  practiceOptions: (groupId: string, academicYear: string) =>
+    [...scheduleKeys.all, 'practice-options', groupId, academicYear] as const,
 }
 
 // ─── Queries ──────────────────────────────────────────────────────────────────
@@ -642,6 +650,95 @@ export function useDeleteSubstitution() {
     onError: (err: unknown) => {
       const msg = err instanceof ApiError ? err.message : 'Помилка видалення заміни'
       toast.error(msg)
+    },
+  })
+}
+
+// ─── Practice periods (наказ МОН № 510) ─────────────────────────────────────────
+
+function practiceQuery(groupId: string, academicYear: string): string {
+  return `?groupId=${encodeURIComponent(groupId)}&academicYear=${encodeURIComponent(academicYear)}`
+}
+
+/** Періоди практики групи за навчальний рік (видно всім, хто бачить розклад). */
+export function usePracticePeriods(groupId: string, academicYear: string) {
+  return useQuery({
+    queryKey: scheduleKeys.practicePeriods(groupId, academicYear),
+    queryFn: () =>
+      apiGet<PracticePeriodDto[]>(
+        `${ENDPOINTS.SCHEDULE.PRACTICE_PERIODS}${practiceQuery(groupId, academicYear)}`,
+      ),
+    staleTime: 60_000,
+    enabled: groupId !== '' && academicYear !== '',
+  })
+}
+
+/** Практики з РНП групи + групи того самого РНП (лише для диспетчера). */
+export function usePracticeOptions(groupId: string, academicYear: string, enabled: boolean) {
+  return useQuery({
+    queryKey: scheduleKeys.practiceOptions(groupId, academicYear),
+    queryFn: () =>
+      apiGet<PracticeOptionsDto>(
+        `${ENDPOINTS.SCHEDULE.PRACTICE_OPTIONS}${practiceQuery(groupId, academicYear)}`,
+      ),
+    staleTime: 60_000,
+    enabled: enabled && groupId !== '' && academicYear !== '',
+  })
+}
+
+/**
+ * Практика змінює норму пар (тижні суцільної практики віднімаються) і те, які
+ * дні показує розклад, — тож після змін оновлюємо весь кеш розкладу.
+ */
+function invalidateAfterPractice(queryClient: ReturnType<typeof useQueryClient>) {
+  return queryClient.invalidateQueries({ queryKey: scheduleKeys.all })
+}
+
+export function useCreatePracticePeriods() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (data: CreatePracticePeriodsPayload) =>
+      apiPost<PracticePeriodDto[]>(ENDPOINTS.SCHEDULE.PRACTICE_PERIODS, data),
+    onSuccess: async (created) => {
+      await invalidateAfterPractice(queryClient)
+      toast.success(
+        created.length > 1
+          ? `Практику задано ${created.length} групам`
+          : 'Період практики збережено',
+      )
+    },
+    onError: (err: unknown) => {
+      toast.error(err instanceof ApiError ? err.message : 'Помилка збереження практики')
+    },
+  })
+}
+
+export function useUpdatePracticePeriod() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: PracticePeriodFields }) =>
+      apiPatch<PracticePeriodDto>(ENDPOINTS.SCHEDULE.PRACTICE_PERIOD(id), data),
+    onSuccess: async () => {
+      await invalidateAfterPractice(queryClient)
+      toast.success('Період практики оновлено')
+    },
+    onError: (err: unknown) => {
+      toast.error(err instanceof ApiError ? err.message : 'Помилка збереження практики')
+    },
+  })
+}
+
+export function useDeletePracticePeriod() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) =>
+      apiDelete<{ id: string }>(ENDPOINTS.SCHEDULE.PRACTICE_PERIOD(id)),
+    onSuccess: async () => {
+      await invalidateAfterPractice(queryClient)
+      toast.success('Період практики видалено')
+    },
+    onError: (err: unknown) => {
+      toast.error(err instanceof ApiError ? err.message : 'Помилка видалення практики')
     },
   })
 }

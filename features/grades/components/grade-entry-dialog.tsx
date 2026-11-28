@@ -15,9 +15,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 
-import { useGradeWeightSettings, useRecordGrade } from '../api'
+import { useRecordGrade } from '../api'
 import {
-  computeSuggestedGrade,
   gradeRange,
   isCredit,
   nationalGradeBadgeVariant,
@@ -57,7 +56,6 @@ export function GradeEntryDialog({
   const [isRetake, setIsRetake] = useState(false)
 
   const recordGrade = useRecordGrade()
-  const { data: weights } = useGradeWeightSettings()
   const credit = isCredit(controlForm)
   const { min, max } = gradeRange(gradeScale)
 
@@ -172,29 +170,6 @@ export function GradeEntryDialog({
                   Поточна успішність: <span className="font-medium">{student.currentAverage}</span>
                 </p>
               )}
-              {weights && student && gradeValue !== '' && !Number.isNaN(numericGrade) && (() => {
-                const suggested = computeSuggestedGrade(
-                  student.currentAverage,
-                  numericGrade,
-                  weights,
-                  gradeScale,
-                )
-                if (suggested === numericGrade) return null
-                return (
-                  <div className="flex items-center gap-2 text-xs">
-                    <span className="text-muted-foreground">
-                      За формулою ({weights.currentWeight}/{weights.examWeight}): {suggested}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setGradeValue(String(suggested))}
-                      className="text-primary hover:underline font-medium"
-                    >
-                      Застосувати
-                    </button>
-                  </div>
-                )
-              })()}
               {validNumeric && (
                 <div className="flex items-center gap-2 text-sm">
                   <span className="text-muted-foreground">Національна:</span>

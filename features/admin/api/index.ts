@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
-import { apiDelete, apiGet, apiPatch, apiPost } from '@/lib/api/client'
+import { apiDelete, apiGet, apiPatch, apiPost, apiPut } from '@/lib/api/client'
 import { ENDPOINTS } from '@/lib/api/endpoints'
 
 import type { AdminUserDto, CreateUserDto, UnlinkedStudentDto, UnlinkedTeacherDto, UpdateUserDto } from '../types'
@@ -85,6 +85,20 @@ export function useLinkTeacher() {
       queryClient.invalidateQueries({ queryKey: adminKeys.unlinkedTeachers() })
       queryClient.setQueryData(adminKeys.user(user.id), user)
       toast.success(teacherId ? 'Викладача прив’язано до акаунту' : 'Викладача відв’язано')
+    },
+  })
+}
+
+/** Повністю замінює набір спеціальностей, закріплених за завідувачем відділення. */
+export function useSetSupervisedSpecialties() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, specialtyIds }: { id: string; specialtyIds: string[] }) =>
+      apiPut<AdminUserDto>(ENDPOINTS.ADMIN.USER_SPECIALTIES(id), { specialtyIds }),
+    onSuccess: (user) => {
+      queryClient.invalidateQueries({ queryKey: adminKeys.users() })
+      queryClient.setQueryData(adminKeys.user(user.id), user)
+      toast.success('Спеціальності завідувача збережено')
     },
   })
 }
