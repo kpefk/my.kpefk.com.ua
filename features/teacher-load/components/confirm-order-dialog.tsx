@@ -71,7 +71,7 @@ export function ConfirmOrderDialog({
 
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!v) handleClose() }}>
-      <DialogContent className="max-w-sm">
+      <DialogContent className={cn('max-h-[90vh] flex flex-col', isDone && hasWarnings ? 'sm:max-w-2xl' : 'max-w-sm')}>
         <DialogHeader>
           <DialogTitle>Підтвердити педагогічне навантаження</DialogTitle>
           <DialogDescription>
@@ -83,20 +83,19 @@ export function ConfirmOrderDialog({
 
         {/* Warnings block — shown after confirmation if any */}
         {isDone && hasWarnings && (
-          <div className="flex flex-col gap-2">
+          <div className="flex min-h-0 flex-col gap-2">
             <div className="flex items-center gap-2 text-sm font-medium text-success">
               <CheckCircle2 className="w-4 h-4" />
-              Підтверджено {result.confirmed} рядків. Зверніть увагу:
+              Підтверджено {result.confirmed} рядків. Зверніть увагу ({result.warnings.length}):
             </div>
-            {result.warnings.map((w, i) => (
-              <div
-                key={i}
-                className="flex gap-2 rounded-md border border-warning/30 bg-warning-soft px-3 py-2.5"
-              >
-                <AlertTriangle className="h-4 w-4 shrink-0 text-warning mt-0.5" />
-                <p className="text-xs leading-relaxed text-warning">{w}</p>
-              </div>
-            ))}
+            <ul className="min-h-0 overflow-y-auto rounded-md border border-warning/30 bg-warning-soft divide-y divide-warning/20">
+              {result.warnings.map((w, i) => (
+                <li key={i} className="flex gap-2 px-3 py-2">
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-warning mt-0.5" />
+                  <p className="text-xs leading-relaxed text-warning whitespace-pre-line">{w}</p>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
 
