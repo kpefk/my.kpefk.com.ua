@@ -148,6 +148,11 @@ interface ComponentGroup {
   hasSubgroups: boolean
   /** 'none' | 'assigned' | 'mixed' — teacher state across all semesters */
   teacherState: 'none' | 'assigned' | 'mixed'
+  /**
+   * Лише місця комісії захисту кваліфікаційних робіт (DIPLOMA_COMMITTEE) —
+   * склад формується навесні, тож бекенд не блокує ними наказ (лише попереджає).
+   */
+  isCommitteeOnly: boolean
   subjects: SubjectAssignmentDto[]
   representativeSubject: SubjectAssignmentDto
 }
@@ -157,6 +162,10 @@ function getHoursForType(sa: SubjectAssignmentDto, type: LessonType): number {
   if (all.length === 0) return 0
   const regular = all.find((l) => l.subgroupNumber === null)
   return regular !== undefined ? regular.hours : (all[0]?.hours ?? 0)
+}
+
+function isCommitteeOnlySubject(sa: SubjectAssignmentDto): boolean {
+  return sa.lessons.length > 0 && sa.lessons.every((l) => l.lessonType === 'DIPLOMA_COMMITTEE')
 }
 
 function buildGroups(subjects: SubjectAssignmentDto[]): ComponentGroup[] {
@@ -201,15 +210,17 @@ function buildGroups(subjects: SubjectAssignmentDto[]): ComponentGroup[] {
       hoursByType,
       hasSubgroups,
       teacherState,
+      isCommitteeOnly: group.every(isCommitteeOnlySubject),
       subjects: group,
       representativeSubject: first,
     }
   })
 }
 
-/** Sort groups: by code (numeric) then by name. */
+/** Sort groups: комісії захисту — в кінці; далі за кодом (numeric), потім за назвою. */
 function sortGroups(groups: ComponentGroup[]): ComponentGroup[] {
   return [...groups].sort((a, b) => {
+    if (a.isCommitteeOnly !== b.isCommitteeOnly) return a.isCommitteeOnly ? 1 : -1
     const ca = a.componentCode ?? a.componentName
     const cb = b.componentCode ?? b.componentName
     return ca.localeCompare(cb, 'uk', { numeric: true })
@@ -622,7 +633,8 @@ function ComponentGroupRow({
   // блоці є контроли підгруп і режиму розподілу.
   const canExpand =
     group.subjects.length > 1 || isMixed || group.hasSubgroups || !isConfirmed
-  const isUnassigned = group.teacherState === 'none' && !isConfirmed
+  const isUnassigned =
+    group.teacherState === 'none' && !isConfirmed && !group.isCommitteeOnly
   const rep = group.representativeSubject
 
   const rowClass = cn(
@@ -660,6 +672,14 @@ function ComponentGroupRow({
           style={{ left: NAME_LEFT, minWidth: NAME_W }}
         >
           <span className="font-medium">{group.componentName}</span>
+          {group.isCommitteeOnly && (
+            <span
+              className="ml-1.5 text-[10px] text-muted-foreground"
+              title="Склад комісії формується навесні — не блокує підтвердження наказу"
+            >
+              комісія · не обовʼязково
+            </span>
+          )}
           {group.hasSubgroups && !expanded && (
             <span className="ml-1.5 text-[10px] text-violet-500 font-medium">пг</span>
           )}
@@ -735,7 +755,8 @@ function ComponentGroupRow({
       {expanded &&
         group.subjects.map((sa) => {
           const subgroupLessons = sa.lessons.filter((l) => l.subgroupNumber !== null)
-          const isSubUnassigned = sa.primaryTeacher === null && !isConfirmed
+          const isSubUnassigned =
+            sa.primaryTeacher === null && !isConfirmed && !isCommitteeOnlySubject(sa)
 
           return (
             <React.Fragment key={sa.id}>
@@ -920,8 +941,11 @@ export function AssignmentTable({
   const isDraft = assignments?.some((a) => a.status === 'DRAFT') ?? false
   const isConfirmed = (assignments?.length ?? 0) > 0 && !isDraft
 
-  // Count groups with no teacher assigned across all their semesters
-  const unassignedCount = groups.filter((g) => g.teacherState === 'none').length
+  // Count groups with no teacher assigned across all their semesters.
+  // Комісії захисту дипломів не рахуємо — як і бекенд (confirm лише попереджає про них).
+  const unassignedCount = groups.filter(
+    (g) => g.teacherState === 'none' && !g.isCommitteeOnly,
+  ).length
 
   const confirmedRecord = assignments?.find((a) => a.status === 'CONFIRMED')
 

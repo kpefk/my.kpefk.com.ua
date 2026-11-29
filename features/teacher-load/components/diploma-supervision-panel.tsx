@@ -37,7 +37,11 @@ function useDismissable(open: boolean, onClose: () => void) {
   return ref
 }
 
-const DIPLOMA_COMPONENT_TYPES = new Set(['DIPLOMA_PROJECT', 'QUALIFICATION_WORK_DEFENSE'])
+/** Пріоритет: керівника прив'язуємо до дипломного проєктування, захист — запасний варіант. */
+const DIPLOMA_COMPONENT_PRIORITY: Record<string, number> = {
+  DIPLOMA_PROJECT: 0,
+  QUALIFICATION_WORK_DEFENSE: 1,
+}
 
 // ─── Add supervisor/consultant cell ───────────────────────────────────────────
 
@@ -156,27 +160,32 @@ function AddAssigneeCell({
   )
 }
 
-// ─── Component term selector ──────────────────────────────────────────────────
+// ─── Diploma component term ───────────────────────────────────────────────────
 
-function useDiplomaComponentOptions(workingCurriculumId: string) {
+/**
+ * Керівника дипломної роботи призначають студенту один раз, тож вибір між
+ * «Дипломним проєктуванням» і «Захистом кваліфікаційної роботи» зайвий —
+ * беремо дипломне проєктування (останній семестр), а за його відсутності — захист.
+ */
+function useDiplomaComponentTermId(workingCurriculumId: string): string | null {
   const { data: wc } = useWorkingCurriculum(workingCurriculumId || null)
-  const options = (wc?.componentTerms ?? [])
-    .filter((t) => DIPLOMA_COMPONENT_TYPES.has(t.componentTerm.component.componentType))
-    .map((t) => ({
-      componentTermId: t.componentTerm.id,
-      label: `${t.componentTerm.component.name} · ${t.componentTerm.semesterNumber} сем.`,
-    }))
-  return options
+  const candidates = (wc?.componentTerms ?? [])
+    .map((t) => t.componentTerm)
+    .filter((ct) => ct.component.componentType in DIPLOMA_COMPONENT_PRIORITY)
+    .sort(
+      (a, b) =>
+        DIPLOMA_COMPONENT_PRIORITY[a.component.componentType]! -
+          DIPLOMA_COMPONENT_PRIORITY[b.component.componentType]! ||
+        b.semesterNumber - a.semesterNumber,
+    )
+  return candidates[0]?.id ?? null
 }
 
 // ─── Main panel ───────────────────────────────────────────────────────────────
 
 export function DiplomaSupervisionPanel({ workingCurriculumId }: { workingCurriculumId: string }) {
-  const options = useDiplomaComponentOptions(workingCurriculumId)
-  const [selectedTermId, setSelectedTermId] = useState<string>('')
-  const effectiveTermId = options.some((o) => o.componentTermId === selectedTermId)
-    ? selectedTermId
-    : (options[0]?.componentTermId ?? '')
+  const componentTermId = useDiplomaComponentTermId(workingCurriculumId)
+  const effectiveTermId = componentTermId ?? ''
 
   const { data: rows, isLoading, error } = useDiplomaSupervisionAssignments(
     workingCurriculumId,
@@ -184,7 +193,7 @@ export function DiplomaSupervisionPanel({ workingCurriculumId }: { workingCurric
   )
   const unassign = useUnassignDiplomaSupervisor()
 
-  if (options.length === 0) {
+  if (componentTermId === null) {
     return (
       <div className="flex flex-col items-center justify-center py-16 gap-2 text-center text-muted-foreground">
         <p className="text-sm">У цьому плані немає компонентів дипломного проєктування</p>
@@ -194,23 +203,6 @@ export function DiplomaSupervisionPanel({ workingCurriculumId }: { workingCurric
 
   return (
     <div className="flex flex-col gap-0">
-      {options.length > 1 && (
-        <div className="flex items-center gap-2 px-3 py-2 border-b border-border bg-muted/30">
-          <label className="text-xs font-medium text-muted-foreground">Компонент:</label>
-          <select
-            value={effectiveTermId}
-            onChange={(e) => setSelectedTermId(e.target.value)}
-            className="h-7 text-xs rounded-md border border-border bg-background px-2 pr-6 cursor-pointer"
-          >
-            {options.map((o) => (
-              <option key={o.componentTermId} value={o.componentTermId}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
-
       {isLoading && (
         <div className="flex flex-col gap-2 p-4">
           {Array.from({ length: 6 }).map((_, i) => (

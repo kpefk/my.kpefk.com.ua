@@ -1,6 +1,6 @@
 'use client'
 
-import { AlertTriangle, Clock, Users } from 'lucide-react'
+import { Clock, Users } from 'lucide-react'
 
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
@@ -90,7 +90,6 @@ function ColNumbers() {
 
 function TeacherBlock({ entry }: { entry: TeacherLoadEntryDto }) {
   const { teacher, summary, components } = entry
-  const hasWarnings = summary.warnings.length > 0
 
   const teacherLabel =
     teacher !== null ? teacherFullName(teacher) : 'Без призначеного викладача'
@@ -130,53 +129,23 @@ function TeacherBlock({ entry }: { entry: TeacherLoadEntryDto }) {
               )}
             </div>
 
+            {/* Лише години цього плану. Річні норми на викладача (720 год × ставка,
+                ≤5 дисциплін) тут не перевіряємо: план охоплює одну групу/потік,
+                а не все навантаження викладача — це вкладка «Усі викладачі». */}
             <div className="flex items-center gap-3 text-[10px] text-muted-foreground shrink-0">
               <span
-                className={cn(
-                  'flex items-center gap-1 font-medium',
-                  summary.teachingHoursExceeded
-                    ? 'text-destructive'
-                    : 'text-foreground/70',
-                )}
-                title={
-                  summary.teachingHoursExceeded
-                    ? `Перевищено ліміт ${summary.teachingHoursLimit} год/рік (Ст. 60 №2745-VIII)`
-                    : `Навчальне навантаження (ліміт: ${summary.teachingHoursLimit} год)`
-                }
+                className="flex items-center gap-1 font-medium text-foreground/70"
+                title="Години викладача в цьому робочому плані. Річний ліміт — у вкладці «Усі викладачі»."
               >
-                {summary.teachingHoursExceeded && <AlertTriangle className="w-3 h-3" />}
                 <Clock className="w-3 h-3" />
-                {summary.totalTeachingHours} / {summary.teachingHoursLimit} год
+                {summary.totalTeachingHours} год у плані
               </span>
-              <span className="flex items-center gap-1" title="Кількість дисциплін">
+              <span className="flex items-center gap-1" title="Кількість освітніх компонентів у цьому плані">
                 <Users className="w-3 h-3" />
-                {summary.disciplineCount} дисц.
+                {summary.disciplineCount} ОК
               </span>
-              {hasWarnings && !summary.teachingHoursExceeded && (
-                <span
-                  className="flex items-center gap-1 text-warning font-medium"
-                  title={summary.warnings.join('\n')}
-                >
-                  <AlertTriangle className="w-3 h-3" />
-                  {summary.warnings.length} попередж.
-                </span>
-              )}
             </div>
           </div>
-
-          {hasWarnings && (
-            <ul className="mt-0.5 space-y-0.5">
-              {summary.warnings.map((w) => (
-                <li
-                  key={w}
-                  className="flex items-center gap-1 text-[10px] text-warning"
-                >
-                  <AlertTriangle className="w-2.5 h-2.5 shrink-0" />
-                  {w}
-                </li>
-              ))}
-            </ul>
-          )}
         </td>
       </tr>
 
