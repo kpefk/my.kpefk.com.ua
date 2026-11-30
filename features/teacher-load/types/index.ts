@@ -38,6 +38,10 @@ export interface TotalHoursDto {
    * (вкладка «Керівництво дипломними»).
    */
   diplomaCommittee: number
+  /** Перевірка (захист) курсових робіт — 0.33 год/здобувача кожному з двох викладачів. */
+  courseWorkDefense: number
+  /** Нормоконтроль дипломних робіт — 1 год/здобувача. */
+  normControl: number
   subtotal: number
 }
 
@@ -144,6 +148,10 @@ export type LessonType =
   | 'COURSE_WORK_SUPERVISION'
   | 'DIPLOMA_COMMITTEE'
   | 'PRE_CONTROL_CONSULTATION'
+  | 'ATTESTATION_COMMITTEE'
+  | 'ATTESTATION_CONSULTATION'
+  | 'COURSE_WORK_DEFENSE'
+  | 'NORM_CONTROL'
 export type LoadStatus = 'DRAFT' | 'CONFIRMED'
 export type LoadDistributionMode = 'STREAM' | 'PER_GROUP'
 
@@ -160,6 +168,10 @@ export const LESSON_TYPE_LABELS: Record<LessonType, string> = {
   COURSE_WORK_SUPERVISION: 'Керівництво курсовою/проєктом',
   DIPLOMA_COMMITTEE:       'Комісія захисту дипломних робіт',
   PRE_CONTROL_CONSULTATION: 'Консультації перед контролем',
+  ATTESTATION_COMMITTEE:   'Комісія атестації',
+  ATTESTATION_CONSULTATION: 'Консультації перед атестацією',
+  COURSE_WORK_DEFENSE:     'Перевірка курсових робіт',
+  NORM_CONTROL:            'Нормоконтроль',
 }
 
 // ─── Diploma supervision (п.20 Наказу №686) ──────────────────────────────────

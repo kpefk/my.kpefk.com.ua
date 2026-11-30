@@ -1,14 +1,17 @@
 'use client'
 
-import { BookOpenCheck, TriangleAlert } from 'lucide-react'
+import { useState } from 'react'
+import { BookOpenCheck, ChevronRight, TriangleAlert } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import { useUser } from '@/store/auth.store'
 
 import { useMyTeacherLoad } from '../api'
+import { MyTeacherLoadDetailsSheet } from './my-teacher-load-details-sheet'
 
 /** Поточний навчальний рік: вересень+ → year-(year+1), інакше (year-1)-year. */
 function currentAcademicYear(): string {
@@ -53,6 +56,7 @@ export function MyTeacherLoadCard() {
 }
 
 function MyLoadBody({ data }: { data: NonNullable<ReturnType<typeof useMyTeacherLoad>['data']> }) {
+  const [detailsOpen, setDetailsOpen] = useState(false)
   const pct =
     data.teachingHoursLimit > 0
       ? Math.min(100, Math.round((data.totalTeachingHours / data.teachingHoursLimit) * 100))
@@ -108,6 +112,18 @@ function MyLoadBody({ data }: { data: NonNullable<ReturnType<typeof useMyTeacher
           </li>
         ))}
       </ul>
+
+      <Button
+        variant="outline"
+        size="sm"
+        className="w-full justify-between"
+        onClick={() => setDetailsOpen(true)}
+      >
+        Детальніше
+        <ChevronRight className="h-4 w-4" />
+      </Button>
+
+      <MyTeacherLoadDetailsSheet data={data} open={detailsOpen} onOpenChange={setDetailsOpen} />
     </div>
   )
 }

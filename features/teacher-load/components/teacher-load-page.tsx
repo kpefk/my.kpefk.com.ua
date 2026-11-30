@@ -98,10 +98,7 @@ export function TeacherLoadPage() {
       {/* ── Header ── */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
-            <BookOpenCheck className="w-6 h-6 text-primary" />
-            Педагогічне навантаження
-          </h1>
+          <h1 className="text-2xl font-medium tracking-tight">Педагогічне навантаження</h1>
           <p className="text-muted-foreground text-sm mt-0.5">
             Розподіл годин по викладачах на підставі робочого навчального плану
           </p>

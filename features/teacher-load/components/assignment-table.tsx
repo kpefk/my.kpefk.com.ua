@@ -86,6 +86,8 @@ const LESSON_COLS: { type: LessonType; label: string; title: string }[] = [
   { type: 'PRACTICE_SUPERVISION',    label: 'Практика', title: 'Керівництво практикою (Наказ МОН №686, п.17/18)' },
   { type: 'COURSE_WORK_SUPERVISION', label: 'Курс.',    title: 'Керівництво курсовою роботою/проєктом (Наказ МОН №686, п.13)' },
   { type: 'DIPLOMA_COMMITTEE',       label: 'Комісія',  title: 'Комісія захисту дипломних робіт (Наказ МОН №686, п.20)' },
+  { type: 'COURSE_WORK_DEFENSE',     label: 'Перев. КР', title: 'Перевірка курсових робіт — 0.33 год/здобувача кожному з двох викладачів' },
+  { type: 'NORM_CONTROL',            label: 'Нормоконтр.', title: 'Нормоконтроль дипломних робіт — 1 год/здобувача' },
   { type: 'PRE_CONTROL_CONSULTATION', label: 'Консульт.', title: 'Консультації перед семестровим контролем (Наказ МОН №686, п.10)' },
 ]
 
@@ -149,8 +151,8 @@ interface ComponentGroup {
   /** 'none' | 'assigned' | 'mixed' — teacher state across all semesters */
   teacherState: 'none' | 'assigned' | 'mixed'
   /**
-   * Лише місця комісії захисту кваліфікаційних робіт (DIPLOMA_COMMITTEE) —
-   * склад формується навесні, тож бекенд не блокує ними наказ (лише попереджає).
+   * Лише необовʼязкові записи (комісія захисту диплома, друга перевірка КР,
+   * нормоконтроль) — бекенд не блокує ними наказ, лише попереджає.
    */
   isCommitteeOnly: boolean
   subjects: SubjectAssignmentDto[]
@@ -164,8 +166,26 @@ function getHoursForType(sa: SubjectAssignmentDto, type: LessonType): number {
   return regular !== undefined ? regular.hours : (all[0]?.hours ?? 0)
 }
 
+/** Види, якими бекенд не блокує наказ (дзеркало OPTIONAL_LESSON_TYPES). */
+const OPTIONAL_LESSON_TYPES: ReadonlySet<LessonType> = new Set<LessonType>([
+  'DIPLOMA_COMMITTEE',
+  'COURSE_WORK_DEFENSE',
+  'NORM_CONTROL',
+])
+
 function isCommitteeOnlySubject(sa: SubjectAssignmentDto): boolean {
-  return sa.lessons.length > 0 && sa.lessons.every((l) => l.lessonType === 'DIPLOMA_COMMITTEE')
+  return sa.lessons.length > 0 && sa.lessons.every((l) => OPTIONAL_LESSON_TYPES.has(l.lessonType))
+}
+
+/** Підпис окремого необовʼязкового запису в розгорнутому рядку. */
+function optionalSubjectLabel(sa: SubjectAssignmentDto): string | null {
+  if (!isCommitteeOnlySubject(sa)) return null
+  const types = new Set(sa.lessons.map((l) => l.lessonType))
+  if (types.size !== 1) return null
+  if (types.has('COURSE_WORK_DEFENSE')) return 'друга перевірка КР'
+  if (types.has('NORM_CONTROL')) return 'нормоконтроль'
+  if (types.has('DIPLOMA_COMMITTEE')) return 'комісія'
+  return null
 }
 
 function buildGroups(subjects: SubjectAssignmentDto[]): ComponentGroup[] {
@@ -194,7 +214,11 @@ function buildGroups(subjects: SubjectAssignmentDto[]): ComponentGroup[] {
 
     const hasSubgroups = group.some((sa) => sa.lessons.some((l) => l.subgroupNumber !== null))
 
-    const primaryIds = [...new Set(group.map((sa) => sa.primaryTeacher?.id ?? null))]
+    // Необовʼязкові записи (друга перевірка КР, нормоконтроль) мають окремого
+    // викладача — стан основного викладача рахуємо без них.
+    const required = group.filter((sa) => !isCommitteeOnlySubject(sa))
+    const stateSubjects = required.length > 0 ? required : group
+    const primaryIds = [...new Set(stateSubjects.map((sa) => sa.primaryTeacher?.id ?? null))]
     const teacherState: ComponentGroup['teacherState'] =
       primaryIds.length === 1
         ? primaryIds[0] === null ? 'none' : 'assigned'
@@ -212,7 +236,7 @@ function buildGroups(subjects: SubjectAssignmentDto[]): ComponentGroup[] {
       teacherState,
       isCommitteeOnly: group.every(isCommitteeOnlySubject),
       subjects: group,
-      representativeSubject: first,
+      representativeSubject: required[0] ?? first,
     }
   })
 }
@@ -675,9 +699,9 @@ function ComponentGroupRow({
           {group.isCommitteeOnly && (
             <span
               className="ml-1.5 text-[10px] text-muted-foreground"
-              title="Склад комісії формується навесні — не блокує підтвердження наказу"
+              title="Комісію, другу перевірку КР і нормоконтроль можна призначити пізніше — не блокує підтвердження наказу"
             >
-              комісія · не обовʼязково
+              не обовʼязково
             </span>
           )}
           {group.hasSubgroups && !expanded && (
@@ -797,6 +821,11 @@ function ComponentGroupRow({
                   style={{ left: NAME_LEFT, minWidth: NAME_W }}
                 >
                   └ {sa.semesterNumber} семестр
+                  {optionalSubjectLabel(sa) !== null && (
+                    <span className="ml-1.5 text-[10px] text-muted-foreground">
+                      · {optionalSubjectLabel(sa)}
+                    </span>
+                  )}
                   {sa.groupName !== null && (
                     <span className="ml-1.5 text-[10px] text-info">
                       {sa.groupName}

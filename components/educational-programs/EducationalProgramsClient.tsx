@@ -35,7 +35,7 @@ export function EducationalProgramsClient() {
     <div className="flex flex-col gap-6 p-4 sm:p-6">
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Освітні програми (ОПП)</h1>
+          <h1 className="text-2xl font-medium tracking-tight">Освітні програми (ОПП)</h1>
           <p className="text-muted-foreground text-sm mt-0.5">
             {isLoading ? 'Завантаження...' : `${filtered.length} з ${programs.length} програм`}
           </p>

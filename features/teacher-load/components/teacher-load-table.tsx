@@ -74,7 +74,7 @@ function ColNumbers() {
   // This row only needs cells for columns 6-19 (14 cells).
   return (
     <tr>
-      {Array.from({ length: 15 }, (_, i) => (
+      {Array.from({ length: 17 }, (_, i) => (
         <td
           key={i + 6}
           className="py-0.5 text-center text-[9px] font-mono text-muted-foreground/50 border-b border-border bg-card"
@@ -108,7 +108,7 @@ function TeacherBlock({ entry }: { entry: TeacherLoadEntryDto }) {
       {/* ── Teacher header ── */}
       <tr>
         <td
-          colSpan={20}
+          colSpan={22}
           className={cn(
             'px-3 py-1.5 border-b border-border',
             'bg-info-soft/40',
@@ -201,6 +201,8 @@ function TeacherBlock({ entry }: { entry: TeacherLoadEntryDto }) {
             <TD className="text-center">{fmtDec(tot.practiceSupervision)}</TD>
             <TD className="text-center">{fmtDec(tot.courseWorkSupervision)}</TD>
             <TD className="text-center">{fmtDec(tot.diplomaCommittee)}</TD>
+            <TD className="text-center">{fmtDec(tot.courseWorkDefense)}</TD>
+            <TD className="text-center">{fmtDec(tot.normControl)}</TD>
 
             {/* Разом — highlighted */}
             <TD
@@ -310,7 +312,7 @@ export function TeacherLoadTable({ workingCurriculumId }: { workingCurriculumId:
             <TH colSpan={5} className="text-center border-x border-border/50 border-b-0">
               Годин на 1 групу
             </TH>
-            <TH colSpan={10} className="text-center border-b-0">
+            <TH colSpan={12} className="text-center border-b-0">
               Разом годин (навантаження)
             </TH>
           </tr>
@@ -351,6 +353,16 @@ export function TeacherLoadTable({ workingCurriculumId }: { workingCurriculumId:
                 Комісія (захист)
               </span>
             </TH>
+            <TH className="text-center [writing-mode:vertical-rl] rotate-180 w-8">
+              <span title="Перевірка курсових робіт — 0.33 год/здобувача кожному з двох викладачів" className="cursor-default">
+                Перев. КР
+              </span>
+            </TH>
+            <TH className="text-center [writing-mode:vertical-rl] rotate-180 w-8">
+              <span title="Нормоконтроль дипломних робіт — 1 год/здобувача" className="cursor-default">
+                Нормоконтр.
+              </span>
+            </TH>
             <TH className="text-center [writing-mode:vertical-rl] rotate-180 w-10 font-bold text-foreground">
               Разом
             </TH>
@@ -370,7 +382,7 @@ export function TeacherLoadTable({ workingCurriculumId }: { workingCurriculumId:
         <tfoot>
           <tr className="bg-muted/40">
             <TD
-              colSpan={19}
+              colSpan={21}
               className="font-semibold text-right pr-3 border-t-2 border-border"
             >
               Загальне навантаження

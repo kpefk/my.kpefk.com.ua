@@ -85,10 +85,7 @@ function RatingView() {
   return (
     <div className="flex flex-col gap-6 p-4 sm:p-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
-          <Trophy className="w-6 h-6 text-primary" />
-          Рейтинг успішності
-        </h1>
+        <h1 className="text-2xl font-medium tracking-tight">Рейтинг успішності</h1>
         <p className="text-muted-foreground text-sm mt-0.5">
           Для призначення академічних стипендій (ранжуються лише бюджетники)
         </p>
