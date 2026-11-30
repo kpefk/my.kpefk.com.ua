@@ -213,6 +213,10 @@ export interface DiplomaQuotaRowDto {
   rate: number
   academicYear: string
   maxSupervisions: number
+  /** Планові години в річне навантаження: з тарифікації або квота × 16. */
+  plannedHours: number
+  /** true — години взято з тарифікації (керівництво + загальне + консультування). */
+  plannedHoursFromTariff: boolean
   /** Скільки студентів реально вже призначено цьому викладачу роллю SUPERVISOR. */
   assignedCount: number
   notes: string | null
@@ -386,7 +390,14 @@ export interface TariffPreviewRow {
   subjectName: string
   groupTokens: string[]
   studyForm: string | null
-  hours: { auditory: number; practical: number; lab: number; total: number }
+  hours: {
+    auditory: number
+    practical: number
+    lab: number
+    courseWorkConsultation: number
+    courseWorkCheck: number
+    total: number
+  }
   status: TariffMatchStatus
   role: TariffTeacherRole
   matchedTeacherId: string | null
@@ -431,8 +442,16 @@ export interface TariffDiplomaPlan {
   teacherName: string
   sourceRows: number[]
   supervision: {
+    /** Години рядків «Керівник кваліфікаційної роботи». */
     hours: number
-    /** ceil(години / 16): «до 16 год на студента» (Наказ МОН №686, п.20). */
+    /** «Загальне керівництво ДП». */
+    generalHours: number
+    /** Консультування ДП (напр. економічна частина). */
+    consultationHours: number
+    /** Планові години в річне навантаження: керівництво + загальне + консультування. */
+    plannedHours: number
+    currentPlannedHours: number | null
+    /** ceil(години керівника / 16) (Наказ МОН №686, п.20); 0 — лише консультант. */
     proposedQuota: number
     currentQuota: number | null
     assignedCount: number
@@ -481,6 +500,7 @@ export interface TeacherLoadImportCommitPayload {
   diplomaPlans?: {
     teacherId: string
     maxSupervisions?: number
+    plannedHours?: number
     reviewHours?: number
     sourceRows: number[]
   }[]

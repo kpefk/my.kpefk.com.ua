@@ -221,6 +221,9 @@ export function DiplomaQuotaPanel({ academicYear }: { academicYear: string }) {
                 <th className="px-3 py-1.5 text-center text-xs font-medium text-muted-foreground border-b border-border bg-card">
                   Призначено факт.
                 </th>
+                <th className="px-3 py-1.5 text-center text-xs font-medium text-muted-foreground border-b border-border bg-card">
+                  План, год
+                </th>
                 <th className="px-3 py-1.5 w-8 border-b border-border bg-card" />
               </tr>
             </thead>
@@ -246,6 +249,19 @@ export function DiplomaQuotaPanel({ academicYear }: { academicYear: string }) {
                         />
                       )}
                     </td>
+                    <td
+                      className="px-3 py-1.5 text-xs border-b border-border/50 text-center tabular-nums"
+                      title={
+                        row.plannedHoursFromTariff
+                          ? 'З тарифікації: керівництво + загальне керівництво ДП + консультування'
+                          : 'Квота × 16 год'
+                      }
+                    >
+                      {Math.round(row.plannedHours * 100) / 100}
+                      {row.plannedHoursFromTariff && (
+                        <span className="ml-1 text-[10px] text-muted-foreground">тариф.</span>
+                      )}
+                    </td>
                     <td className="px-3 py-1.5 border-b border-border/50 text-center">
                       <button
                         type="button"
@@ -261,7 +277,7 @@ export function DiplomaQuotaPanel({ academicYear }: { academicYear: string }) {
               })}
               {(rows ?? []).length === 0 && (
                 <tr>
-                  <td colSpan={4} className="px-3 py-6 text-center text-muted-foreground">
+                  <td colSpan={5} className="px-3 py-6 text-center text-muted-foreground">
                     Квоти на {academicYear} ще не встановлено
                   </td>
                 </tr>

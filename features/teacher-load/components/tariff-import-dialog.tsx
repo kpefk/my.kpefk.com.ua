@@ -282,13 +282,15 @@ function buildPayload(
 		}))
 	const diploma: NonNullable<TeacherLoadImportCommitPayload['diplomaPlans']> = []
 	for (const p of diplomaPlans) {
-		const maxSupervisions =
-			p.supervision && sel.quotas.has(p.teacherId) ? p.supervision.proposedQuota : undefined
+		const takeSupervision = p.supervision !== null && sel.quotas.has(p.teacherId)
+		const maxSupervisions = takeSupervision ? p.supervision?.proposedQuota : undefined
+		const plannedHours = takeSupervision ? p.supervision?.plannedHours : undefined
 		const reviewHours = p.review && sel.reviews.has(p.teacherId) ? p.review.hours : undefined
 		if (maxSupervisions === undefined && reviewHours === undefined) continue
 		diploma.push({
 			teacherId: p.teacherId,
 			maxSupervisions,
+			plannedHours,
 			reviewHours,
 			sourceRows: p.sourceRows
 		})
@@ -927,23 +929,23 @@ function DiplomaTab({
 		<div className='flex min-h-0 flex-1 flex-col gap-3'>
 			<p className='text-muted-foreground text-xs'>
 				До 16 год на студента керівнику й консультантам разом, до 2 год рецензенту, до 8
-				робіт на керівника (Наказ МОН №686, п.20). Квота = години керівництва ÷ 16 з
-				округленням угору. Комісію система рахує сама з РНП, консультації входять у спільні
-				16 год.
+				робіт на керівника (Наказ МОН №686, п.20). У річне навантаження йдуть години як у
+				тарифікації: керівництво + загальне керівництво ДП + консультування. Кількість робіт =
+				години керівника ÷ 16 з округленням угору. Комісію система рахує сама з РНП.
 			</p>
 			<div className='border-border min-h-0 flex-1 overflow-auto rounded-2xl border'>
 				<table className='w-full text-sm'>
 					<thead className='bg-muted/95 text-muted-foreground sticky top-0 z-10 text-xs backdrop-blur'>
 						<tr className='text-left'>
 							<th className='px-3 py-1.5'>Викладач</th>
-							<th className='px-3 py-1.5'>Квота керівника</th>
+							<th className='px-3 py-1.5'>Керівництво (план)</th>
 							<th className='px-3 py-1.5'>Рецензування</th>
 							<th className='px-3 py-1.5 text-right' title='Рахується системою з РНП'>
 								Комісія
 							</th>
 							<th
 								className='px-3 py-1.5 text-right'
-								title='Частина спільних 16 год на студента'
+								title='Входить у планові години керівництва'
 							>
 								Консультації
 							</th>
@@ -981,17 +983,31 @@ function DiplomaTab({
 												/>
 												<span>
 													<span className='font-mono'>
-														{supervision.proposedQuota}
+														{fmtHours(supervision.plannedHours)}
 													</span>{' '}
-													робіт
+													год
 													<span className='text-muted-foreground text-xs'>
 														{' '}
-														· {fmtHours(supervision.hours)} год
+														· {supervision.proposedQuota} робіт
 													</span>
+													{(supervision.generalHours > 0 ||
+														supervision.consultationHours > 0) && (
+														<span className='text-muted-foreground block text-xs'>
+															керівник {fmtHours(supervision.hours)}
+															{supervision.generalHours > 0 &&
+																` + загальне ${fmtHours(supervision.generalHours)}`}
+															{supervision.consultationHours > 0 &&
+																` + консультування ${fmtHours(supervision.consultationHours)}`}
+														</span>
+													)}
 													<span className='text-muted-foreground block text-xs'>
 														{CHANGE_LABEL[supervision.change]}
 														{supervision.currentQuota !== null &&
-															` (зараз ${supervision.currentQuota})`}
+															` (зараз ${supervision.currentQuota} робіт${
+																supervision.currentPlannedHours !== null
+																	? `, ${fmtHours(supervision.currentPlannedHours)} год`
+																	: ''
+															})`}
 													</span>
 												</span>
 											</label>
