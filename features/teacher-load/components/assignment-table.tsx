@@ -188,6 +188,10 @@ function optionalSubjectLabel(sa: SubjectAssignmentDto): string | null {
   return null
 }
 
+function round2(value: number): number {
+  return Math.round(value * 100) / 100
+}
+
 function buildGroups(subjects: SubjectAssignmentDto[]): ComponentGroup[] {
   const order: string[] = []
   const map = new Map<string, SubjectAssignmentDto[]>()
@@ -204,11 +208,12 @@ function buildGroups(subjects: SubjectAssignmentDto[]): ComponentGroup[] {
     const group = map.get(componentId)!
     const first = group[0]!
     const semesters = group.map((sa) => sa.semesterNumber).sort((a, b) => a - b)
-    const totalHours = group.reduce((s, sa) => s + sa.totalHours, 0)
+    // Години дробові (0.33/студ.) — суми до сотих, без похибки плаваючої точки.
+    const totalHours = round2(group.reduce((s, sa) => s + sa.totalHours, 0))
 
     const hoursByType: Partial<Record<LessonType, number>> = {}
     for (const col of LESSON_COLS) {
-      const sum = group.reduce((s, sa) => s + getHoursForType(sa, col.type), 0)
+      const sum = round2(group.reduce((s, sa) => s + getHoursForType(sa, col.type), 0))
       if (sum > 0) hoursByType[col.type] = sum
     }
 

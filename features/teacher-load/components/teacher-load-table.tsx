@@ -57,7 +57,7 @@ const DASH = <span className="text-muted-foreground/30">—</span>
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function fmt(v: number): React.ReactNode {
-  return v === 0 ? DASH : <span className="font-mono">{v}</span>
+  return v === 0 ? DASH : <span className="font-mono">{Math.round(v * 100) / 100}</span>
 }
 
 /** Форматує дробові години (заліки/екзамени/контрольні) з округленням до 1 знаку. */
