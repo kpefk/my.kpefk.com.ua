@@ -274,6 +274,7 @@ function buildPayload(
 			practicePerGroup: p.practicePerGroup,
 			subgroupCount: p.subgroupCount,
 			streamTeacherId: p.streamTeacher?.teacherId,
+			streamByGroupTeacherIds: p.streamByGroup?.map(t => t.teacherId),
 			groups: p.groups.map(g => ({
 				groupId: g.groupId,
 				teacherIds: g.teachers.map(t => t.teacherId)
@@ -1272,7 +1273,8 @@ function SplitPlanBlock({
 	checked: boolean
 	onToggle: (checked: boolean) => void
 }) {
-	const multi = plan.subgroupCount > 1
+	// Потік за групами — частини потоку відповідають групам, не підгрупам групи.
+	const multi = plan.subgroupCount > 1 && plan.streamByGroup === null
 	return (
 		<div className='border-border bg-background/60 space-y-1 rounded-md border p-2 text-xs'>
 			<label className='flex items-center gap-2 font-medium'>
@@ -1318,6 +1320,9 @@ function SplitPlanBlock({
 				))}
 				{plan.practicePerGroup && plan.streamTeacher && (
 					<li>Лекції/СПРС потоку — {plan.streamTeacher.teacherName}</li>
+				)}
+				{plan.streamByGroup !== null && (
+					<li>Потік поділено за групами: кожен викладач веде свою групу повністю</li>
 				)}
 			</ul>
 		</div>

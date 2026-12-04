@@ -431,6 +431,8 @@ export interface TariffSplitPlan {
   changesWorkingCurriculum: boolean
   isApplied: boolean
   streamTeacher: TariffSplitTeacher | null
+  /** Потік без практичних: частини потоку за групами, i-ту веде i-й викладач. */
+  streamByGroup: TariffSplitTeacher[] | null
   groups: { groupId: string; groupName: string; teachers: TariffSplitTeacher[] }[]
 }
 
@@ -493,6 +495,7 @@ export interface TeacherLoadImportCommitPayload {
     practicePerGroup: boolean
     subgroupCount: number
     streamTeacherId?: string
+    streamByGroupTeacherIds?: string[]
     groups: { groupId: string; teacherIds: string[] }[]
     sourceRows: number[]
   }[]
