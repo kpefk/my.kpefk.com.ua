@@ -13,6 +13,8 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
+import { GoogleClassroomJournalCard } from '@/features/google-classroom/components/GoogleClassroomJournalCard'
+import { GoogleClassroomSheetButton } from '@/features/google-classroom/components/GoogleClassroomSheet'
 import { getCurrentAcademicYear } from '@/lib/academic-year'
 
 import { useJournalGridOptions } from '../api'
@@ -86,12 +88,15 @@ export function JournalGridClient({ fixedGroupId }: JournalGridClientProps = {})
   return (
     <div className={embedded ? 'flex flex-col gap-4' : 'flex flex-col gap-6 p-4 sm:p-6'}>
       {!embedded && (
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Журнал групи</h1>
-          <p className="text-sm text-muted-foreground">
-            Відвідуваність і поточні оцінки з дисципліни за семестр — ті самі дані, що й на
-            сторінці «Відвідуваність».
-          </p>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex flex-col gap-1">
+            <h1 className="text-2xl font-semibold tracking-tight">Журнал групи</h1>
+            <p className="text-sm text-muted-foreground">
+              Відвідуваність і поточні оцінки з дисципліни за семестр — ті самі дані, що й на
+              сторінці «Відвідуваність».
+            </p>
+          </div>
+          <GoogleClassroomSheetButton />
         </div>
       )}
 
@@ -177,10 +182,20 @@ export function JournalGridClient({ fixedGroupId }: JournalGridClientProps = {})
       ) : !gridKey ? (
         <EmptyState text="Оберіть групу й дисципліну, щоб побачити журнал." />
       ) : (
-        <JournalGridTable
+        <>
+          {!embedded && (
+            <GoogleClassroomJournalCard
+              groupId={gridKey.groupId}
+              componentTermId={gridKey.componentTermId}
+              academicYear={gridKey.academicYear}
+              semesterNumber={gridKey.semesterNumber}
+            />
+          )}
+          <JournalGridTable
           key={`${gridKey.groupId}:${gridKey.componentTermId}:${gridKey.semesterNumber}`}
           gridKey={gridKey}
-        />
+          />
+        </>
       )}
     </div>
   )

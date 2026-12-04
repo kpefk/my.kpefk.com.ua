@@ -304,6 +304,15 @@ export const ENDPOINTS = {
     AUTO_ASSIGN_ROOMS: '/schedule/auto-assign-rooms',
     UNPUBLISH: (id: string) => `/schedule/${id}/unpublish`,
   },
+  GOOGLE_CLASSROOM: {
+    COURSES: '/google-classroom/courses',
+    ARCHIVE: '/google-classroom/courses/archive',
+    SYNC: (id: string) => `/google-classroom/courses/${id}/sync`,
+    COURSEWORK: (id: string) => `/google-classroom/courses/${id}/coursework`,
+    LESSONS: (id: string) => `/google-classroom/courses/${id}/lessons`,
+    IMPORT_PREVIEW: (id: string) => `/google-classroom/courses/${id}/import/preview`,
+    IMPORT: (id: string) => `/google-classroom/courses/${id}/import`,
+  },
   ATTENDANCE: {
     LESSONS: '/attendance/lessons',
     PRACTICE_NOTICES: '/attendance/practice-notices',

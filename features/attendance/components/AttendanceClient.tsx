@@ -15,6 +15,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { ButtonGroup } from '@/components/ui/button-group'
 import { Skeleton } from '@/components/ui/skeleton'
+import { GoogleClassroomSheetButton } from '@/features/google-classroom/components/GoogleClassroomSheet'
 import { cn } from '@/lib/utils'
 
 import { useLessons, useOpenSession, usePracticeNotices } from '../api'
@@ -115,6 +116,7 @@ export function AttendanceClient() {
           >
             <ChevronRight />
           </Button>
+          <GoogleClassroomSheetButton />
         </div>
       </div>
 
