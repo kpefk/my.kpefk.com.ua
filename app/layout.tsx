@@ -28,6 +28,7 @@ const plexMono = IBM_Plex_Mono({
 })
 
 export const metadata: Metadata = {
+	metadataBase: new URL('https://my.kpefk.com.ua'),
 	title: {
 		template: '%s | MyKPEFK',
 		default: 'MyKPEFK — цифрова платформа КПЕФК ЛНТУ'
@@ -47,13 +48,8 @@ export const metadata: Metadata = {
 		'успішність студента онлайн'
 	],
 	category: 'education',
-	alternates: {
-		canonical: 'https://my.kpefk.com.ua',
-		languages: {
-			'uk-UA': 'https://my.kpefk.com.ua',
-			'x-default': 'https://my.kpefk.com.ua'
-		}
-	},
+	// canonical задається на рівні сторінки: глобальний canonical на корінь
+	// оголошував кожну сторінку дублем головної.
 	authors: [
 		{ name: 'MyKPEFK Dev Team', url: 'https://github.com/kpefk' },
 		{ name: 'Tymchenko Serhii', url: 'https://github.com/ts03-coder' },
