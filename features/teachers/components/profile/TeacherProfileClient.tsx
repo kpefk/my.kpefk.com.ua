@@ -26,6 +26,38 @@ import { ProfileContactsDialog } from './profile-contacts-dialog'
 import { ProfileSectionDialog } from './profile-section-dialog'
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024
+const PHOTO_SIDE = 800
+
+/**
+ * Обрізає фото до квадрата по центру й зменшує до PHOTO_SIDE (як на
+ * kpefk.com.ua — квадратні фото). Обробка в браузері: на бекенді немає
+ * бібліотеки зображень, а так ще й менший файл їде на Drive.
+ */
+async function cropToSquare(file: File): Promise<File> {
+  const bitmap = await createImageBitmap(file)
+  const side = Math.min(bitmap.width, bitmap.height)
+  const target = Math.min(side, PHOTO_SIDE)
+  const canvas = document.createElement('canvas')
+  canvas.width = target
+  canvas.height = target
+  const ctx = canvas.getContext('2d')
+  if (!ctx) throw new Error('Не вдалося обробити фото')
+  ctx.drawImage(
+    bitmap,
+    (bitmap.width - side) / 2,
+    (bitmap.height - side) / 2,
+    side,
+    side,
+    0,
+    0,
+    target,
+    target,
+  )
+  bitmap.close()
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.9))
+  if (!blob) throw new Error('Не вдалося обробити фото')
+  return new File([blob], 'photo.jpg', { type: 'image/jpeg' })
+}
 
 // ── Helpers ───────────────────────────────────────────────────────
 
@@ -87,15 +119,6 @@ function Empty({ children }: { children: React.ReactNode }) {
   return <p className="text-muted-foreground text-sm">{children}</p>
 }
 
-function DefinitionRow({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div className="grid grid-cols-[10rem_1fr] gap-3 py-1.5 text-sm">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="break-words">{value || '—'}</dd>
-    </div>
-  )
-}
-
 function Timeline({ entries }: { entries: TeacherProfileEntryDto[] }) {
   return (
     <ol className="space-y-3">
@@ -111,85 +134,76 @@ function Timeline({ entries }: { entries: TeacherProfileEntryDto[] }) {
 
 // ── Sections ──────────────────────────────────────────────────────
 
-function EducationDocument({ doc }: { doc: TeacherEducationDocumentDto }) {
-  const isScience = !!doc.scienceDegree || !!doc.academicTitle
+/** Рядок картки фактів — як `.teacher-facts` на kpefk.com.ua. */
+function FactRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="border-border border-t pt-3 first:border-t-0 first:pt-0">
-      <p className="text-sm font-medium">{doc.documentTypeName}</p>
-      <dl>
-        {isScience ? (
-          <>
-            {doc.scienceDegree && <DefinitionRow label="Науковий ступінь" value={doc.scienceDegree} />}
-            {doc.scienceSpeciality && <DefinitionRow label="Спеціальність" value={doc.scienceSpeciality} />}
-            {doc.dissertationTopic && <DefinitionRow label="Тема дисертації" value={doc.dissertationTopic} />}
-            {doc.academicTitle && <DefinitionRow label="Вчене звання" value={doc.academicTitle} />}
-          </>
-        ) : (
-          <>
-            <DefinitionRow label="Закінчив(ла)" value={doc.issuedBy} />
-            <DefinitionRow
-              label="Дата закінчення"
-              value={doc.documentDateGet ? formatDate(doc.documentDateGet) : doc.yearEnd}
-            />
-            <DefinitionRow
-              label="Спеціальність"
-              value={[doc.specialtyCode, doc.specialtyName].filter(Boolean).join(' ')}
-            />
-            <DefinitionRow label="Кваліфікація" value={doc.qualificationName} />
-            {doc.awardTypeName && <DefinitionRow label="Відзнака" value={doc.awardTypeName} />}
-          </>
-        )}
-      </dl>
+    <div className="border-border/70 grid gap-1 border-b py-3 text-sm last:border-b-0 sm:grid-cols-[15rem_1fr] sm:gap-4">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="font-medium break-words">{value || '—'}</dd>
     </div>
   )
 }
 
+function diplomaDate(doc: TeacherEducationDocumentDto): string | number | null {
+  return doc.documentDateGet ? formatDate(doc.documentDateGet) : doc.yearEnd
+}
+
+function DiplomaRows({ doc, showType }: { doc: TeacherEducationDocumentDto; showType: boolean }) {
+  return (
+    <>
+      {showType && <FactRow label="документ" value={doc.documentTypeName} />}
+      <FactRow label="закінчив(ла)" value={doc.issuedBy} />
+      <FactRow label="дата закінчення" value={diplomaDate(doc)} />
+      <FactRow label="спеціальність" value={[doc.specialtyCode, doc.specialtyName].filter(Boolean).join(' ')} />
+      <FactRow label="кваліфікація" value={doc.qualificationName} />
+      {doc.awardTypeName && <FactRow label="відзнака" value={doc.awardTypeName} />}
+    </>
+  )
+}
+
+/**
+ * Освіта: дипломи магістра/спеціаліста (або бакалавра, якщо їх немає) — відбір
+ * на бекенді; науковий ступінь і вчене звання — з документів ЄДЕБО.
+ */
 function EducationSection({ profile }: { profile: TeacherProfileDto }) {
   const sync = useSyncTeacherEducation(profile.teacher.id)
   const docs = profile.educationDocuments
-  const hasScienceDoc = docs.some((d) => d.scienceDegree || d.academicTitle)
+  const science = docs.filter((d) => d.scienceDegree || d.academicTitle)
+  const diplomas = docs.filter((d) => !d.scienceDegree && !d.academicTitle)
+
+  const degree = science.find((d) => d.scienceDegree)
+  const title = science.find((d) => d.academicTitle)?.academicTitle ?? null
+  const degreeText = degree
+    ? [degree.scienceDegree, degree.scienceSpeciality && `(${degree.scienceSpeciality})`].filter(Boolean).join(' ')
+    : null
 
   return (
-    <Section
-      title="Освіта"
-      action={
-        profile.canEdit && (
+    <div className="space-y-2">
+      <dl className="bg-muted/60 rounded-2xl px-5 py-2">
+        <FactRow label="освіта" value={diplomas.length > 0 ? 'вища' : null} />
+        {diplomas.map((doc) => (
+          <DiplomaRows key={doc.id} doc={doc} showType={diplomas.length > 1} />
+        ))}
+        <FactRow label="кваліфікаційна категорія" value={profile.teacher.skillName} />
+        <FactRow label="педагогічне звання" value={profile.teacher.dignityNames} />
+        <FactRow label="науковий ступінь" value={degreeText} />
+        <FactRow label="вчене звання" value={title} />
+      </dl>
+
+      {profile.canEdit && (
+        <div className="text-muted-foreground flex flex-wrap items-center justify-between gap-2 px-1 text-xs">
+          <span>
+            Освіта — з ЄДЕБО
+            {profile.educationSyncedAt ? `, оновлено ${formatDate(profile.educationSyncedAt)}` : ', ще не отримано'}.
+            Виправлення вносить відділ кадрів.
+          </span>
           <Button variant="ghost" size="sm" onClick={() => sync.mutate(undefined)} disabled={sync.isPending}>
             <RefreshCw size={14} className={sync.isPending ? 'animate-spin' : undefined} />
             Оновити з ЄДЕБО
           </Button>
-        )
-      }
-    >
-      <div className="space-y-3">
-        {docs.length === 0 ? (
-          <Empty>
-            {profile.educationSyncedAt
-              ? 'У ЄДЕБО немає документів про освіту для цієї особи.'
-              : 'Дані ще не отримано з ЄДЕБО.'}
-          </Empty>
-        ) : (
-          docs.map((doc) => <EducationDocument key={doc.id} doc={doc} />)
-        )}
-
-        <dl className="border-border border-t pt-3">
-          <DefinitionRow label="Кваліфікаційна категорія" value={profile.teacher.skillName} />
-          <DefinitionRow label="Педагогічне звання" value={profile.teacher.dignityNames} />
-          {!hasScienceDoc && (
-            <>
-              <DefinitionRow label="Науковий ступінь" value={null} />
-              <DefinitionRow label="Вчене звання" value={null} />
-            </>
-          )}
-        </dl>
-
-        <p className="text-muted-foreground text-xs">
-          Документи — з ЄДЕБО
-          {profile.educationSyncedAt && `, оновлено ${formatDate(profile.educationSyncedAt)}`}. Якщо щось
-          неправильно, зверніться до відділу кадрів: виправлення вносять у ЄДЕБО.
-        </p>
-      </div>
-    </Section>
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -308,19 +322,29 @@ function PhotoBlock({ profile }: { profile: TeacherProfileDto }) {
   const inputRef = useRef<HTMLInputElement>(null)
   const upload = useUploadTeacherPhoto(profile.teacher.id)
   const remove = useDeleteTeacherPhoto(profile.teacher.id)
-  const [sizeError, setSizeError] = useState(false)
-  const busy = upload.isPending || remove.isPending
+  const [photoError, setPhotoError] = useState<string | null>(null)
+  const [processing, setProcessing] = useState(false)
+  const busy = processing || upload.isPending || remove.isPending
 
-  const onFile = (file: File | undefined) => {
-    if (!file) return
-    setSizeError(file.size > MAX_PHOTO_BYTES)
-    if (file.size <= MAX_PHOTO_BYTES) upload.mutate(file)
+  const onFile = async (file: File | undefined) => {
     if (inputRef.current) inputRef.current.value = ''
+    if (!file) return
+    setPhotoError(null)
+    setProcessing(true)
+    try {
+      const square = await cropToSquare(file)
+      if (square.size > MAX_PHOTO_BYTES) setPhotoError('Фото має бути до 5 МБ.')
+      else upload.mutate(square)
+    } catch {
+      setPhotoError('Не вдалося прочитати фото. Спробуйте JPG або PNG.')
+    } finally {
+      setProcessing(false)
+    }
   }
 
   return (
     <div className="space-y-2">
-      <div className="bg-muted relative aspect-[3/4] w-full overflow-hidden rounded-lg">
+      <div className="bg-muted relative mx-auto aspect-square w-full max-w-60 overflow-hidden rounded-xl lg:max-w-none">
         {profile.photoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- проксі бекенду, next/image тут нічого не дає
           <img
@@ -341,11 +365,11 @@ function PhotoBlock({ profile }: { profile: TeacherProfileDto }) {
             type="file"
             accept="image/jpeg,image/png,image/webp"
             className="hidden"
-            onChange={(e) => onFile(e.target.files?.[0])}
+            onChange={(e) => void onFile(e.target.files?.[0])}
           />
           <Button variant="outline" size="sm" className="flex-1" disabled={busy} onClick={() => inputRef.current?.click()}>
             <Camera size={14} />
-            {upload.isPending ? 'Завантаження…' : profile.photoUrl ? 'Змінити фото' : 'Додати фото'}
+            {busy && !remove.isPending ? 'Завантаження…' : profile.photoUrl ? 'Змінити фото' : 'Додати фото'}
           </Button>
           {profile.photoUrl && (
             <Button
@@ -362,7 +386,10 @@ function PhotoBlock({ profile }: { profile: TeacherProfileDto }) {
           )}
         </div>
       )}
-      {sizeError && <p className="text-destructive text-xs">Фото має бути до 5 МБ.</p>}
+      {photoError && <p className="text-destructive text-xs">{photoError}</p>}
+      {profile.canEdit && !photoError && (
+        <p className="text-muted-foreground text-xs">Фото обріжеться до квадрата по центру.</p>
+      )}
     </div>
   )
 }
@@ -450,7 +477,7 @@ function ProfileSkeleton() {
   return (
     <div className="grid gap-6 lg:grid-cols-[18rem_1fr]">
       <div className="border-border bg-card space-y-4 rounded-xl border p-6">
-        <Skeleton className="aspect-[3/4] w-full rounded-lg" />
+        <Skeleton className="aspect-square w-full rounded-xl" />
         <Skeleton className="h-6 w-40" />
         <Skeleton className="h-4 w-24" />
       </div>
@@ -505,8 +532,8 @@ export function TeacherProfileClient() {
       <div className="grid gap-6 lg:grid-cols-[18rem_1fr]">
         <ProfileAside profile={profile} />
         <div className="min-w-0 space-y-6">
-          <ComponentsSection profile={profile} />
           <EducationSection profile={profile} />
+          <ComponentsSection profile={profile} />
           {first && <EntriesSection profile={profile} config={first} />}
           {restSections
             .filter((s) => s.key === 'PUBLICATION')
