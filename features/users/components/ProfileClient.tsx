@@ -508,7 +508,8 @@ export function ProfileClient() {
 					<StudentSections student={profile.student} showSensitive={showSensitive} />
 				)}
 
-				{profile.role === 'TEACHER' && profile.teacher && (
+				{/* Викладачем може бути й адміністратор чи керівництво — орієнтуємось на прив'язку, не на роль. */}
+				{profile.teacher && (
 					<TeacherSections teacher={profile.teacher} />
 				)}
 			</div>

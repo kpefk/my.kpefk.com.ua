@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { apiGet, apiPost } from '@/lib/api/client'
 import { ENDPOINTS } from '@/lib/api/endpoints'
 import { useAuthStore } from '@/store/auth.store'
+import { ApiError } from '@/types/api'
 
 import type { AuthResponse, TwoFactorResponse, UserDto } from '../types'
 import type { SignInData, SignUpData } from '../schemas'
@@ -14,6 +15,7 @@ import type { SignInData, SignUpData } from '../schemas'
 
 export const authKeys = {
   me: () => ['auth', 'me'] as const,
+  session: () => ['auth', 'session'] as const,
 }
 
 // ── Queries ───────────────────────────────────────────────────────
@@ -22,6 +24,23 @@ export function useMe() {
   return useQuery({
     queryKey: authKeys.me(),
     queryFn: () => apiGet<UserDto>(ENDPOINTS.USERS.PROFILE),
+    retry: false,
+    staleTime: Infinity,
+  })
+}
+
+/**
+ * Поточний користувач для публічних сторінок: гість — це null, а не помилка
+ * з редиректом на /sign-in, як у useMe().
+ */
+export function useOptionalMe() {
+  return useQuery({
+    queryKey: authKeys.session(),
+    queryFn: () =>
+      apiGet<UserDto>(ENDPOINTS.USERS.PROFILE, { skipAuthRedirect: true }).catch((error: unknown) => {
+        if (error instanceof ApiError && error.statusCode === 401) return null
+        throw error
+      }),
     retry: false,
     staleTime: Infinity,
   })

@@ -219,7 +219,6 @@ export interface TeacherEducationDocumentDto {
 export interface TeacherProfileDto {
   teacher: {
     id: string
-    userId: string | null
     lastName: string
     firstName: string
     middleName: string | null

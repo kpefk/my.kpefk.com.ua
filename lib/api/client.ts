@@ -4,6 +4,16 @@ import { ApiError } from '@/types/api'
 import { getRecaptchaToken, isRecaptchaProtected } from '@/lib/recaptcha'
 import { ENDPOINTS } from './endpoints'
 
+declare module 'axios' {
+  interface AxiosRequestConfig {
+    /**
+     * Не перекидати на /sign-in, якщо сесії немає: для публічних сторінок,
+     * які лише перевіряють, чи користувач увійшов.
+     */
+    skipAuthRedirect?: boolean
+  }
+}
+
 let isRefreshing = false
 let failedQueue: Array<{
   resolve: (value: unknown) => void
@@ -95,7 +105,7 @@ api.interceptors.response.use(
         if (typeof window !== 'undefined') {
           const { useAuthStore } = await import('@/store/auth.store')
           useAuthStore.getState().logout()
-          window.location.href = '/sign-in'
+          if (!originalRequest.skipAuthRedirect) window.location.href = '/sign-in'
         }
         return Promise.reject(sessionError)
       } finally {
