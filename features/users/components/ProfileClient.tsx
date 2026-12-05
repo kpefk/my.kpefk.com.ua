@@ -16,6 +16,7 @@ import {
 	userService
 } from '@/lib/services'
 import { USER_ROLE_LABELS } from '@/lib/types/user-role.types'
+import { teacherProfileHref } from '@/features/teachers/types'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/store/auth.store'
 
@@ -263,17 +264,20 @@ function StudentSections({
 function TeacherSections({ teacher }: { teacher: TeacherProfileDto }) {
 	return (
 		<>
-			<section className='border-border bg-card flex flex-col gap-3 rounded-xl border p-6 sm:flex-row sm:items-center sm:justify-between lg:col-span-2'>
-				<div className='space-y-1'>
-					<h2 className='text-base font-medium'>Профіль викладача</h2>
-					<p className='text-muted-foreground text-sm'>
-						Фото, контакти, освіта з ЄДЕБО, досягнення, публікації та підвищення кваліфікації
-					</p>
-				</div>
-				<Button variant='outline' size='sm' asChild className='shrink-0'>
-					<Link href={`/teachers/${teacher.id}`}>Відкрити</Link>
-				</Button>
-			</section>
+			{/* Профіль є лише у викладацької картки (має slug). */}
+			{teacher.slug && (
+				<section className='border-border bg-card flex flex-col gap-3 rounded-xl border p-6 sm:flex-row sm:items-center sm:justify-between lg:col-span-2'>
+					<div className='space-y-1'>
+						<h2 className='text-base font-medium'>Профіль викладача</h2>
+						<p className='text-muted-foreground text-sm'>
+							Фото, контакти, освіта з ЄДЕБО, досягнення, публікації та підвищення кваліфікації
+						</p>
+					</div>
+					<Button variant='outline' size='sm' asChild className='shrink-0'>
+						<Link href={teacherProfileHref(teacher)}>Відкрити</Link>
+					</Button>
+				</section>
+			)}
 			<ProfileSection title='Посада та підрозділ'>
 				<ProfileField
 					label='Кафедра'

@@ -38,6 +38,7 @@ export interface StudentProfileDto {
 
 export interface TeacherProfileDto {
   id: string
+  slug?: string | null
   lastName: string
   firstName: string
   middleName: string | null

@@ -25,6 +25,7 @@ import {
   getFullName,
   type TeacherAttestationDto,
   type TeacherDto,
+  teacherProfileHref,
 } from '../types'
 import { AttestationDialog } from './attestation-dialog'
 
@@ -104,12 +105,15 @@ export function TeacherDetailSheet({ teacher, open, onClose }: TeacherDetailShee
               {teacher.isActive ? 'Працює' : 'Звільнений'}
             </Badge>
           </div>
-          <Button variant="outline" size="sm" asChild className="mt-3 self-start">
-            <Link href={`/teachers/${teacher.id}`}>
-              Профіль викладача
-              <ArrowUpRight size={14} />
-            </Link>
-          </Button>
+          {/* Профіль є лише у викладацької картки (slug); адміністративна — без нього. */}
+          {teacher.slug && (
+            <Button variant="outline" size="sm" asChild className="mt-3 self-start">
+              <Link href={teacherProfileHref(teacher)}>
+                Профіль викладача
+                <ArrowUpRight size={14} />
+              </Link>
+            </Button>
+          )}
         </SheetHeader>
 
         {/* Body */}

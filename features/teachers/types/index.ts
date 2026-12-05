@@ -1,5 +1,7 @@
 export interface TeacherDto {
   id: string
+  /** Адреса публічного профілю /teachers/<slug> (транслітерація ПІБ). */
+  slug: string | null
   userId: string | null
   // Особисті поля бекенд віддає лише керівництву (HEAD_OF_DEPARTMENT,
   // DEPUTY_DIRECTOR, DIRECTOR, ADMINISTRATOR); для інших ролей їх немає.
@@ -219,6 +221,7 @@ export interface TeacherEducationDocumentDto {
 export interface TeacherProfileDto {
   teacher: {
     id: string
+    slug: string | null
     lastName: string
     firstName: string
     middleName: string | null
@@ -252,4 +255,9 @@ export interface UpdateTeacherContactsPayload {
 export interface ProfileEntryInput {
   year: number | null
   text: string
+}
+
+/** Посилання на публічний профіль: slug, а до його призначення — UUID. */
+export function teacherProfileHref(teacher: { id: string; slug?: string | null }): string {
+  return `/teachers/${teacher.slug ?? teacher.id}`
 }

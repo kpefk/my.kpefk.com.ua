@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { Camera, Globe, Mail, Pencil, Phone, RefreshCw, Send, Trash2 } from 'lucide-react'
 
@@ -10,6 +10,7 @@ import { ApiError } from '@/types/api'
 
 import {
   useDeleteTeacherPhoto,
+  usePrimeTeacherProfile,
   useSyncTeacherEducation,
   useTeacherProfile,
   useUploadTeacherPhoto,
@@ -499,6 +500,17 @@ export function TeacherProfileClient() {
   const router = useRouter()
   const teacherId = typeof params.id === 'string' ? params.id : ''
   const { data: profile, isLoading, error, refetch } = useTeacherProfile(teacherId)
+
+  // Канонічна адреса — поточний slug: UUID і старі slug (після зміни ПІБ)
+  // переписуємо в рядку адреси без нового запиту.
+  const primeProfile = usePrimeTeacherProfile()
+  useEffect(() => {
+    const slug = profile?.teacher.slug
+    if (profile && slug && teacherId !== slug) {
+      primeProfile(slug, profile)
+      router.replace(`/teachers/${slug}`, { scroll: false })
+    }
+  }, [profile, teacherId, router, primeProfile])
 
   if (isLoading) {
     return (

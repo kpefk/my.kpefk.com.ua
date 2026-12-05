@@ -1,5 +1,6 @@
 'use client'
 
+import { useCallback } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
@@ -134,6 +135,15 @@ export function useSyncStaff() {
 // ─── Профіль викладача ────────────────────────────────────────────────────────
 
 const profileKey = (teacherId: string) => [...teacherKeys.all, 'profile', teacherId] as const
+
+/** Кладе вже отриманий профіль під інший ключ (UUID → slug), щоб не вантажити вдруге. */
+export function usePrimeTeacherProfile() {
+  const queryClient = useQueryClient()
+  return useCallback(
+    (idOrSlug: string, profile: TeacherProfileDto) => queryClient.setQueryData(profileKey(idOrSlug), profile),
+    [queryClient],
+  )
+}
 
 export function useTeacherProfile(teacherId: string) {
   return useQuery({
