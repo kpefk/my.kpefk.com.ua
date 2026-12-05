@@ -3,17 +3,21 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
-import { apiDelete, apiGet, apiPatch, apiPost } from '@/lib/api/client'
+import { api, apiDelete, apiGet, apiPatch, apiPost, apiPut } from '@/lib/api/client'
 import { ENDPOINTS } from '@/lib/api/endpoints'
 import { ApiError, type PaginatedResponse } from '@/types/api'
 
 import type {
   AttestationDueRowDto,
   CreateAttestationPayload,
+  ProfileEntryInput,
   QualificationUpgradeDto,
   TeacherAttestationDto,
   TeacherDto,
   TeacherFilters,
+  TeacherProfileDto,
+  TeacherProfileSection,
+  UpdateTeacherContactsPayload,
 } from '../types'
 
 export const teacherKeys = {
@@ -125,4 +129,78 @@ export function useSyncStaff() {
       toast.error(message)
     },
   })
+}
+
+// ─── Профіль викладача ────────────────────────────────────────────────────────
+
+const profileKey = (teacherId: string) => [...teacherKeys.all, 'profile', teacherId] as const
+
+export function useTeacherProfile(teacherId: string) {
+  return useQuery({
+    queryKey: profileKey(teacherId),
+    queryFn: () => apiGet<TeacherProfileDto>(ENDPOINTS.STAFF.PROFILE(teacherId)),
+    enabled: !!teacherId,
+  })
+}
+
+function useProfileMutation<TVariables>(
+  mutationFn: (variables: TVariables) => Promise<unknown>,
+  successMessage: string,
+) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn,
+    onSuccess: () => {
+      // Профіль + картка/список (кваліфікація показується і в бічній панелі).
+      queryClient.invalidateQueries({ queryKey: teacherKeys.all })
+      toast.success(successMessage)
+    },
+    // Помилки показує глобальний onError QueryClient (providers.tsx).
+  })
+}
+
+export function useUpdateTeacherContacts(teacherId: string) {
+  return useProfileMutation(
+    (payload: UpdateTeacherContactsPayload) =>
+      apiPatch(ENDPOINTS.STAFF.PROFILE_CONTACTS(teacherId), payload),
+    'Контакти збережено',
+  )
+}
+
+export function useReplaceProfileSection(teacherId: string) {
+  return useProfileMutation(
+    ({ section, entries }: { section: TeacherProfileSection; entries: ProfileEntryInput[] }) =>
+      apiPut(ENDPOINTS.STAFF.PROFILE_SECTION(teacherId, section), { entries }),
+    'Розділ збережено',
+  )
+}
+
+export function useUploadTeacherPhoto(teacherId: string) {
+  return useProfileMutation(
+    (file: File) => {
+      const formData = new FormData()
+      formData.append('file', file)
+      // Content-Type: undefined — браузер сам виставить multipart з boundary.
+      return api
+        .post(ENDPOINTS.STAFF.PROFILE_PHOTO(teacherId), formData, {
+          headers: { 'Content-Type': undefined },
+        })
+        .then((r) => r.data)
+    },
+    'Фото оновлено',
+  )
+}
+
+export function useDeleteTeacherPhoto(teacherId: string) {
+  return useProfileMutation(
+    () => apiDelete(ENDPOINTS.STAFF.PROFILE_PHOTO(teacherId)),
+    'Фото видалено',
+  )
+}
+
+export function useSyncTeacherEducation(teacherId: string) {
+  return useProfileMutation(
+    () => apiPost(ENDPOINTS.STAFF.PROFILE_EDUCATION_SYNC(teacherId)),
+    'Дані про освіту оновлено з ЄДЕБО',
+  )
 }

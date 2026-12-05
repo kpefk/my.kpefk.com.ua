@@ -166,3 +166,91 @@ export function formatStage(years: number | null | undefined): string {
   if (years == null) return '—'
   return `${years} р.`
 }
+
+// ─── Профіль викладача (перенесено з kpefk.com.ua) ────────────────────────────
+
+export type TeacherProfileSection =
+  | 'PEDAGOGICAL_ACTIVITY'
+  | 'PUBLICATION'
+  | 'ACHIEVEMENT'
+  | 'STUDENT_ACHIEVEMENT'
+  | 'EDUCATIONAL_WORK'
+  | 'ADDITIONAL_INFO'
+
+/** Порядок і підписи розділів — як на сторінці викладача на сайті коледжу. */
+export const TEACHER_PROFILE_SECTIONS: readonly {
+  key: TeacherProfileSection
+  title: string
+  /** Чи має запис рік (для «Додаткової інформації» — ні). */
+  withYear: boolean
+  placeholder: string
+}[] = [
+  { key: 'PEDAGOGICAL_ACTIVITY', title: 'Педагогічна діяльність', withYear: true, placeholder: 'Викладач, спеціаліст першої категорії' },
+  { key: 'PUBLICATION', title: 'Публікації', withYear: true, placeholder: 'Назва публікації, видання, сторінки' },
+  { key: 'ACHIEVEMENT', title: 'Досягнення викладача', withYear: true, placeholder: 'Грамота ВСП «КПЕФК ЛНТУ»' },
+  { key: 'STUDENT_ACHIEVEMENT', title: 'Досягнення здобувачів освіти', withYear: true, placeholder: 'Призери олімпіади…, ПІБ, місце' },
+  { key: 'EDUCATIONAL_WORK', title: 'Виховна робота', withYear: true, placeholder: 'Відкритий виховний захід на тему…' },
+  { key: 'ADDITIONAL_INFO', title: 'Додаткова інформація', withYear: false, placeholder: 'член циклової комісії з…' },
+]
+
+export interface TeacherProfileEntryDto {
+  id: string
+  year: number | null
+  text: string
+}
+
+export interface TeacherEducationDocumentDto {
+  id: string
+  edboDocumentId: number
+  documentTypeName: string
+  documentDateGet: string | null
+  issuedBy: string | null
+  yearEnd: number | null
+  specialtyCode: string | null
+  specialtyName: string | null
+  qualificationName: string | null
+  awardTypeName: string | null
+  scienceDegree: string | null
+  scienceSpeciality: string | null
+  dissertationTopic: string | null
+  academicTitle: string | null
+}
+
+export interface TeacherProfileDto {
+  teacher: {
+    id: string
+    userId: string | null
+    lastName: string
+    firstName: string
+    middleName: string | null
+    isActive: boolean
+    positionName: string | null
+    chairName: string | null
+    facultyName: string | null
+    skillName: string | null
+    dignityNames: string | null
+    stage: number | null
+    dateRecruit: string | null
+  }
+  photoUrl: string | null
+  phone: string | null
+  publicEmail: string | null
+  socialLinks: string[]
+  educationSyncedAt: string | null
+  educationDocuments: TeacherEducationDocumentDto[]
+  entries: Record<TeacherProfileSection, TeacherProfileEntryDto[]>
+  components: { academicYear: string; items: { name: string; isMandatory: boolean }[] }
+  qualificationUpgrades: QualificationUpgradeDto[]
+  canEdit: boolean
+}
+
+export interface UpdateTeacherContactsPayload {
+  phone: string | null
+  publicEmail: string | null
+  socialLinks: string[]
+}
+
+export interface ProfileEntryInput {
+  year: number | null
+  text: string
+}

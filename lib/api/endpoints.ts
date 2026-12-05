@@ -82,6 +82,12 @@ export const ENDPOINTS = {
   STAFF: {
     LIST: '/staff',
     QUALIFICATION_UPGRADES: (teacherId: string) => `/staff/${teacherId}/qualification-upgrades`,
+    PROFILE: (teacherId: string) => `/staff/${teacherId}/profile`,
+    PROFILE_CONTACTS: (teacherId: string) => `/staff/${teacherId}/profile/contacts`,
+    PROFILE_SECTION: (teacherId: string, section: string) =>
+      `/staff/${teacherId}/profile/sections/${section}`,
+    PROFILE_PHOTO: (teacherId: string) => `/staff/${teacherId}/profile/photo`,
+    PROFILE_EDUCATION_SYNC: (teacherId: string) => `/staff/${teacherId}/profile/education/sync`,
     ATTESTATIONS: (teacherId: string) => `/staff/${teacherId}/attestations`,
     ATTESTATION_ITEM: (teacherId: string, id: string) => `/staff/${teacherId}/attestations/${id}`,
     ATTESTATIONS_DUE: '/attestations/due',

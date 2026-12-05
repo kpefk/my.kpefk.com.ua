@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import Link from 'next/link'
+import { ArrowUpRight, Pencil, Plus, Trash2 } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -103,6 +104,12 @@ export function TeacherDetailSheet({ teacher, open, onClose }: TeacherDetailShee
               {teacher.isActive ? 'Працює' : 'Звільнений'}
             </Badge>
           </div>
+          <Button variant="outline" size="sm" asChild className="mt-3 self-start">
+            <Link href={`/teachers/${teacher.id}`}>
+              Профіль викладача
+              <ArrowUpRight size={14} />
+            </Link>
+          </Button>
         </SheetHeader>
 
         {/* Body */}
