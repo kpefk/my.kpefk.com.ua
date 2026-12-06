@@ -88,7 +88,6 @@ const ATTENDANCE_ROLES: readonly UserRole[] = [
 ]
 const MANAGEMENT_ROLES: readonly UserRole[] = ['HEAD_OF_DEPARTMENT', 'DEPUTY_DIRECTOR', 'DIRECTOR']
 const PRIVILEGED_ROLES: readonly UserRole[] = [...MANAGEMENT_ROLES, 'ADMINISTRATOR']
-const STUDENT_FEATURE_ROLES: readonly UserRole[] = ['STUDENT', ...PRIVILEGED_ROLES]
 const STUDENT_AND_TEACHER_FEATURE_ROLES: readonly UserRole[] = [
 	'STUDENT',
 	'TEACHER',
@@ -112,7 +111,8 @@ const NAV_ITEMS: NavItem[] = [
 		href: '/electives',
 		icon: BookMarked,
 		label: 'Вибіркові дисципліни',
-		roles: STUDENT_FEATURE_ROLES
+		// Вибір дисциплін — особистий кабінет студента; керівництво працює через «ВК — адміністрування».
+		roles: ['STUDENT']
 	},
 	{
 		href: '/schedule',
@@ -295,9 +295,12 @@ const NAV_ITEMS: NavItem[] = [
 
 interface SidebarProps {
 	collapsed: boolean
+	className?: string
+	/** Викликається після переходу за посиланням (мобільна шторка закривається). */
+	onNavigate?: () => void
 }
 
-export function Sidebar({ collapsed }: SidebarProps) {
+export function Sidebar({ collapsed, className, onNavigate }: SidebarProps) {
 	const pathname = usePathname()
 	const user = useUser()
 	const hasTeacherProfile = user?.teacher != null
@@ -360,13 +363,15 @@ export function Sidebar({ collapsed }: SidebarProps) {
 		<aside
 			className={cn(
 				'border-sidebar-border bg-sidebar text-sidebar-foreground relative flex h-full shrink-0 flex-col overflow-hidden border-r transition-[width] duration-200',
-				collapsed ? 'w-[72px]' : 'w-68'
+				collapsed ? 'w-[72px]' : 'w-68',
+				className
 			)}
 		>
 			{/* Logo */}
 			<div className='border-sidebar-border flex h-16 shrink-0 items-center border-b px-5'>
 				<Link
 					href='/dashboard'
+					onClick={onNavigate}
 					className='focus-visible:ring-ring/50 flex min-w-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-3'
 					aria-label='MyKPEFK — головна'
 				>
@@ -442,6 +447,7 @@ export function Sidebar({ collapsed }: SidebarProps) {
 													href={sub.href}
 													title={sub.label}
 													aria-current={subActive ? 'page' : undefined}
+													onClick={onNavigate}
 													className={rowClass(subActive, true)}
 												>
 													<SubIcon
@@ -468,6 +474,7 @@ export function Sidebar({ collapsed }: SidebarProps) {
 							href={href}
 							title={label}
 							aria-current={active ? 'page' : undefined}
+							onClick={onNavigate}
 							className={rowClass(active)}
 						>
 							<Icon className={iconClass} strokeWidth={1.75} />

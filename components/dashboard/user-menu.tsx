@@ -68,11 +68,11 @@ export function UserMenu({ name, subtitle }: UserMenuProps) {
           aria-label="Меню користувача"
         >
           <UserAvatar name={name} />
-          <div className="hidden lg:block text-left leading-tight">
+          <div className="hidden md:block min-w-0 text-left leading-tight">
             <p className="text-sm font-semibold text-foreground truncate max-w-[180px]">
               {name}
             </p>
-            <p className="text-xs text-muted-foreground">{subtitle}</p>
+            <p className="text-xs text-muted-foreground truncate max-w-[180px]">{subtitle}</p>
           </div>
           <ChevronDown className="hidden sm:block size-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" />
         </button>
