@@ -13,9 +13,10 @@
 **Backend dependency:** all data and authentication come from the MyKPEFK NestJS backend (`backend.kpefk.com.ua`). The frontend has no database, no server-side rendering of protected data, and no middleware auth gate.
 
 **Architectural shape:**
-- App Router with two route groups: `(auth)` (public) and `(pages)` (protected, client-guarded)
-- All data fetching is **client-side** via TanStack Query + Axios
-- No server actions, no route handlers, no `fetch()` in server components
+- App Router with three route groups: `(auth)` (public), `(pages)` (protected, client-guarded) and `(public)` (open pages, e.g. teacher profiles)
+- All data fetching is **client-side** via TanStack Query + Axios — except the SEO exception below
+- No server actions, no route handlers
+- **SEO exception — server-rendered public pages.** `(public)/teachers/[id]` (public teacher profile) and `app/sitemap.ts` fetch on the server via `serverGet()` from `lib/api/server.ts` (anonymous, no cookies, ISR `revalidate`). That helper is the ONLY place for server-side `fetch()`; anything authenticated stays client-side. Public pages are view-only — editing lives in the cabinet (`/profile?tab=public` for the teacher, `/teachers/[id]/edit` for management)
 - Auth state in Zustand (`store/auth.store.ts`), persisted to `sessionStorage` (user only)
 - Feature-based directory structure: `features/{feature}/api`, `components`, `types`
 
@@ -23,7 +24,7 @@
 
 ## 2. Core architecture rules
 
-- **API calls go through `lib/api/client.ts` only.** Use `apiGet`, `apiPost`, `apiPatch`, `apiDelete`. Do not add raw `axios` or `fetch` calls elsewhere.
+- **API calls go through `lib/api/client.ts` only.** Use `apiGet`, `apiPost`, `apiPatch`, `apiDelete`. Do not add raw `axios` or `fetch` calls elsewhere. Single exception: anonymous server-side reads for SEO pages via `serverGet()` in `lib/api/server.ts`.
 - **All endpoint strings live in `lib/api/endpoints.ts`.** Add new paths to the `ENDPOINTS` constant — never hardcode path strings in feature files.
 - **Feature co-location is the rule.** API hooks, components, and types for a feature belong in `features/{feature}/`. Shared UI primitives go to `components/ui/`.
 - **Do not duplicate `components/ui/` primitives.** Use existing shadcn components; add new ones only via the `shadcn` CLI.

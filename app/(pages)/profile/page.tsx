@@ -28,9 +28,11 @@ export default function OwnProfileRedirectPage() {
 
   useEffect(() => {
     if (isHydrated && user?.id) {
-      router.replace(`/profile/${user.id}`)
+      // ?tab=public (вкладка «Публічний профіль») переносимо на власний профіль.
+      const tab = searchParams.get("tab")
+      router.replace(tab ? `/profile/${user.id}?tab=${encodeURIComponent(tab)}` : `/profile/${user.id}`)
     }
-  }, [isHydrated, user, router])
+  }, [isHydrated, user, router, searchParams])
 
   return (
     <div className="flex h-full items-center justify-center">

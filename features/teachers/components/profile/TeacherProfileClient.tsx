@@ -1,8 +1,8 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
-import { useParams, useRouter } from 'next/navigation'
-import { Camera, Check, Globe, Link2, Pencil, RefreshCw, Send, Trash2 } from 'lucide-react'
+import { useRef, useState } from 'react'
+import Link from 'next/link'
+import { ArrowUpRight, Camera, Check, Globe, Link2, Pencil, RefreshCw, Send, Trash2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -11,7 +11,6 @@ import { ApiError } from '@/types/api'
 
 import {
   useDeleteTeacherPhoto,
-  usePrimeTeacherProfile,
   useSyncTeacherEducation,
   useTeacherProfile,
   useUploadTeacherPhoto,
@@ -635,30 +634,47 @@ function ProfileSkeleton() {
   )
 }
 
-export function TeacherProfileClient() {
-  const params = useParams()
-  const router = useRouter()
-  const teacherId = typeof params.id === 'string' ? params.id : ''
+/**
+ * Розмітка профілю. Публічна сторінка рендерить її на сервері лише для
+ * перегляду (editable=false); кабінет (/profile, /teachers/[id]/edit) — з
+ * кнопками редагування, якщо бекенд дозволяє (canEdit за сесією).
+ */
+export function TeacherProfileView({ profile, editable }: { profile: TeacherProfileDto; editable: boolean }) {
+  // Блоки показують кнопки за profile.canEdit — у режимі перегляду гасимо його.
+  const view = editable ? profile : { ...profile, canEdit: false }
+  const pedagogical = TEACHER_PROFILE_SECTIONS.find((c) => c.key === 'PEDAGOGICAL_ACTIVITY')
+  const publications = TEACHER_PROFILE_SECTIONS.find((c) => c.key === 'PUBLICATION')
+  const rest = TEACHER_PROFILE_SECTIONS.filter((c) => c.key !== 'PEDAGOGICAL_ACTIVITY' && c.key !== 'PUBLICATION')
+
+  return (
+    <div className="grid gap-8 lg:grid-cols-[17rem_1fr]">
+      <ProfileAside profile={view} />
+      <div className="min-w-0 space-y-10">
+        <EducationFacts profile={view} />
+        {pedagogical && <EntriesSection profile={view} config={pedagogical} />}
+        {publications && <EntriesSection profile={view} config={publications} />}
+        <QualificationSection profile={view} />
+        {rest.map((c) => (
+          <EntriesSection key={c.key} profile={view} config={c} />
+        ))}
+        {view.canEdit && (
+          <p className="text-muted-foreground text-xs">
+            Посаду, підрозділ, категорію та звання оновлює синхронізація з ЄДЕБО.
+          </p>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Редагування профілю в кабінеті: дані за сесією (canEdit від бекенду).
+ * Без прав — той самий профіль лише для перегляду з поясненням.
+ */
+export function TeacherProfileEditor({ teacherId }: { teacherId: string }) {
   const { data: profile, isLoading, error, refetch } = useTeacherProfile(teacherId)
 
-  // Канонічна адреса — поточний slug: UUID і старі slug (після зміни ПІБ)
-  // переписуємо в рядку адреси без нового запиту.
-  const primeProfile = usePrimeTeacherProfile()
-  useEffect(() => {
-    const slug = profile?.teacher.slug
-    if (profile && slug && teacherId !== slug) {
-      primeProfile(slug, profile)
-      router.replace(`/teachers/${slug}`, { scroll: false })
-    }
-  }, [profile, teacherId, router, primeProfile])
-
-  if (isLoading) {
-    return (
-      <div className="max-w-6xl p-4 sm:p-6">
-        <ProfileSkeleton />
-      </div>
-    )
-  }
+  if (isLoading) return <ProfileSkeleton />
 
   if (!profile) {
     const notFound = error instanceof ApiError && error.statusCode === 404
@@ -666,40 +682,36 @@ export function TeacherProfileClient() {
       <div className="flex flex-col items-center justify-center gap-4 px-4 py-24 text-center">
         <div className="max-w-xs space-y-1">
           <p className="text-base font-medium">{notFound ? 'Викладача не знайдено' : 'Помилка завантаження'}</p>
-          <p className="text-muted-foreground text-sm">
-            {notFound ? 'Можливо, посилання застаріло.' : error instanceof Error ? error.message : ''}
-          </p>
+          {!notFound && error instanceof Error && <p className="text-muted-foreground text-sm">{error.message}</p>}
         </div>
-        <Button variant="outline" size="sm" onClick={() => (notFound ? router.back() : refetch())}>
-          {notFound ? 'Назад' : 'Спробувати знову'}
-        </Button>
+        {!notFound && (
+          <Button variant="outline" size="sm" onClick={() => refetch()}>
+            Спробувати знову
+          </Button>
+        )}
       </div>
     )
   }
 
-  const pedagogical = TEACHER_PROFILE_SECTIONS.find((c) => c.key === 'PEDAGOGICAL_ACTIVITY')
-  const publications = TEACHER_PROFILE_SECTIONS.find((c) => c.key === 'PUBLICATION')
-  const rest = TEACHER_PROFILE_SECTIONS.filter((c) => c.key !== 'PEDAGOGICAL_ACTIVITY' && c.key !== 'PUBLICATION')
-
+  const slug = profile.teacher.slug
   return (
-    <div className="max-w-6xl p-4 sm:p-6">
-      <div className="grid gap-8 lg:grid-cols-[17rem_1fr]">
-        <ProfileAside profile={profile} />
-        <div className="min-w-0 space-y-10">
-          <EducationFacts profile={profile} />
-          {pedagogical && <EntriesSection profile={profile} config={pedagogical} />}
-          {publications && <EntriesSection profile={profile} config={publications} />}
-          <QualificationSection profile={profile} />
-          {rest.map((c) => (
-            <EntriesSection key={c.key} profile={profile} config={c} />
-          ))}
-          {profile.canEdit && (
-            <p className="text-muted-foreground text-xs">
-              Посаду, підрозділ, категорію та звання оновлює синхронізація з ЄДЕБО.
-            </p>
-          )}
-        </div>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-muted-foreground text-sm">
+          {profile.canEdit
+            ? 'Зміни одразу з’являються на публічній сторінці (оновлення — до 5 хвилин).'
+            : 'Редагувати цей профіль можуть сам викладач і керівництво.'}
+        </p>
+        {slug && (
+          <Button variant="outline" size="sm" asChild>
+            <Link href={`/teachers/${slug}`} target="_blank">
+              Публічна сторінка
+              <ArrowUpRight size={14} />
+            </Link>
+          </Button>
+        )}
       </div>
+      <TeacherProfileView profile={profile} editable />
     </div>
   )
 }

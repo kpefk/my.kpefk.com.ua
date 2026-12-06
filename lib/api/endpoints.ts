@@ -83,6 +83,8 @@ export const ENDPOINTS = {
     LIST: '/staff',
     QUALIFICATION_UPGRADES: (teacherId: string) => `/staff/${teacherId}/qualification-upgrades`,
     PROFILE: (teacherId: string) => `/staff/${teacherId}/profile`,
+    /** Публічний: slug активних викладачів для sitemap.xml */
+    PROFILES_SITEMAP: '/staff/profiles/sitemap',
     PROFILE_CONTACTS: (teacherId: string) => `/staff/${teacherId}/profile/contacts`,
     PROFILE_SECTION: (teacherId: string, section: string) =>
       `/staff/${teacherId}/profile/sections/${section}`,

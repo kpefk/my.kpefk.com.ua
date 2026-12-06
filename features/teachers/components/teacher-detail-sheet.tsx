@@ -107,12 +107,23 @@ export function TeacherDetailSheet({ teacher, open, onClose }: TeacherDetailShee
           </div>
           {/* Профіль є лише у викладацької картки (slug); адміністративна — без нього. */}
           {teacher.slug && (
-            <Button variant="outline" size="sm" asChild className="mt-3 self-start">
-              <Link href={teacherProfileHref(teacher)}>
-                Профіль викладача
-                <ArrowUpRight size={14} />
-              </Link>
-            </Button>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button variant="outline" size="sm" asChild>
+                <Link href={teacherProfileHref(teacher)}>
+                  Профіль викладача
+                  <ArrowUpRight size={14} />
+                </Link>
+              </Button>
+              {/* Публічна сторінка — лише перегляд; редагування — у кабінеті. */}
+              {canManage && (
+                <Button variant="outline" size="sm" asChild>
+                  <Link href={`/teachers/${teacher.id}/edit`}>
+                    <Pencil size={14} />
+                    Редагувати профіль
+                  </Link>
+                </Button>
+              )}
+            </div>
           )}
         </SheetHeader>
 

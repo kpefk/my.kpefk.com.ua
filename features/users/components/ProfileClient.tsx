@@ -3,12 +3,13 @@
 import { useEffect, useState } from 'react'
 
 import Link from 'next/link'
-import { useParams, useRouter } from 'next/navigation'
+import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation'
 
 import { Pencil } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
 	type ProfileDto,
 	type StudentProfileDto,
@@ -16,6 +17,7 @@ import {
 	userService
 } from '@/lib/services'
 import { USER_ROLE_LABELS } from '@/lib/types/user-role.types'
+import { TeacherProfileEditor } from '@/features/teachers/components/profile/TeacherProfileClient'
 import { teacherProfileHref } from '@/features/teachers/types'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/store/auth.store'
@@ -361,7 +363,18 @@ function TeacherSections({ teacher }: { teacher: TeacherProfileDto }) {
 export function ProfileClient() {
 	const params = useParams()
 	const router = useRouter()
+	const pathname = usePathname()
+	const searchParams = useSearchParams()
 	const id = typeof params.id === 'string' ? params.id : null
+	// Вкладка в адресі (?tab=public) — на неї веде «Редагувати» з публічної сторінки.
+	const tab = searchParams.get('tab') === 'public' ? 'public' : 'account'
+	const setTab = (value: string) => {
+		const next = new URLSearchParams(searchParams)
+		if (value === 'public') next.set('tab', 'public')
+		else next.delete('tab')
+		const qs = next.toString()
+		router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
+	}
 
 	const currentUser = useAuthStore(s => s.user)
 	const isHydrated = useAuthStore(s => s.isHydrated)
@@ -464,6 +477,19 @@ export function ProfileClient() {
 
 	const personalBirthday = profile.student?.birthday ?? profile.teacher?.birthday
 	const personalSex = profile.student?.personSexName ?? profile.teacher?.personSexName
+	// Публічний профіль (сторінка /teachers/<slug>) редагує сам викладач у своєму
+	// кабінеті. Викладачем може бути й адміністратор чи керівництво — орієнтуємось
+	// на прив'язку, не на роль. Без slug (адміністративна картка) профілю немає.
+	const publicTeacherId = isOwnProfile && profile.teacher?.slug ? profile.teacher.id : null
+
+	const details = (
+		<div className='grid grid-cols-1 gap-6 lg:grid-cols-2'>
+			{profile.role === 'STUDENT' && profile.student && (
+				<StudentSections student={profile.student} showSensitive={showSensitive} />
+			)}
+			{profile.teacher && <TeacherSections teacher={profile.teacher} />}
+		</div>
+	)
 
 	return (
 		<div className='max-w-6xl space-y-6 p-4 sm:p-6'>
@@ -530,16 +556,20 @@ export function ProfileClient() {
 				</dl>
 			</section>
 
-			<div className='grid grid-cols-1 gap-6 lg:grid-cols-2'>
-				{profile.role === 'STUDENT' && profile.student && (
-					<StudentSections student={profile.student} showSensitive={showSensitive} />
-				)}
-
-				{/* Викладачем може бути й адміністратор чи керівництво — орієнтуємось на прив'язку, не на роль. */}
-				{profile.teacher && (
-					<TeacherSections teacher={profile.teacher} />
-				)}
-			</div>
+			{publicTeacherId ? (
+				<Tabs value={tab} onValueChange={setTab} className='gap-6'>
+					<TabsList>
+						<TabsTrigger value='account'>Обліковий запис</TabsTrigger>
+						<TabsTrigger value='public'>Публічний профіль</TabsTrigger>
+					</TabsList>
+					<TabsContent value='account'>{details}</TabsContent>
+					<TabsContent value='public'>
+						<TeacherProfileEditor teacherId={publicTeacherId} />
+					</TabsContent>
+				</Tabs>
+			) : (
+				details
+			)}
 		</div>
 	)
 }

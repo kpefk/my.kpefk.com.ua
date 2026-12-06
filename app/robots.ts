@@ -1,9 +1,9 @@
 import type { MetadataRoute } from 'next'
 
-const SITE_URL = 'https://my.kpefk.com.ua'
+import { SITE_URL } from '@/lib/site'
 
-// Публічна точка входу — /sign-in; решта сторінок за авторизацією і для бота
-// перенаправляють на вхід, тож закривати їх тут не потрібно.
+// Публічні сторінки — /sign-in і профілі викладачів /teachers/<slug>; решта за
+// авторизацією і для бота перенаправляє на вхід, тож закривати її тут не потрібно.
 export default function robots(): MetadataRoute.Robots {
 	return {
 		rules: { userAgent: '*', allow: '/' },

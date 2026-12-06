@@ -15,6 +15,7 @@ export interface UserDto {
     groupName: string | null
   } | null
   teacher?: {
+    id: string
     lastName: string | null
     firstName: string | null
     middleName: string | null
