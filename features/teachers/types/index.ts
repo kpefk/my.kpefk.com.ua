@@ -63,6 +63,8 @@ export interface QualificationUpgradeDto {
   endDate: string
   hours: number
   certificateNumber: string | null
+  /** Посилання на сертифікат/курс, додане в профілі (дані ЄДЕБО не змінює). */
+  url: string | null
   createdAt: string
 }
 
@@ -199,6 +201,8 @@ export interface TeacherProfileEntryDto {
   id: string
   year: number | null
   text: string
+  /** Необов'язкове посилання (публікація, сертифікат): текст стає лінком. */
+  url: string | null
 }
 
 export interface TeacherEducationDocumentDto {
@@ -255,6 +259,7 @@ export interface UpdateTeacherContactsPayload {
 export interface ProfileEntryInput {
   year: number | null
   text: string
+  url: string | null
 }
 
 /** Посилання на публічний профіль: slug, а до його призначення — UUID. */

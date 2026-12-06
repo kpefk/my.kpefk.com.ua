@@ -87,6 +87,7 @@ export const ENDPOINTS = {
     PROFILE_SECTION: (teacherId: string, section: string) =>
       `/staff/${teacherId}/profile/sections/${section}`,
     PROFILE_PHOTO: (teacherId: string) => `/staff/${teacherId}/profile/photo`,
+    PROFILE_QUALIFICATION_LINKS: (teacherId: string) => `/staff/${teacherId}/profile/qualification-links`,
     PROFILE_EDUCATION_SYNC: (teacherId: string) => `/staff/${teacherId}/profile/education/sync`,
     ATTESTATIONS: (teacherId: string) => `/staff/${teacherId}/attestations`,
     ATTESTATION_ITEM: (teacherId: string, id: string) => `/staff/${teacherId}/attestations/${id}`,

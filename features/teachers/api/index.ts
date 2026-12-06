@@ -185,6 +185,14 @@ export function useReplaceProfileSection(teacherId: string) {
   )
 }
 
+export function useUpdateQualificationLinks(teacherId: string) {
+  return useProfileMutation(
+    (links: { id: string; url: string | null }[]) =>
+      apiPut(ENDPOINTS.STAFF.PROFILE_QUALIFICATION_LINKS(teacherId), { links }),
+    'Посилання збережено',
+  )
+}
+
 export function useUploadTeacherPhoto(teacherId: string) {
   return useProfileMutation(
     (file: File) => {

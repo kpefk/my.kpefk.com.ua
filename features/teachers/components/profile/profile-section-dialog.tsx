@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, Link2, Plus, Trash2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -22,6 +22,7 @@ interface DraftRow {
   key: string
   year: string
   text: string
+  url: string
 }
 
 interface ProfileSectionDialogProps {
@@ -37,9 +38,10 @@ interface ProfileSectionDialogProps {
 
 const MIN_YEAR = 1950
 const MAX_YEAR = 2100
+const URL_RE = /^https:\/\/\S+$/
 
 function toDraft(entries: TeacherProfileEntryDto[]): DraftRow[] {
-  return entries.map((e) => ({ key: e.id, year: e.year != null ? String(e.year) : '', text: e.text }))
+  return entries.map((e) => ({ key: e.id, year: e.year != null ? String(e.year) : '', text: e.text, url: e.url ?? '' }))
 }
 
 /** Редактор розділу «рік + текст»: зберігає весь список одним запитом. */
@@ -78,7 +80,7 @@ function SectionForm({
     })
 
   const addRow = () =>
-    setRows((prev) => [...prev, { key: crypto.randomUUID(), year: withYear ? String(new Date().getFullYear()) : '', text: '' }])
+    setRows((prev) => [...prev, { key: crypto.randomUUID(), year: withYear ? String(new Date().getFullYear()) : '', text: '', url: '' }])
 
   const filled = rows.filter((r) => r.text.trim().length > 0)
   const invalidYear = filled.some((r) => {
@@ -86,12 +88,17 @@ function SectionForm({
     const y = Number(r.year)
     return !Number.isInteger(y) || y < MIN_YEAR || y > MAX_YEAR
   })
+  const invalidUrl = filled.some((r) => r.url.trim() !== '' && !URL_RE.test(r.url.trim()))
 
   const handleSave = () => {
     save.mutate(
       {
         section,
-        entries: filled.map((r) => ({ year: r.year ? Number(r.year) : null, text: r.text.trim() })),
+        entries: filled.map((r) => ({
+          year: r.year ? Number(r.year) : null,
+          text: r.text.trim(),
+          url: r.url.trim() || null,
+        })),
       },
       { onSuccess: () => onOpenChange(false) },
     )
@@ -122,15 +129,30 @@ function SectionForm({
                 placeholder="Рік"
               />
             )}
-            <Textarea
-              aria-label="Текст запису"
-              className="min-h-10 flex-1"
-              rows={1}
-              value={row.text}
-              maxLength={2000}
-              placeholder={placeholder}
-              onChange={(e) => update(row.key, { text: e.target.value })}
-            />
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <Textarea
+                aria-label="Текст запису"
+                className="min-h-10"
+                rows={1}
+                value={row.text}
+                maxLength={2000}
+                placeholder={placeholder}
+                onChange={(e) => update(row.key, { text: e.target.value })}
+              />
+              <div className="relative">
+                <Link2 size={14} className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2" />
+                <Input
+                  aria-label="Посилання"
+                  type="url"
+                  inputMode="url"
+                  className="h-8 pl-8 text-sm"
+                  value={row.url}
+                  maxLength={1000}
+                  placeholder="Посилання (необов'язково), https://…"
+                  onChange={(e) => update(row.key, { url: e.target.value })}
+                />
+              </div>
+            </div>
             <div className="flex shrink-0 flex-col">
               <Button type="button" variant="ghost" size="icon" className="size-6" aria-label="Вище" disabled={index === 0} onClick={() => move(index, -1)}>
                 <ArrowUp size={14} />
@@ -160,12 +182,13 @@ function SectionForm({
       {invalidYear && (
         <p className="text-destructive text-sm">Рік має бути між {MIN_YEAR} і {MAX_YEAR}.</p>
       )}
+      {invalidUrl && <p className="text-destructive text-sm">Посилання має починатися з https://</p>}
 
       <DialogFooter>
         <Button variant="outline" onClick={() => onOpenChange(false)}>
           Скасувати
         </Button>
-        <Button onClick={handleSave} disabled={save.isPending || invalidYear}>
+        <Button onClick={handleSave} disabled={save.isPending || invalidYear || invalidUrl}>
           {save.isPending ? 'Збереження…' : 'Зберегти'}
         </Button>
       </DialogFooter>

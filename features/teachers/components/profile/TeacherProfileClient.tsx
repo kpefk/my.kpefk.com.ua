@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { Camera, Globe, Mail, Pencil, Phone, RefreshCw, Send, Trash2 } from 'lucide-react'
+import { Camera, Check, Globe, Link2, Pencil, RefreshCw, Send, Trash2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { cn } from '@/lib/utils'
 import { ApiError } from '@/types/api'
 
 import {
@@ -17,6 +18,7 @@ import {
 } from '../../api'
 import {
   formatDate,
+  type QualificationUpgradeDto,
   TEACHER_PROFILE_SECTIONS,
   type TeacherEducationDocumentDto,
   type TeacherProfileDto,
@@ -25,6 +27,7 @@ import {
 } from '../../types'
 import { ProfileContactsDialog } from './profile-contacts-dialog'
 import { ProfileSectionDialog } from './profile-section-dialog'
+import { QualificationLinksDialog } from './qualification-links-dialog'
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024
 const PHOTO_SIDE = 800
@@ -85,21 +88,18 @@ function socialLabel(url: string): { label: string; isTelegram: boolean } {
   }
 }
 
-// ── Layout primitives ─────────────────────────────────────────────
+/*
+ * Розмітка повторює шаблон profile_teacher.php сайту kpefk.com.ua: темна
+ * картка зліва (фото, ПІБ, підрозділ, освітні компоненти, контакти), справа —
+ * картка фактів про освіту і розділи-списки «рік — текст». Порожні розділи
+ * показують «—», як на сайті. Кольори — токени MyKPEFK (brand/gold).
+ */
 
-function Section({
-  title,
-  action,
-  children,
-}: {
-  title: string
-  action?: React.ReactNode
-  children: React.ReactNode
-}) {
+function Section({ title, action, children }: { title: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section className="border-border bg-card rounded-xl border p-6">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-base font-medium">{title}</h2>
+    <section className="space-y-4">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-brand-900 dark:text-foreground text-lg font-semibold">{title}</h2>
         {action}
       </div>
       {children}
@@ -107,38 +107,52 @@ function Section({
   )
 }
 
-function EditButton({ onClick, label = 'Редагувати' }: { onClick: () => void; label?: string }) {
+function EditButton({ onClick }: { onClick: () => void }) {
   return (
     <Button variant="ghost" size="sm" onClick={onClick}>
       <Pencil size={14} />
-      {label}
+      Редагувати
     </Button>
   )
 }
 
-function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="text-muted-foreground text-sm">{children}</p>
-}
-
-function Timeline({ entries }: { entries: TeacherProfileEntryDto[] }) {
+/** Текст із необов'язковим посиланням — лінк у новій вкладці, як на сайті. */
+function MaybeLink({ url, children }: { url: string | null; children: React.ReactNode }) {
+  if (!url) return <>{children}</>
   return (
-    <ol className="space-y-3">
-      {entries.map((e) => (
-        <li key={e.id} className="grid grid-cols-[3.5rem_1fr] gap-3 text-sm">
-          <span className="text-muted-foreground tabular-nums">{e.year ?? ''}</span>
-          <span className="break-words whitespace-pre-line">{e.text}</span>
-        </li>
-      ))}
-    </ol>
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="text-brand-700 dark:text-primary underline-offset-4 hover:underline"
+    >
+      {children}
+    </a>
   )
 }
 
-// ── Sections ──────────────────────────────────────────────────────
+function EntryText({ entry }: { entry: TeacherProfileEntryDto }) {
+  return <MaybeLink url={entry.url}>{entry.text}</MaybeLink>
+}
 
-/** Рядок картки фактів — як `.teacher-facts` на kpefk.com.ua. */
+function Dash() {
+  return <p className="text-muted-foreground text-[15px]">—</p>
+}
+
+/** Рядок списку «рік — текст» (`.teacher-list` на сайті). */
+function YearRow({ year, children }: { year: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <li className="grid grid-cols-[3rem_1fr] gap-3 text-[15px]">
+      <span className="text-brand-700 dark:text-primary font-semibold tabular-nums">{year}</span>
+      <span className="min-w-0 break-words whitespace-pre-line">{children}</span>
+    </li>
+  )
+}
+
+/** Рядок картки фактів (`.teacher-facts`). */
 function FactRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="border-border/70 grid gap-1 border-b py-3 text-sm last:border-b-0 sm:grid-cols-[15rem_1fr] sm:gap-4">
+    <div className="border-border/70 grid gap-1 border-b py-3 text-[15px] last:border-b-0 sm:grid-cols-[15rem_1fr] sm:gap-4">
       <dt className="text-muted-foreground">{label}</dt>
       <dd className="font-medium break-words">{value || '—'}</dd>
     </div>
@@ -149,15 +163,15 @@ function diplomaDate(doc: TeacherEducationDocumentDto): string | number | null {
   return doc.documentDateGet ? formatDate(doc.documentDateGet) : doc.yearEnd
 }
 
-function DiplomaRows({ doc, showType }: { doc: TeacherEducationDocumentDto; showType: boolean }) {
+/** Перший диплом — «освіта», другий — «додаткова освіта», як на сайті. */
+function DiplomaRows({ doc, index }: { doc: TeacherEducationDocumentDto; index: number }) {
   return (
     <>
-      {showType && <FactRow label="документ" value={doc.documentTypeName} />}
+      <FactRow label={index === 0 ? 'освіта' : 'додаткова освіта'} value="вища" />
       <FactRow label="закінчив(ла)" value={doc.issuedBy} />
       <FactRow label="дата закінчення" value={diplomaDate(doc)} />
       <FactRow label="спеціальність" value={[doc.specialtyCode, doc.specialtyName].filter(Boolean).join(' ')} />
       <FactRow label="кваліфікація" value={doc.qualificationName} />
-      {doc.awardTypeName && <FactRow label="відзнака" value={doc.awardTypeName} />}
     </>
   )
 }
@@ -166,24 +180,22 @@ function DiplomaRows({ doc, showType }: { doc: TeacherEducationDocumentDto; show
  * Освіта: дипломи магістра/спеціаліста (або бакалавра, якщо їх немає) — відбір
  * на бекенді; науковий ступінь і вчене звання — з документів ЄДЕБО.
  */
-function EducationSection({ profile }: { profile: TeacherProfileDto }) {
+function EducationFacts({ profile }: { profile: TeacherProfileDto }) {
   const sync = useSyncTeacherEducation(profile.teacher.id)
   const docs = profile.educationDocuments
-  const science = docs.filter((d) => d.scienceDegree || d.academicTitle)
   const diplomas = docs.filter((d) => !d.scienceDegree && !d.academicTitle)
-
-  const degree = science.find((d) => d.scienceDegree)
-  const title = science.find((d) => d.academicTitle)?.academicTitle ?? null
+  const degree = docs.find((d) => d.scienceDegree)
+  const title = docs.find((d) => d.academicTitle)?.academicTitle ?? null
   const degreeText = degree
     ? [degree.scienceDegree, degree.scienceSpeciality && `(${degree.scienceSpeciality})`].filter(Boolean).join(' ')
     : null
 
   return (
     <div className="space-y-2">
-      <dl className="bg-muted/60 rounded-2xl px-5 py-2">
-        <FactRow label="освіта" value={diplomas.length > 0 ? 'вища' : null} />
-        {diplomas.map((doc) => (
-          <DiplomaRows key={doc.id} doc={doc} showType={diplomas.length > 1} />
+      <dl className="bg-muted/60 rounded-3xl px-5 py-2 sm:px-6">
+        {diplomas.length === 0 && <FactRow label="освіта" value={null} />}
+        {diplomas.map((doc, i) => (
+          <DiplomaRows key={doc.id} doc={doc} index={i} />
         ))}
         <FactRow label="кваліфікаційна категорія" value={profile.teacher.skillName} />
         <FactRow label="педагогічне звання" value={profile.teacher.dignityNames} />
@@ -208,70 +220,101 @@ function EducationSection({ profile }: { profile: TeacherProfileDto }) {
   )
 }
 
-function ComponentsSection({ profile }: { profile: TeacherProfileDto }) {
-  const { academicYear, items } = profile.components
-  const mandatory = items.filter((c) => c.isMandatory)
-  const elective = items.filter((c) => !c.isMandatory)
+function qualificationDetails(u: QualificationUpgradeDto): string {
+  return [
+    u.organizationName,
+    u.certificateNumber ? `${u.certificateNumber} від ${formatDate(u.endDate)}` : null,
+    `${u.hours} год.`,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+}
 
+function QualificationSection({ profile }: { profile: TeacherProfileDto }) {
+  const [open, setOpen] = useState(false)
+  const items = profile.qualificationUpgrades
   return (
-    <Section title={`Освітні компоненти, ${academicYear.replace('-', '–')} н. р.`}>
+    <Section
+      title="Підвищення кваліфікації"
+      action={
+        profile.canEdit &&
+        items.length > 0 && (
+          <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>
+            <Link2 size={14} />
+            Посилання
+          </Button>
+        )
+      }
+    >
       {items.length === 0 ? (
-        <Empty>Навантаження на цей навчальний рік ще не розподілено.</Empty>
+        <Dash />
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2">
-          {[
-            { title: "Обов'язкові", list: mandatory },
-            { title: 'Вибіркові', list: elective },
-          ]
-            .filter((g) => g.list.length > 0)
-            .map((g) => (
-              <div key={g.title}>
-                <h3 className="text-muted-foreground mb-2 text-sm">{g.title}</h3>
-                <ul className="space-y-1.5 text-sm">
-                  {g.list.map((c) => (
-                    <li key={c.name}>{c.name}</li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-        </div>
+        <ul className="space-y-3">
+          {items.map((u) => (
+            <YearRow key={u.id} year={new Date(u.endDate).getFullYear()}>
+              <MaybeLink url={u.url}>«{u.courseName}»</MaybeLink>
+              <span className="text-muted-foreground block text-sm">{qualificationDetails(u)}</span>
+            </YearRow>
+          ))}
+        </ul>
       )}
+      {profile.canEdit && (
+        <p className="text-muted-foreground text-xs">
+          Дані з ЄДЕБО. Щоб додати чи виправити запис, зверніться до відділу кадрів. Посилання на сертифікати можна
+          додати самостійно.
+        </p>
+      )}
+      <QualificationLinksDialog
+        teacherId={profile.teacher.id}
+        upgrades={items}
+        open={open}
+        onOpenChange={setOpen}
+      />
     </Section>
   )
 }
 
-function QualificationSection({ profile }: { profile: TeacherProfileDto }) {
+interface EntryGroup {
+  title: string
+  entries: TeacherProfileEntryDto[]
+}
+
+/** «Додаткова інформація»: рядок «## Заголовок» відкриває групу (як на сайті). */
+function groupAdditionalInfo(entries: TeacherProfileEntryDto[]): EntryGroup[] {
+  const groups: EntryGroup[] = []
+  let current: EntryGroup = { title: '', entries: [] }
+  for (const entry of entries) {
+    const text = entry.text.trim()
+    if (text.startsWith('##')) {
+      if (current.title || current.entries.length > 0) groups.push(current)
+      current = { title: text.replace(/^#+/, '').trim(), entries: [] }
+      continue
+    }
+    current.entries.push(entry)
+  }
+  if (current.title || current.entries.length > 0) groups.push(current)
+  return groups
+}
+
+function AdditionalInfo({ entries }: { entries: TeacherProfileEntryDto[] }) {
   return (
-    <Section title="Підвищення кваліфікації">
-      {profile.qualificationUpgrades.length === 0 ? (
-        <Empty>У ЄДЕБО ще немає відомостей про підвищення кваліфікації.</Empty>
-      ) : (
-        <ol className="space-y-3">
-          {profile.qualificationUpgrades.map((u) => (
-            <li key={u.id} className="grid grid-cols-[3.5rem_1fr] gap-3 text-sm">
-              <span className="text-muted-foreground tabular-nums">{new Date(u.endDate).getFullYear()}</span>
-              <div className="min-w-0">
-                <p className="break-words">«{u.courseName}»</p>
-                <p className="text-muted-foreground break-words">
-                  {[
-                    u.organizationName,
-                    u.certificateNumber ? `${u.certificateNumber} від ${formatDate(u.endDate)}` : null,
-                    `${u.hours} год.`,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      )}
-      {profile.canEdit && (
-        <p className="text-muted-foreground mt-4 text-xs">
-          Дані з ЄДЕБО. Щоб додати чи виправити запис, зверніться до відділу кадрів.
-        </p>
-      )}
-    </Section>
+    <div className="space-y-4">
+      {groupAdditionalInfo(entries).map((group, i) => (
+        <div key={`${group.title}-${i}`} className="space-y-2">
+          {group.title && <h3 className="text-[15px] font-semibold">{group.title}</h3>}
+          <ul className="space-y-2">
+            {group.entries.map((e) => (
+              <li key={e.id} className="flex gap-2.5 text-[15px]">
+                <Check size={16} className="text-brand-700 dark:text-primary mt-1 shrink-0" aria-hidden />
+                <span className="min-w-0 break-words whitespace-pre-line">
+                  <EntryText entry={e} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
   )
 }
 
@@ -284,21 +327,28 @@ function EntriesSection({
 }) {
   const [open, setOpen] = useState(false)
   const entries = profile.entries[config.key]
-
-  // Порожні розділи бачить лише той, хто може їх заповнити.
-  if (entries.length === 0 && !profile.canEdit) return null
+  const hasYear = entries.some((e) => e.year != null)
+  const isAdditional = config.key === 'ADDITIONAL_INFO'
 
   return (
     <Section title={config.title} action={profile.canEdit && <EditButton onClick={() => setOpen(true)} />}>
       {entries.length === 0 ? (
-        <Empty>Ще не заповнено.</Empty>
-      ) : config.withYear ? (
-        <Timeline entries={entries} />
-      ) : (
-        <ul className="list-disc space-y-1.5 pl-5 text-sm">
+        <Dash />
+      ) : isAdditional ? (
+        <AdditionalInfo entries={entries} />
+      ) : hasYear ? (
+        <ul className="space-y-3">
           {entries.map((e) => (
-            <li key={e.id} className="break-words">
-              {e.text}
+            <YearRow key={e.id} year={e.year ?? ''}>
+              <EntryText entry={e} />
+            </YearRow>
+          ))}
+        </ul>
+      ) : (
+        <ul className="space-y-3 text-[15px]">
+          {entries.map((e) => (
+            <li key={e.id} className="break-words whitespace-pre-line">
+              <EntryText entry={e} />
             </li>
           ))}
         </ul>
@@ -308,7 +358,7 @@ function EntriesSection({
         section={config.key as TeacherProfileSection}
         title={config.title}
         withYear={config.withYear}
-        placeholder={config.placeholder}
+        placeholder={isAdditional ? `${config.placeholder} (рядок «## Заголовок» — нова група)` : config.placeholder}
         entries={entries}
         open={open}
         onOpenChange={setOpen}
@@ -317,7 +367,29 @@ function EntriesSection({
   )
 }
 
-// ── Aside: photo, name, contacts ──────────────────────────────────
+// ── Темна картка: фото, ПІБ, підрозділ, ОК, контакти ──────────────
+
+function CardBlock({
+  label,
+  action,
+  children,
+}: {
+  label: string
+  action?: React.ReactNode
+  children: React.ReactNode
+}) {
+  return (
+    <div className="space-y-2 border-t border-white/10 pt-5">
+      <div className="flex min-h-7 items-center justify-between gap-2">
+        <p className="text-gold-400 text-[13px] font-semibold">{label}</p>
+        {action}
+      </div>
+      {children}
+    </div>
+  )
+}
+
+const ON_DARK_BUTTON = 'text-white hover:bg-white/10 hover:text-white'
 
 function PhotoBlock({ profile }: { profile: TeacherProfileDto }) {
   const inputRef = useRef<HTMLInputElement>(null)
@@ -344,23 +416,25 @@ function PhotoBlock({ profile }: { profile: TeacherProfileDto }) {
   }
 
   return (
-    <div className="space-y-2">
-      <div className="bg-muted relative mx-auto aspect-square w-full max-w-60 overflow-hidden rounded-xl lg:max-w-none">
+    <div className="flex flex-col items-center gap-3">
+      <div className="size-33 overflow-hidden rounded-full bg-white/10 ring-4 ring-white">
         {profile.photoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- проксі бекенду, next/image тут нічого не дає
           <img
             src={profile.photoUrl}
             alt={`${profile.teacher.lastName} ${profile.teacher.firstName}`}
+            width={132}
+            height={132}
             className="size-full object-cover"
           />
         ) : (
-          <div className="text-muted-foreground flex size-full items-center justify-center text-4xl font-medium select-none">
+          <div className="flex size-full items-center justify-center text-3xl font-semibold select-none" aria-hidden>
             {initials(profile.teacher)}
           </div>
         )}
       </div>
       {profile.canEdit && (
-        <div className="flex gap-2">
+        <div className="flex gap-1">
           <input
             ref={inputRef}
             type="file"
@@ -368,7 +442,13 @@ function PhotoBlock({ profile }: { profile: TeacherProfileDto }) {
             className="hidden"
             onChange={(e) => void onFile(e.target.files?.[0])}
           />
-          <Button variant="outline" size="sm" className="flex-1" disabled={busy} onClick={() => inputRef.current?.click()}>
+          <Button
+            variant="ghost"
+            size="sm"
+            className={ON_DARK_BUTTON}
+            disabled={busy}
+            onClick={() => inputRef.current?.click()}
+          >
             <Camera size={14} />
             {busy && !remove.isPending ? 'Завантаження…' : profile.photoUrl ? 'Змінити фото' : 'Додати фото'}
           </Button>
@@ -376,6 +456,7 @@ function PhotoBlock({ profile }: { profile: TeacherProfileDto }) {
             <Button
               variant="ghost"
               size="sm"
+              className={ON_DARK_BUTTON}
               aria-label="Видалити фото"
               disabled={busy}
               onClick={() => {
@@ -387,55 +468,116 @@ function PhotoBlock({ profile }: { profile: TeacherProfileDto }) {
           )}
         </div>
       )}
-      {photoError && <p className="text-destructive text-xs">{photoError}</p>}
+      {photoError && <p className="text-center text-xs text-red-300">{photoError}</p>}
       {profile.canEdit && !photoError && (
-        <p className="text-muted-foreground text-xs">Фото обріжеться до квадрата по центру.</p>
+        <p className="text-center text-xs text-white/60">Фото обріжеться до квадрата по центру.</p>
       )}
     </div>
   )
 }
 
-function ContactsBlock({ profile }: { profile: TeacherProfileDto }) {
-  const [open, setOpen] = useState(false)
-  const hasAny = !!profile.phone || !!profile.publicEmail || profile.socialLinks.length > 0
+function ComponentsBlock({ profile }: { profile: TeacherProfileDto }) {
+  const { items } = profile.components
+  const groups = [
+    { title: "Обов'язкові ОК", list: items.filter((c) => c.isMandatory) },
+    { title: 'Вибіркові ОК', list: items.filter((c) => !c.isMandatory) },
+  ].filter((g) => g.list.length > 0)
 
   return (
-    <div className="border-border space-y-3 border-t pt-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-sm font-medium">Контакти</h2>
-        {profile.canEdit && <EditButton onClick={() => setOpen(true)} />}
-      </div>
-      {!hasAny && <Empty>Не вказано.</Empty>}
-      <ul className="space-y-2 text-sm">
-        {profile.phone && (
-          <li className="flex items-center gap-2">
-            <Phone size={14} className="text-muted-foreground shrink-0" />
-            <a href={`tel:${profile.phone.replace(/[^\d+]/g, '')}`} className="hover:underline">
+    <CardBlock label="Освітні компоненти">
+      {groups.length === 0 && <p className="text-[15px]">—</p>}
+      {groups.map((g) => (
+        <div key={g.title} className="space-y-1.5 pt-1">
+          <p className="text-xs text-white/60">{g.title}</p>
+          <ul className="space-y-1.5 text-[15px]">
+            {g.list.map((c) => (
+              <li key={c.name}>{c.name}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </CardBlock>
+  )
+}
+
+function ContactRow({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="space-y-0.5">
+      <dt className="text-xs text-white/60">{label}</dt>
+      <dd className="text-[15px] break-words">{children}</dd>
+    </div>
+  )
+}
+
+const LINK = 'underline-offset-4 hover:underline'
+
+function ContactsBlock({ profile }: { profile: TeacherProfileDto }) {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <CardBlock
+      label="Контактна інформація"
+      action={
+        profile.canEdit && (
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Редагувати контакти"
+            title="Редагувати контакти"
+            className={cn('size-7', ON_DARK_BUTTON)}
+            onClick={() => setOpen(true)}
+          >
+            <Pencil size={14} />
+          </Button>
+        )
+      }
+    >
+      <dl className="space-y-3">
+        <ContactRow label="Телефон">
+          {profile.phone ? (
+            <a href={`tel:${profile.phone.replace(/[^\d+]/g, '')}`} className={LINK}>
               {profile.phone}
             </a>
-          </li>
-        )}
-        {profile.publicEmail && (
-          <li className="flex items-center gap-2">
-            <Mail size={14} className="text-muted-foreground shrink-0" />
-            <a href={`mailto:${profile.publicEmail}`} className="break-all hover:underline">
+          ) : (
+            '—'
+          )}
+        </ContactRow>
+        <ContactRow label="E-mail">
+          {profile.publicEmail ? (
+            <a href={`mailto:${profile.publicEmail}`} className={cn(LINK, 'break-all')}>
               {profile.publicEmail}
             </a>
-          </li>
-        )}
-        {profile.socialLinks.map((url) => {
-          const { label, isTelegram } = socialLabel(url)
-          const Icon = isTelegram ? Send : Globe
-          return (
-            <li key={url} className="flex items-center gap-2">
-              <Icon size={14} className="text-muted-foreground shrink-0" />
-              <a href={url} target="_blank" rel="noopener noreferrer" className="hover:underline">
-                {label}
-              </a>
-            </li>
-          )
-        })}
-      </ul>
+          ) : (
+            '—'
+          )}
+        </ContactRow>
+        <ContactRow label="Соціальні мережі">
+          {profile.socialLinks.length === 0 ? (
+            '—'
+          ) : (
+            <ul className="mt-1 flex flex-wrap gap-2">
+              {profile.socialLinks.map((url) => {
+                const { label, isTelegram } = socialLabel(url)
+                const Icon = isTelegram ? Send : Globe
+                return (
+                  <li key={url}>
+                    <a
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={label}
+                      title={label}
+                      className="flex size-9 items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-white/20"
+                    >
+                      <Icon size={16} />
+                    </a>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </ContactRow>
+      </dl>
       <ProfileContactsDialog
         teacherId={profile.teacher.id}
         phone={profile.phone}
@@ -444,29 +586,27 @@ function ContactsBlock({ profile }: { profile: TeacherProfileDto }) {
         open={open}
         onOpenChange={setOpen}
       />
-    </div>
+    </CardBlock>
   )
 }
 
 function ProfileAside({ profile }: { profile: TeacherProfileDto }) {
   const t = profile.teacher
   return (
-    <aside className="border-border bg-card h-fit space-y-4 rounded-xl border p-6 lg:sticky lg:top-6">
+    <aside className="bg-brand-950 h-fit space-y-5 rounded-3xl px-5 py-6 text-white lg:sticky lg:top-22">
       <PhotoBlock profile={profile} />
-      <div className="space-y-1">
-        <h1 className="text-xl leading-tight font-medium">
-          {t.lastName}
-          <span className="block font-normal">{[t.firstName, t.middleName].filter(Boolean).join(' ')}</span>
+      <div>
+        <h1>
+          <span className="block text-xl font-semibold">{t.lastName}</span>
+          <span className="block font-medium">{[t.firstName, t.middleName].filter(Boolean).join(' ')}</span>
         </h1>
-        {t.positionName && <p className="text-muted-foreground text-sm">{t.positionName}</p>}
-        {!t.isActive && <p className="text-muted-foreground text-sm">Не працює в коледжі</p>}
+        {t.positionName && <p className="mt-1 text-sm text-white/70">{t.positionName.toLowerCase()}</p>}
+        {!t.isActive && <p className="mt-1 text-sm text-white/70">не працює в коледжі</p>}
       </div>
-      {t.chairName && (
-        <div className="border-border space-y-1 border-t pt-4">
-          <h2 className="text-muted-foreground text-xs">Підрозділ</h2>
-          <p className="text-sm">{t.chairName}</p>
-        </div>
-      )}
+      <CardBlock label="Підрозділ">
+        <p className="text-[15px]">{t.chairName ?? '—'}</p>
+      </CardBlock>
+      <ComponentsBlock profile={profile} />
       <ContactsBlock profile={profile} />
     </aside>
   )
@@ -476,9 +616,9 @@ function ProfileAside({ profile }: { profile: TeacherProfileDto }) {
 
 function ProfileSkeleton() {
   return (
-    <div className="grid gap-6 lg:grid-cols-[18rem_1fr]">
-      <div className="border-border bg-card space-y-4 rounded-xl border p-6">
-        <Skeleton className="aspect-square w-full rounded-xl" />
+    <div className="grid gap-8 lg:grid-cols-[17rem_1fr]">
+      <div className="border-border bg-card space-y-4 rounded-3xl border p-6">
+        <Skeleton className="mx-auto size-33 rounded-full" />
         <Skeleton className="h-6 w-40" />
         <Skeleton className="h-4 w-24" />
       </div>
@@ -537,27 +677,22 @@ export function TeacherProfileClient() {
     )
   }
 
-  const [first, ...restSections] = TEACHER_PROFILE_SECTIONS
+  const pedagogical = TEACHER_PROFILE_SECTIONS.find((c) => c.key === 'PEDAGOGICAL_ACTIVITY')
+  const publications = TEACHER_PROFILE_SECTIONS.find((c) => c.key === 'PUBLICATION')
+  const rest = TEACHER_PROFILE_SECTIONS.filter((c) => c.key !== 'PEDAGOGICAL_ACTIVITY' && c.key !== 'PUBLICATION')
 
   return (
     <div className="max-w-6xl p-4 sm:p-6">
-      <div className="grid gap-6 lg:grid-cols-[18rem_1fr]">
+      <div className="grid gap-8 lg:grid-cols-[17rem_1fr]">
         <ProfileAside profile={profile} />
-        <div className="min-w-0 space-y-6">
-          <EducationSection profile={profile} />
-          <ComponentsSection profile={profile} />
-          {first && <EntriesSection profile={profile} config={first} />}
-          {restSections
-            .filter((s) => s.key === 'PUBLICATION')
-            .map((s) => (
-              <EntriesSection key={s.key} profile={profile} config={s} />
-            ))}
+        <div className="min-w-0 space-y-10">
+          <EducationFacts profile={profile} />
+          {pedagogical && <EntriesSection profile={profile} config={pedagogical} />}
+          {publications && <EntriesSection profile={profile} config={publications} />}
           <QualificationSection profile={profile} />
-          {restSections
-            .filter((s) => s.key !== 'PUBLICATION')
-            .map((s) => (
-              <EntriesSection key={s.key} profile={profile} config={s} />
-            ))}
+          {rest.map((c) => (
+            <EntriesSection key={c.key} profile={profile} config={c} />
+          ))}
           {profile.canEdit && (
             <p className="text-muted-foreground text-xs">
               Посаду, підрозділ, категорію та звання оновлює синхронізація з ЄДЕБО.
