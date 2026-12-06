@@ -141,7 +141,7 @@ function GoogleClassroomSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="flex flex-col gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-[min(1120px,95vw)]">
+      <SheetContent side="right" className="flex flex-col gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-[min(900px,95vw)]">
         <SheetHeader className="border-b">
           <SheetTitle>Google Classroom</SheetTitle>
           <SheetDescription>
