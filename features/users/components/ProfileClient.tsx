@@ -74,6 +74,34 @@ function classifyHttpError(error: unknown): PageState {
 
 // ── UI Primitives ──────────────────────────────────────────────────
 
+/** Фото викладача або ініціали (якщо фото немає чи воно не завантажилось). */
+function ProfileAvatar({ name, photoUrl }: { name: string; photoUrl?: string | null }) {
+	const [failedUrl, setFailedUrl] = useState<string | null>(null)
+
+	if (photoUrl && failedUrl !== photoUrl) {
+		return (
+			// eslint-disable-next-line @next/next/no-img-element -- проксі бекенду, next/image тут нічого не дає
+			<img
+				src={photoUrl}
+				alt={name}
+				width={64}
+				height={64}
+				onError={() => setFailedUrl(photoUrl)}
+				className='bg-muted size-16 shrink-0 rounded-full object-cover'
+			/>
+		)
+	}
+
+	return (
+		<div
+			aria-hidden
+			className='bg-muted text-muted-foreground flex size-16 shrink-0 items-center justify-center rounded-full text-xl font-medium select-none'
+		>
+			{getInitials(name)}
+		</div>
+	)
+}
+
 /** Пара мітка + значення. Не рендерується, якщо value порожнє. */
 function ProfileField({ label, value }: { label: string; value: React.ReactNode }) {
 	if (value === null || value === undefined || value === '') return null
@@ -441,12 +469,7 @@ export function ProfileClient() {
 		<div className='max-w-6xl space-y-6 p-4 sm:p-6'>
 			<section className='border-border bg-card rounded-xl border p-6'>
 				<header className='flex flex-col gap-4 sm:flex-row sm:items-center'>
-					<div
-						aria-hidden
-						className='bg-muted text-muted-foreground flex size-16 shrink-0 items-center justify-center rounded-full text-xl font-medium select-none'
-					>
-						{getInitials(displayName)}
-					</div>
+					<ProfileAvatar name={displayName} photoUrl={profile.teacher?.photoUrl} />
 
 					<div className='min-w-0 flex-1 space-y-1'>
 						<h1 className='text-2xl font-medium tracking-tight'>{displayName}</h1>

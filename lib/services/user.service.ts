@@ -39,6 +39,8 @@ export interface StudentProfileDto {
 export interface TeacherProfileDto {
   id: string
   slug?: string | null
+  /** Фото з профілю викладача (публічний проксі бекенду) */
+  photoUrl?: string | null
   lastName: string
   firstName: string
   middleName: string | null
