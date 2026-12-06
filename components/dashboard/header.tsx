@@ -12,6 +12,7 @@ interface HeaderProps {
   user: {
     name: string
     subtitle: string
+    photoUrl?: string | null
   }
   onMenuClick: () => void
 }
@@ -54,7 +55,7 @@ export function Header({ user, onMenuClick }: HeaderProps) {
 
       <div className="mx-1 hidden h-8 w-px bg-border sm:block" />
 
-      <UserMenu name={user.name} subtitle={user.subtitle} />
+      <UserMenu name={user.name} subtitle={user.subtitle} photoUrl={user.photoUrl} />
 
       <HeaderIconButton
         onClick={handleLogout}

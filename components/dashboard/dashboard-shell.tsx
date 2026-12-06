@@ -43,7 +43,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         .join(" ")
     : ""
 
-  let headerUser: { name: string; subtitle: string }
+  let headerUser: { name: string; subtitle: string; photoUrl?: string | null }
 
   if (user.role === "STUDENT") {
     // Студент — ПІБ та група
@@ -57,6 +57,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     // Викладач — посада; інші ролі — системна роль (вона визначає доступ)
     headerUser = {
       name: teacherName,
+      photoUrl: user.teacher?.photoUrl,
       subtitle:
         (user.role === "TEACHER" && user.teacher?.positionName) || roleLabel,
     }

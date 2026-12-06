@@ -19,6 +19,8 @@ export interface UserDto {
     firstName: string | null
     middleName: string | null
     positionName: string | null
+    /** Фото з профілю викладача (лише GET /users/profile) */
+    photoUrl?: string | null
   } | null
   createdAt: string
   updatedAt: string

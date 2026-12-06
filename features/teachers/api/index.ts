@@ -4,6 +4,7 @@ import { useCallback } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
+import { authKeys } from '@/features/auth/api'
 import { api, apiDelete, apiGet, apiPatch, apiPost, apiPut } from '@/lib/api/client'
 import { ENDPOINTS } from '@/lib/api/endpoints'
 import { ApiError, type PaginatedResponse } from '@/types/api'
@@ -156,6 +157,7 @@ export function useTeacherProfile(teacherId: string) {
 function useProfileMutation<TVariables>(
   mutationFn: (variables: TVariables) => Promise<unknown>,
   successMessage: string,
+  { refreshSession = false }: { refreshSession?: boolean } = {},
 ) {
   const queryClient = useQueryClient()
   return useMutation({
@@ -163,6 +165,8 @@ function useProfileMutation<TVariables>(
     onSuccess: () => {
       // Профіль + картка/список (кваліфікація показується і в бічній панелі).
       queryClient.invalidateQueries({ queryKey: teacherKeys.all })
+      // Фото показується й в аватарі шапки — перечитуємо сесію (свій профіль).
+      if (refreshSession) queryClient.invalidateQueries({ queryKey: authKeys.me() })
       toast.success(successMessage)
     },
     // Помилки показує глобальний onError QueryClient (providers.tsx).
@@ -206,6 +210,7 @@ export function useUploadTeacherPhoto(teacherId: string) {
         .then((r) => r.data)
     },
     'Фото оновлено',
+    { refreshSession: true },
   )
 }
 
@@ -213,6 +218,7 @@ export function useDeleteTeacherPhoto(teacherId: string) {
   return useProfileMutation(
     () => apiDelete(ENDPOINTS.STAFF.PROFILE_PHOTO(teacherId)),
     'Фото видалено',
+    { refreshSession: true },
   )
 }
 

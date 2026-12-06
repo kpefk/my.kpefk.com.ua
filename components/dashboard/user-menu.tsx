@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { ChevronDown, Settings, User, type LucideIcon } from "lucide-react"
-import type { ReactNode } from "react"
+import { useState, type ReactNode } from "react"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,9 +15,22 @@ import { cn } from "@/lib/utils"
 interface UserMenuProps {
   name: string
   subtitle: string
+  /** Фото з профілю прив'язаного викладача; без нього — ініціали */
+  photoUrl?: string | null
 }
 
-function UserAvatar({ name, className }: { name: string; className?: string }) {
+function UserAvatar({
+  name,
+  photoUrl,
+  className,
+}: {
+  name: string
+  photoUrl?: string | null
+  className?: string
+}) {
+  // Фото, яке не завантажилось (видалене на Drive тощо) — показуємо ініціали.
+  const [failedUrl, setFailedUrl] = useState<string | null>(null)
+
   const initials = name
     .split(/[\s@]/) // розбиваємо і по пробілу і по @ (для email)
     .filter(Boolean)
@@ -25,6 +38,18 @@ function UserAvatar({ name, className }: { name: string; className?: string }) {
     .map((w) => w[0])
     .join("")
     .toUpperCase()
+
+  if (photoUrl && failedUrl !== photoUrl) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- проксі бекенду, next/image тут нічого не дає
+      <img
+        src={photoUrl}
+        alt=""
+        onError={() => setFailedUrl(photoUrl)}
+        className={cn("size-9 rounded-full object-cover shrink-0 bg-muted", className)}
+      />
+    )
+  }
 
   return (
     <div
@@ -59,7 +84,7 @@ function UserMenuItem({
   )
 }
 
-export function UserMenu({ name, subtitle }: UserMenuProps) {
+export function UserMenu({ name, subtitle, photoUrl }: UserMenuProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -67,7 +92,7 @@ export function UserMenu({ name, subtitle }: UserMenuProps) {
           className="group flex items-center gap-2.5 rounded-xl p-1 sm:pr-2.5 outline-none transition-colors hover:bg-accent data-[state=open]:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
           aria-label="Меню користувача"
         >
-          <UserAvatar name={name} />
+          <UserAvatar name={name} photoUrl={photoUrl} />
           <div className="hidden md:block min-w-0 text-left leading-tight">
             <p className="text-sm font-semibold text-foreground truncate max-w-[180px]">
               {name}
@@ -80,7 +105,7 @@ export function UserMenu({ name, subtitle }: UserMenuProps) {
 
       <DropdownMenuContent align="end" className="w-72 rounded-2xl p-2 shadow-floating">
         <div className="flex items-center gap-3 rounded-xl bg-muted/60 p-3">
-          <UserAvatar name={name} className="size-10" />
+          <UserAvatar name={name} photoUrl={photoUrl} className="size-10" />
           <div className="min-w-0 space-y-1">
             <p className="truncate text-sm font-semibold text-foreground">{name}</p>
             <span className="inline-flex rounded-full bg-primary-light px-2 py-0.5 text-xs font-medium text-primary">
