@@ -5,6 +5,7 @@ import { useTheme } from 'next-themes'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/store/auth.store'
 import { useMounted } from '@/hooks/use-mounted'
+import { NotificationPreferences } from '@/features/notifications/components/notification-preferences'
 
 const THEMES = [
   { value: 'light', label: 'Світла', icon: Sun },
@@ -61,6 +62,8 @@ export function SettingsClient() {
           ))}
         </div>
       </section>
+
+      <NotificationPreferences />
     </div>
   )
 }

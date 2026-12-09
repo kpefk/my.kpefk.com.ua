@@ -381,6 +381,15 @@ export const ENDPOINTS = {
     GROUP_EXPORT: (groupId: string) => `/rating/group/${groupId}/export`,
     BONUS: '/rating/bonus',
   },
+  // Сповіщення поточного користувача. Реєстрація FCM-пристроїв
+  // (/notifications/devices) — лише для мобільного застосунку.
+  NOTIFICATIONS: {
+    LIST: '/notifications',
+    UNREAD_COUNT: '/notifications/unread-count',
+    READ: (id: string) => `/notifications/${id}/read`,
+    READ_ALL: '/notifications/read-all',
+    PREFERENCES: '/notifications/preferences',
+  },
   SURVEYS: {
     MY: '/surveys/my',
     SUBMIT: (id: string) => `/surveys/${id}/submit`,

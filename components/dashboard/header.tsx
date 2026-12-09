@@ -1,12 +1,13 @@
 "use client"
 
 import Link from "next/link"
-import { Bell, LogOut, Menu } from "lucide-react"
+import { LogOut, Menu } from "lucide-react"
 import { HeaderIconButton } from "@/components/dashboard/header-icon-button"
 import { ThemeToggle } from "@/components/dashboard/theme-toggle"
 import { UserMenu } from "@/components/dashboard/user-menu"
 import { useLogout } from "@/features/auth/api"
 import { LogoEmblem } from "@/components/brand/logo"
+import { NotificationsBell } from "@/features/notifications/components/NotificationsBell"
 
 interface HeaderProps {
   user: {
@@ -47,10 +48,7 @@ export function Header({ user, onMenuClick }: HeaderProps) {
 
       <div className="flex items-center gap-1 rounded-2xl bg-muted/60 p-1">
         <ThemeToggle />
-        <HeaderIconButton aria-label="Сповіщення" className="relative">
-          <Bell className="size-5" />
-          <span className="absolute right-2.5 top-2.5 size-2 rounded-full bg-gold-400 ring-2 ring-card" />
-        </HeaderIconButton>
+        <NotificationsBell />
       </div>
 
       <div className="mx-1 hidden h-8 w-px bg-border sm:block" />
