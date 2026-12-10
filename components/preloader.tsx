@@ -27,6 +27,9 @@ export function Preloader() {
 
   if (phase === "gone") return null
 
+  // Обертання й пульсація лишаються і з prefers-reduced-motion: це індикатор
+  // завантаження (без нього екран виглядає завислим), а не декоративний рух.
+
   return (
     <div
       className={cn(
@@ -40,7 +43,7 @@ export function Preloader() {
 
         <div className="absolute inset-[6px] z-[1] overflow-hidden rounded-[36px]">
           <div
-            className="absolute h-[200%] w-[200%] animate-preloader-spin motion-reduce:animate-none"
+            className="absolute h-[200%] w-[200%] animate-preloader-spin"
             style={{
               top: "-50%",
               left: "-50%",
@@ -58,7 +61,7 @@ export function Preloader() {
         </div>
       </div>
 
-      <div className="absolute h-[140px] w-[140px] rounded-[42px] border border-primary/30 animate-preloader-pulse motion-reduce:animate-none" />
+      <div className="absolute h-[140px] w-[140px] rounded-[42px] border border-primary/30 animate-preloader-pulse" />
     </div>
   )
 }
