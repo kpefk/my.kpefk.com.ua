@@ -37,8 +37,6 @@ See the GNU Affero General Public License for more details.
 | **Наказ МОН №686** (18.06.2021) | Норми часу для планування та обліку навчальної роботи педагогічних працівників: 720 год/ставку, академічна година 45 хв |
 | **Наказ МОН №472** (24.05.2022) | Зміни до норм часу: уточнення поділу на підгрупи, норми для практик |
 
-> Більше інформації — у каталозі `Законодавча база/` в корені репозиторію.
-
 ### Ключові поняття ФПО в системі
 
 - **Фаховий молодший бакалавр** — освітньо-професійний ступінь, що здобувається на рівні ФПО
@@ -52,20 +50,41 @@ See the GNU Affero General Public License for more details.
 
 ## Основні можливості
 
-- **Автентифікація** — вхід, реєстрація (студент), Google OAuth, двофакторна аутентифікація (2FA), відновлення паролю
-- **Дашборд** — оглядова сторінка з зведеними картками
-- **Студенти** — пошук/фільтрація, детальна картка, ручний запуск синхронізації з ЄДЕБО
-- **Викладачі** — пошук/фільтрація, детальна картка, підвищення кваліфікації, ручний запуск синхронізації з ЄДЕБО
-- **Академічні групи** — таблиця груп, детальна картка, призначення куратора, ручний запуск синхронізації з ЄДЕБО
-- **Аудиторний фонд** — таблиця, детальна картка/редактор, керування фото (drag-and-drop), паспорт аудиторії (PDF)
-- **Навчальні плани (навчальний процес)** — спеціальності, освітні програми, навчальні плани з версіонуванням, секції, компоненти, семестри, бюджет часу, навчальний календар, призначення груп, робочі плани
-- **Навантаження викладачів** — зведення за робочим планом та викладачем, генерація призначень, керування призначеннями занять, робочий процес підтвердження наказом
-- **Вибіркові дисципліни** — сезони вибіркових блоків, каталог пропозицій, процес вибору студентами, адміністративне керування з автопризначенням, статистика груп, накази
+### Доступ і обліковий запис
+
+- **Автентифікація** — вхід, реєстрація (студент), Google OAuth, двофакторна аутентифікація (TOTP та email), зокрема підтвердження Google-входу кодом 2FA (`/sign-in?two_factor=email|totp`), відновлення паролю, reCAPTCHA v3
+- **Первинне налаштування** — `/setup`: створення першого адміністратора на порожній базі (доступне, поки в системі немає жодного користувача)
+- **Профіль** — власна сторінка профілю, зміна паролю й email, налаштування безпеки (2FA); профіль користувача за ID (`/profile/[id]`); вкладка публічного профілю викладача (`/profile?tab=public`)
+- **Сповіщення** — дзвіночок у шапці з лічильником непрочитаних, стрічка `/notifications`, налаштування категорій і тихих годин
+- **Дашборд** — головна сторінка зі зведеними картками (окрема версія для адміністрації)
+
+### Освітній процес
+
+- **Розклад занять** — перегляд розкладу (група, викладач, аудиторія), **конструктор розкладу** (`/schedule/builder`) для диспетчера: генерація, копіювання тижнів, практики, публікація, скасування дій
+- **Журнал і відвідуваність** — електронний журнал групи (`/journal`), облік відвідуваності (`/attendance`), імпорт оцінок із Google Classroom
+- **Моя група** — робоче місце куратора: склад групи, контакти батьків, відвідуваність
+- **Мій кабінет** — навчальний кабінет викладача
+- **Опитування** — проходження опитувань і керування ними
+- **Вибіркові дисципліни** — вибір студентами; адміністрування (`/electives/admin`): сезони, каталог пропозицій, автопризначення, статистика груп, кампанії
+- **Рейтинг успішності**, **перезарахування кредитів**, **академічна мобільність**, **індивідуальні плани**
+
+### Планування та управління
+
+- **Навчальні плани** — спеціальності, освітні програми, навчальні плани з версіонуванням, секції, компоненти, семестри, бюджет часу, навчальний календар, призначення груп, робочі плани; імпорт планів із `.xls` (`/academic-plans/import`)
+- **Педагогічне навантаження** — зведення за робочим планом і викладачем, генерація призначень, імпорт тарифікації, керування призначеннями занять, підтвердження наказом
+- **Генерація дипломів** — генерація дипломів і додатків, шаблони дипломів, зведені відомості
+- **Вступна кампанія** — огляд, список заяв, налаштування (дані ЄДЕБО)
+- **Довідники** — навчальні групи (куратор, синхронізація з ЄДЕБО), студенти, викладачі (підвищення кваліфікації, редагування профілю `/teachers/[id]/edit`), атестація викладачів, навчальні кабінети (фото drag-and-drop, паспорт PDF), список ОПП, відомості про заклад
 - **Керування користувачами** (адмін) — створення, перегляд/редагування, прив'язка до профілів студента/викладача
-- **Профіль** — власна сторінка профілю, зміна паролю; публічний профіль за ID (`/profile/[id]`)
-- **Вступна кампанія** — інтеграція з API ЄДЕБО щодо вступу
-- **Освітні програми** — перегляд та керування освітніми програмами, прив'язаними до спеціальностей
-- **Розклад, оцінки, завдання** — маршрути існують; деякі сторінки наразі використовують тестові дані
+
+### Публічні сторінки
+
+- **Профіль викладача** — `/teachers/[id]` (за slug з транслітерації ПІБ): серверний рендеринг з ISR, SEO-метадані, лише перегляд
+- **`sitemap.xml` і `robots.txt`** — генеруються з бекенду (`app/sitemap.ts`, `app/robots.ts`)
+
+> Сторінки «Успішність» (`/grades`) і «Завдання» (`/assignments`) наразі показують тестові дані з `lib/mock-data.ts`.
+
+Пункти бокового меню показуються за роллю користувача (`components/dashboard/sidebar.tsx`); остаточну перевірку доступу виконує бекенд.
 
 ---
 
@@ -73,7 +92,7 @@ See the GNU Affero General Public License for more details.
 
 | Технологія | Версія | Призначення |
 |------------|--------|-------------|
-| [Next.js](https://nextjs.org/) | ^16.2.9 | Фреймворк (App Router) |
+| [Next.js](https://nextjs.org/) | ~16.4.6 | Фреймворк (App Router, `output: 'standalone'`) |
 | [React](https://react.dev/) | 19.2.4 | Бібліотека UI |
 | [TypeScript](https://typescriptlang.org/) | ^6 | Мова програмування |
 | [Tailwind CSS](https://tailwindcss.com/) | ^4 | Стилізація |
@@ -86,6 +105,8 @@ See the GNU Affero General Public License for more details.
 | [sonner](https://sonner.emilkowal.ski/) | ^2 | Toast-сповіщення |
 | [next-themes](https://github.com/pacocoursey/next-themes) | ^0.4 | Тема (темна/світла/системна) |
 | [framer-motion](https://www.framer-motion.com/) | ^12 | Анімації |
+| [Recharts](https://recharts.org/) | ^3 | Графіки (вступна кампанія) |
+| [vaul](https://vaul.emilkowal.ski/) | ^1 | Drawer (мобільні панелі фільтрів) |
 | [@dnd-kit](https://dndkit.com/) | ^6/^10 | Drag-and-drop (перевпорядкування фото) |
 | [lucide-react](https://lucide.dev/) | ^1 | Іконки |
 | [xlsx-js-style](https://www.npmjs.com/package/xlsx-js-style) | ^1.2.0 | Експорт Excel зі стилями (динамічний імпорт) |
@@ -96,87 +117,82 @@ See the GNU Affero General Public License for more details.
 
 ```
 app/
-├── (auth)/                 # Група маршрутів — публічні сторінки автентифікації
+├── (auth)/                 # Публічні сторінки автентифікації
 │   ├── sign-in/
 │   ├── sign-up/
 │   ├── forgot-password/
 │   ├── reset-password/
-│   └── layout.tsx
-├── (pages)/                # Група маршрутів — захищені сторінки дашборду
+│   └── setup/              # Перший адміністратор на порожній базі
+├── (pages)/                # Захищені сторінки кабінету (~30 розділів)
 │   ├── dashboard/
-│   ├── students/
-│   ├── teachers/
-│   ├── academic-groups/
-│   ├── academic-plans/     # Керування навчальними планами
-│   │   └── [id]/
-│   │       └── versions/
-│   │           └── [versionId]/
-│   ├── classrooms/
+│   ├── schedule/           # + builder/ — конструктор розкладу
+│   ├── journal/
+│   ├── attendance/
+│   ├── my-group/
 │   ├── my-classroom/
-│   ├── educational-programs/
-│   ├── electives/
-│   │   └── admin/
-│   ├── teacher-load/
-│   ├── profile/
-│   │   ├── [id]/
-│   │   └── settings/
-│   ├── users/
-│   ├── schedule/
 │   ├── grades/
 │   ├── assignments/
+│   ├── surveys/
+│   ├── notifications/
+│   ├── electives/          # + admin/
+│   ├── academic-plans/     # + [id]/, import/
+│   ├── teacher-load/
+│   ├── individual-plans/
+│   ├── diplomas/           # generate/, templates/, reports/
+│   ├── admissions/         # applications/, settings/
+│   ├── academic-groups/
+│   ├── students/
+│   ├── teachers/           # + [id]/edit/
+│   ├── attestation/
+│   ├── classrooms/
+│   ├── educational-programs/
+│   ├── rating/
+│   ├── credit-recognition/
+│   ├── academic-mobility/
+│   ├── institution/
+│   ├── users/
+│   ├── profile/            # + [id]/, settings/
 │   ├── settings/
-│   └── layout.tsx
+│   └── layout.tsx          # Клієнтський auth gate (useMe → /sign-in)
+├── (public)/               # Відкриті сторінки з серверним рендерингом
+│   └── teachers/[id]/      # Публічний профіль викладача (SEO, ISR)
+├── healthz/route.ts        # Liveness-проба для Docker/Dokploy
+├── sitemap.ts
+├── robots.ts
 ├── layout.tsx
 ├── providers.tsx
 └── globals.css
 
-features/                   # Модулі функціональності (API-хуки + компоненти + типи)
-├── auth/
-├── students/
-├── teachers/
-├── groups/
-├── classrooms/
-├── admin/
-├── users/
-├── entrance/
-├── academic-plans/
-├── electives/
-└── teacher-load/
+features/                   # Модулі функціональності: api/ (хуки) + components/ + types/
+├── auth/  setup/  users/  admin/  notifications/  dashboard/
+├── schedule/  attendance/  grades/  google-classroom/  group-leader/  subgroups/
+├── surveys/  electives/  rating/  credit-recognition/  academic-mobility/
+├── academic-plans/  curriculum-import/  individual-plans/  teacher-load/
+├── diplomas/  admissions/  entrance/  institution/
+└── students/  teachers/  groups/  classrooms/
 
 components/
 ├── ui/                     # shadcn/ui примітиви
-├── dashboard/              # Sidebar, Header, DashboardShell, AuthGuard
-├── academic-plans/
-├── electives/
-├── teacher-load/
-├── educational-programs/
-├── classrooms/
-├── students/
-├── teachers/
-├── academic-groups/
-├── assignments/
-├── grades/
-├── my-classroom/
-├── schedule/
-├── settings/
-├── common/
-└── users/
+├── dashboard/              # Sidebar, Header, DashboardShell, AuthGuard, нижня панель вкладок
+├── public/                 # Оболонка публічних сторінок
+├── brand/  common/         # Логотип, спільні елементи (фільтри, статуси)
+└── …                       # Старіші компоненти розділів (academic-plans, electives, schedule тощо)
 
 lib/
 ├── api/
-│   ├── client.ts           # Екземпляр Axios + типізовані обгортки + 401 refresh interceptor
-│   └── endpoints.ts        # Константа ENDPOINTS — усі рядки API-шляхів
-├── services/
-├── stores/
-│   └── auth.store.ts       # Zustand store автентифікації
-├── query/
-│   └── client.ts
-├── types/
-│   └── user-role.types.ts
-├── types.ts
-├── academic-year.ts
-├── mock-data.ts
+│   ├── client.ts           # Екземпляр Axios + типізовані обгортки + 401-обробка + reCAPTCHA
+│   ├── endpoints.ts        # Константа ENDPOINTS — усі рядки API-шляхів
+│   ├── server.ts           # serverGet() — анонімні серверні запити для SEO-сторінок
+│   └── axios.ts            # Старий екземпляр Axios для lib/services
+├── services/               # auth / user / password-recovery сервіси
+├── query/client.ts
+├── recaptcha.ts
+├── site.ts                 # SITE_URL для canonical, Open Graph, sitemap
+├── mock-data.ts            # Тестові дані для /grades і /assignments
 └── utils.ts                # cn() — clsx + tailwind-merge
+
+store/
+└── auth.store.ts           # Zustand store автентифікації (user → sessionStorage)
 ```
 
 ---
@@ -199,11 +215,12 @@ lib/
 | `NEXT_PUBLIC_API_URL` | Базова URL-адреса API бекенду MyKPEFK (production: `https://backend.kpefk.com.ua`) |
 | `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` | Публічний site key reCAPTCHA v3 |
 | `GOOGLE_SITE_VERIFICATION` | Код Google Search Console (необов'язково) |
+| `API_INTERNAL_URL` | Необов'язково, **runtime**. Адреса бекенду у внутрішній мережі Docker для серверних запитів `serverGet()`; без неї — `NEXT_PUBLIC_API_URL` |
 
-Усі три читаються **під час збірки** й вбудовуються у бандл — у Docker/Dokploy
+Перші три читаються **під час збірки** й вбудовуються у бандл — у Docker/Dokploy
 їх передають як build args (див. [DEPLOYMENT.md](DEPLOYMENT.md)).
 
-Автентифікація базується на куках — токени не зберігаються у фронтенді.
+Автентифікація базується на сесійній куці бекенду — токени не зберігаються у фронтенді.
 
 ---
 
@@ -227,54 +244,77 @@ bun run typecheck
 
 Бекенд повинен працювати за адресою `NEXT_PUBLIC_API_URL` для функціонування автентифікації та даних.
 
+На порожній базі бекенду відкрийте `/setup` і створіть першого адміністратора.
+
 ---
 
 ## Маршрутизація та структура додатку
 
-Додаток використовує **Next.js 16 App Router** з двома групами маршрутів:
+Додаток використовує **Next.js 16 App Router** з трьома групами маршрутів:
 
 | Група | Маршрути | Захист |
 |-------|----------|--------|
-| `(auth)` | `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password` | Публічні |
-| `(pages)` | `/dashboard`, `/students`, `/teachers`, `/academic-plans`, `/teacher-load`, `/electives` та ін. | Захищені сесією |
+| `(auth)` | `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password`, `/setup` | Публічні |
+| `(pages)` | `/dashboard`, `/schedule`, `/journal`, `/academic-plans`, `/teacher-load`, `/diplomas` та ін. | Захищені сесією |
+| `(public)` | `/teachers/[id]` | Публічні, серверний рендеринг |
 
 **Захист реалізовано на клієнті.** `middleware.ts` відсутній. `(pages)/layout.tsx` — клієнтський компонент, який при монтуванні викликає `useMe()`. Якщо API повертає помилку (немає сесії), відбувається редирект на `/sign-in`.
 
-Динамічні маршрути: `/profile/[id]` — завантаження профілю користувача за ID.
+`page.tsx` у `(pages)` — серверні компоненти: експортують `metadata` і рендерять клієнтський `{Feature}Client.tsx` з `features/`.
+
+Динамічні маршрути: `/profile/[id]` — профіль користувача за ID; `/teachers/[id]` — публічний профіль викладача (id або slug); `/teachers/[id]/edit` — редагування профілю викладача в кабінеті.
 
 ---
 
 ## Інтеграція з API
 
-Усі HTTP-виклики проходять через **`lib/api/client.ts`**:
+Усі HTTP-виклики з браузера проходять через **`lib/api/client.ts`**:
 
 - Єдиний екземпляр `axios` з `baseURL = NEXT_PUBLIC_API_URL` та `withCredentials: true`
 - Типізовані обгортки: `apiGet<T>`, `apiPost<T>`, `apiPatch<T>`, `apiDelete<T>`
-- **401 refresh interceptor:** при отриманні 401 — спроба `POST /auth/refresh`; при помилці — очищення стану та редирект на `/sign-in`
-- **Нормалізація помилок:** усі помилки стають екземплярами `ApiError` з `statusCode`, `message` та опціональним масивом `errors`
+- **reCAPTCHA:** request interceptor додає заголовок `recaptcha` до захищених маршрутів входу, реєстрації та відновлення паролю
+- **Обробка 401:** спроба `POST /auth/refresh`, при невдачі — очищення стану та редирект на `/sign-in` (без редиректу для запитів із `skipAuthRedirect`). Для перевірок облікових даних (вхід, реєстрація, 2FA після Google, зміна паролю/email) 401 повертається у форму як помилка, без редиректу
+- **Нормалізація помилок:** усі помилки стають екземплярами `ApiError` з `statusCode`, `message`, опціональним масивом `errors` і повним тілом відповіді
 
 **Усі рядки ендпоінтів** зберігаються в `lib/api/endpoints.ts` як `ENDPOINTS`. Ніколи не хардкодити рядки шляхів у файлах функціональності.
 
-**Отримання даних повністю клієнтське.** Серверних дій, `fetch()` у серверних компонентах немає. Функціональність використовує хуки TanStack Query (`useQuery`, `useMutation`) у `features/{feature}/api/index.ts`.
+**Отримання даних клієнтське.** Серверних дій немає. Функціональність використовує хуки TanStack Query (`useQuery`, `useMutation`) у `features/{feature}/api/index.ts`.
+
+**Виняток для SEO.** Публічний профіль викладача та `sitemap.xml` отримують дані на сервері через `serverGet()` з `lib/api/server.ts` — анонімно, без кук, з ISR (`revalidate`: 300 с для профілю, 3600 с для sitemap). Це єдине місце серверного `fetch()`; усе авторизоване залишається на клієнті.
 
 ### Простори API-ендпоінтів
 
 | Простір | Префікс шляху | Опис |
 |---------|---------------|------|
-| `AUTH` | `/auth/` | Вхід, реєстрація, вихід, профіль, оновлення |
+| `SETUP` | `/setup/` | Статус і створення першого адміністратора |
+| `AUTH` | `/auth/`, `/auth/oauth/` | Вхід, реєстрація, вихід, профіль, Google OAuth, 2FA після Google-входу |
 | `PASSWORD_RECOVERY` | `/auth/password-recovery/` | Скидання та новий пароль |
 | `TWO_FA` | `/auth/2fa/` | TOTP та email 2FA |
-| `USERS` | `/users/` | Профіль, зміна паролю |
+| `USERS` | `/users/` | Профіль, зміна паролю та email |
 | `ADMIN` | `/admin/` | Адміністративне керування |
-| `CLASSROOMS` | `/classrooms/` | CRUD, фото, паспорт |
-| `ENTRANCE` | `/entrance/` | API вступної кампанії ЄДЕБО |
+| `NOTIFICATIONS` | `/notifications/` | Стрічка, непрочитані, налаштування |
 | `STUDENTS` | `/students/` | Список студентів |
+| `STAFF` | `/staff/`, `/attestations/` | Викладачі, підвищення кваліфікації, атестація, публічні профілі |
 | `GROUPS` | `/groups/` | Групи, призначення куратора |
-| `STAFF` | `/staff/` | Викладачі, підвищення кваліфікації |
-| `ELECTIVES` | `/electives/` | Каталог, вибори, адміністративне керування (v1 + v2), кампанії |
-| `EDBO` | `/edbo/sync/` | Ручні запуски синхронізації |
-| `CURRICULUM` | `/curricula/`, `/curriculum-versions/`, `/curriculum-sections/`, `/curriculum-components/`, `/working-curricula/` тощо | Повний домен навчальних планів |
-| `TEACHER_LOAD` | `/teacher-load/` | Зведення навантаження, призначення предметів/занять, підтвердження |
+| `GROUP_LEADER` | `/group-leader/` | Робоче місце куратора |
+| `SUBGROUPS` | `/subgroups/` | Підгрупи |
+| `CLASSROOMS` | `/classrooms/` | CRUD, фото, паспорт |
+| `SCHEDULE` | `/schedule/` | Розклад, конструктор, заміни, публікація |
+| `ATTENDANCE` | `/attendance/` | Журнал, заняття, відвідуваність |
+| `GRADES` | `/grades/` | Оцінки, відомості |
+| `GOOGLE_CLASSROOM` | `/google-classroom/` | Курси, синхронізація, імпорт оцінок |
+| `SURVEYS` | `/surveys/` | Опитування та результати |
+| `RATING` | `/rating/` | Рейтинг |
+| `ELECTIVES` | `/electives/` | Каталог, вибори, адміністративне керування, кампанії |
+| `INDIVIDUAL_PLANS` | `/individual-plans/` | Індивідуальні плани |
+| `CREDIT_RECOGNITION` | `/credit-recognitions/` | Перезарахування кредитів |
+| `ACADEMIC_MOBILITY` | `/academic-mobility/` | Академічна мобільність |
+| `CURRICULUM` | `/curricula/`, `/curriculum-versions/`, `/curriculum-sections/`, `/curriculum-components/`, `/working-curricula/` тощо | Повний домен навчальних планів, імпорт |
+| `TEACHER_LOAD` | `/teacher-load/` | Зведення навантаження, призначення, імпорт тарифікації, підтвердження |
+| `DIPLOMAS` / `DIPLOMA_TEMPLATES` | `/diplomas/`, `/diploma-templates/` | Імпорт, генерація, шаблони, відомості |
+| `ADMISSIONS` | `/admissions/` | Звіти вступної кампанії, заяви, налаштування |
+| `ENTRANCE` | `/entrance/` | API вступної кампанії ЄДЕБО |
+| `EDBO` / `UNIVERSITY` | `/edbo/sync/`, `/university/` | Ручні запуски синхронізації, відомості про заклад |
 
 ---
 
@@ -297,7 +337,11 @@ bun run typecheck
 - **Колокація функціональності.** API-хуки, компоненти та типи функціональності знаходяться в `features/{feature}/`. Спільні UI-примітиви — в `components/ui/`.
 - **Не дублювати `components/ui/` примітиви.** Використовувати наявні shadcn-компоненти.
 - **Типи фронтенду повинні відповідати DTO бекенду.**
-- **Не перетворювати серверні компоненти на клієнтські** без необхідності.
+- **Не перетворювати серверні компоненти на клієнтські** без необхідності. `page.tsx` — без `'use client'`; інтерактив — у `features/{feature}/components/{Feature}Client.tsx`.
+- **`metadata.title` — коротка назва без `| MyKPEFK`**: суфікс додає шаблон кореневого `layout.tsx`.
+- **Серверний `fetch()` — лише через `serverGet()`** і лише для анонімних публічних сторінок.
+
+Повні правила для розробки — у [CLAUDE.md](CLAUDE.md).
 
 ---
 
@@ -313,9 +357,21 @@ docker build --build-arg NEXT_PUBLIC_API_URL=https://backend.kpefk.com.ua -t my-
 
 ---
 
+## CI та розгортання
+
+Кожен pull request і push у `main` запускає [`.github/workflows/ci.yml`](.github/workflows/ci.yml):
+**typecheck**, **lint**, **build** (з перевірками, що в клієнтський бандл не потрапили секрети
+чи внутрішні адреси та не опубліковані source maps) і **docker** (збірка образу, запуск,
+очікування `healthy` через `/healthz`, коректна зупинка).
+
+Production розгортається на **Dokploy** з `Dockerfile` (Node 24, standalone-збірка) —
+покрокова інструкція: [DEPLOYMENT.md](DEPLOYMENT.md).
+
+---
+
 ## API-документація
 
-Swagger UI бекенду доступний за адресою `http://localhost:4000/docs` при працюючому бекенді.
+Swagger UI бекенду доступний за адресою `http://localhost:4000/docs` при працюючому бекенді (лише в тірах development і test).
 
 ---
 
