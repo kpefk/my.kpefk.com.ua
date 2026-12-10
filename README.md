@@ -182,7 +182,7 @@ components/
 
 lib/
 ├── api/
-│   ├── client.ts           # Екземпляр Axios + типізовані обгортки + 401-обробка + reCAPTCHA
+│   ├── client.ts           # Єдиний HTTP-клієнт: Axios + apiGet/apiPost/… + 401-обробка + reCAPTCHA
 │   ├── endpoints.ts        # Константа ENDPOINTS — усі рядки API-шляхів
 │   └── server.ts           # serverGet() — анонімні серверні запити для SEO-сторінок
 ├── recaptcha.ts
@@ -269,7 +269,7 @@ bun run typecheck
 
 Усі HTTP-виклики з браузера проходять через **`lib/api/client.ts`**:
 
-- Єдиний екземпляр `axios` з `baseURL = NEXT_PUBLIC_API_URL` та `withCredentials: true`
+- Єдиний екземпляр `axios` (`lib/api/client.ts`; окремого legacy-клієнта й шару `lib/services` більше немає) з `baseURL = NEXT_PUBLIC_API_URL` та `withCredentials: true`
 - Типізовані обгортки: `apiGet<T>`, `apiPost<T>`, `apiPatch<T>`, `apiDelete<T>`
 - **reCAPTCHA:** request interceptor додає заголовок `recaptcha` до захищених маршрутів входу, реєстрації та відновлення паролю
 - **Обробка 401:** сесія на бекенді не оновлюється (окремого refresh немає), тому 401 одразу очищує стан і редиректить на `/sign-in` (без редиректу для запитів із `skipAuthRedirect`). Для перевірок облікових даних (вхід, реєстрація, 2FA після Google, зміна паролю/email) 401 повертається у форму як помилка, без редиректу
