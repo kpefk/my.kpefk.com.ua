@@ -1,7 +1,7 @@
 {
   "name": "my.kpefk.com.ua",
   "version": "0.0.1",
-  "description": "Frontend for my.kpefk.com.ua",
+  "description": "MyKPEFK web portal: Next.js 16 + React 19 client for the KPEFK LNTU information system — cabinet for students, teachers and administration, plus public teacher profiles.",
   "author": "Tymchenko Serhii <s.tymchenko@kpefk.com.ua>",
   "private": true,
   "license": "AGPL-3.0-only",
