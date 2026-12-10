@@ -41,7 +41,7 @@ function SubjectRow({ subject, open, onToggle }: {
           <p className="font-semibold text-sm truncate">{subject.name}</p>
           <div className="mt-2 h-1.5 rounded-full bg-muted overflow-hidden">
             <div
-              className="h-full rounded-full bg-primary animate-bar-grow motion-reduce:animate-none"
+              className="h-full rounded-full bg-primary animate-bar-grow"
               style={{ width: `${pct}%`, animationDuration: '0.6s' }}
             />
           </div>
@@ -58,7 +58,7 @@ function SubjectRow({ subject, open, onToggle }: {
       <div
         inert={!open}
         className={cn(
-          'grid transition-[grid-template-rows,opacity] duration-250 ease-out-expo motion-reduce:transition-none',
+          'grid transition-[grid-template-rows,opacity] duration-250 ease-out-expo',
           open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
         )}
       >

@@ -15,8 +15,8 @@ export function Preloader() {
   const [phase, setPhase] = useState<Phase>("visible")
 
   useEffect(() => {
-    // Прибираємо за таймером, а не за onAnimationEnd: з prefers-reduced-motion
-    // анімацію вимкнено, подія не прийшла б і оверлей лишився б назавжди.
+    // Прибираємо за таймером, а не за onAnimationEnd: таймер не залежить від того,
+    // чи браузер узагалі програв анімацію.
     const leave = setTimeout(() => setPhase("leaving"), VISIBLE_MS)
     const remove = setTimeout(() => setPhase("gone"), VISIBLE_MS + FADE_MS)
     return () => {
@@ -27,15 +27,12 @@ export function Preloader() {
 
   if (phase === "gone") return null
 
-  // Обертання й пульсація лишаються і з prefers-reduced-motion: це індикатор
-  // завантаження (без нього екран виглядає завислим), а не декоративний рух.
-
   return (
     <div
       className={cn(
         "fixed inset-0 z-[100] flex items-center justify-center bg-background",
         phase === "leaving" &&
-          "pointer-events-none animate-out fade-out duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] fill-mode-forwards motion-reduce:animate-none motion-reduce:opacity-0",
+          "pointer-events-none animate-out fade-out duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] fill-mode-forwards",
       )}
     >
       <div className="relative h-[140px] w-[140px]">
@@ -54,7 +51,7 @@ export function Preloader() {
           />
         </div>
 
-        <div className="absolute inset-0 z-[3] flex items-center justify-center animate-in fade-in zoom-in-85 duration-400 delay-150 ease-out fill-mode-both motion-reduce:animate-none">
+        <div className="absolute inset-0 z-[3] flex items-center justify-center animate-in fade-in zoom-in-85 duration-400 delay-150 ease-out fill-mode-both">
           <div className="absolute inset-[10px] z-[-1] rounded-[30px] bg-background" />
 
           <LogoEmblem title="Логотип КПЕФК" className="h-[96px] w-auto" />

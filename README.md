@@ -323,7 +323,7 @@ bun run typecheck
 - **`cn()`** (`lib/utils.ts`) — `clsx` + `tailwind-merge` — використовувати для всієї умовної композиції класів
 - **Тема** — `next-themes` зі стратегією `class`; `ThemeProvider` у `providers.tsx`
 - **Toast-сповіщення** — `sonner`; `<Toaster>` у `providers.tsx`
-- **Анімації** — CSS: утиліти `tw-animate-css` (`animate-in`, `fade-in`, `slide-in-from-*`) і власні `@keyframes`/`--animate-*` у `app/globals.css`; без JS-бібліотек. Кожна анімація має `motion-reduce:` fallback
+- **Анімації** — CSS: утиліти `tw-animate-css` (`animate-in`, `fade-in`, `slide-in-from-*`) і власні `@keyframes`/`--animate-*` у `app/globals.css`; без JS-бібліотек
 - **Іконки** — `lucide-react`
 
 ---

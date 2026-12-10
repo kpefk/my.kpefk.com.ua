@@ -27,7 +27,7 @@ export function NextClassCard({ event, delay = 0 }: NextClassCardProps) {
   return (
     <div
       style={{ animationDelay: `${delay}s` }}
-      className="animate-in fade-in slide-in-from-bottom-4 duration-450 ease-out-expo fill-mode-both motion-reduce:animate-none rounded-2xl border border-border bg-card p-5 sm:p-6 flex flex-col gap-4"
+      className="animate-in fade-in slide-in-from-bottom-4 duration-450 ease-out-expo fill-mode-both rounded-2xl border border-border bg-card p-5 sm:p-6 flex flex-col gap-4"
     >
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">

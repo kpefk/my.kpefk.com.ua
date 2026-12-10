@@ -29,7 +29,7 @@ function GradeBar({ name, average }: { name: string; average: number }) {
       </div>
       <div className="h-1.5 rounded-full bg-muted overflow-hidden">
         <div
-          className="h-full rounded-full bg-primary animate-bar-grow motion-reduce:animate-none"
+          className="h-full rounded-full bg-primary animate-bar-grow"
           style={{ width: `${pct}%`, animationDelay: "0.2s" }}
         />
       </div>
@@ -49,7 +49,7 @@ export function GradesCard({ summary, delay = 0 }: GradesCardProps) {
   return (
     <div
       style={{ animationDelay: `${delay}s` }}
-      className="animate-in fade-in slide-in-from-bottom-4 duration-450 ease-out-expo fill-mode-both motion-reduce:animate-none rounded-2xl border border-border bg-card p-5 sm:p-6 flex flex-col gap-5"
+      className="animate-in fade-in slide-in-from-bottom-4 duration-450 ease-out-expo fill-mode-both rounded-2xl border border-border bg-card p-5 sm:p-6 flex flex-col gap-5"
     >
       <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
         Успішність

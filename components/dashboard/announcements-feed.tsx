@@ -56,7 +56,7 @@ function AnnouncementItem({
   return (
     <li
       style={{ animationDelay: `${0.1 + index * 0.07}s` }}
-      className="animate-in fade-in slide-in-from-left-3 duration-400 ease-out-expo fill-mode-both motion-reduce:animate-none flex gap-3 py-4 border-b border-border last:border-0"
+      className="animate-in fade-in slide-in-from-left-3 duration-400 ease-out-expo fill-mode-both flex gap-3 py-4 border-b border-border last:border-0"
     >
       {/* Category icon */}
       <div
@@ -110,7 +110,7 @@ export function AnnouncementsFeed({ items, delay = 0 }: AnnouncementsFeedProps) 
   return (
     <div
       style={{ animationDelay: `${delay}s` }}
-      className="animate-in fade-in slide-in-from-bottom-4 duration-450 ease-out-expo fill-mode-both motion-reduce:animate-none rounded-2xl border border-border bg-card p-5 sm:p-6"
+      className="animate-in fade-in slide-in-from-bottom-4 duration-450 ease-out-expo fill-mode-both rounded-2xl border border-border bg-card p-5 sm:p-6"
     >
       <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-2">
         Оголошення
