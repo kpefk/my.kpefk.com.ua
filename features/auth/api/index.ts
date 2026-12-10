@@ -64,6 +64,19 @@ export function useLogin() {
   })
 }
 
+/** Другий крок входу через Google для акаунтів з 2FA. */
+export function useCompleteOAuthTwoFactor() {
+  const { setUser } = useAuthStore()
+  return useMutation({
+    mutationFn: (code: string) =>
+      apiPost<AuthResponse>(ENDPOINTS.AUTH.OAUTH_TWO_FACTOR, { code }),
+    onSuccess: (response) => {
+      setUser(response.user)
+      toast.success('Ласкаво просимо!')
+    },
+  })
+}
+
 export function useLogout() {
   const { logout } = useAuthStore()
   return useMutation({

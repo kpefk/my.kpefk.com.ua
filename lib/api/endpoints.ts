@@ -11,6 +11,8 @@ export const ENDPOINTS = {
     LOGOUT: '/auth/logout',
     PROFILE: '/auth/profile',
     REFRESH: '/auth/refresh',
+    /** Завершення входу через Google кодом 2FA (після ?two_factor=… на /sign-in). */
+    OAUTH_TWO_FACTOR: '/auth/oauth/two-factor',
   },
   PASSWORD_RECOVERY: {
     RESET: '/auth/password-recovery/reset',

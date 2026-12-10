@@ -14,15 +14,25 @@ import { Field, FieldDescription, FieldGroup, FieldLabel, FieldSeparator } from 
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/store/auth.store'
+import { ApiError } from '@/types/api'
 
-import { useLogin } from '../api'
+import { useCompleteOAuthTwoFactor, useLogin } from '../api'
 
 const OAUTH_ERRORS: Record<string, string> = {
   account_not_found: 'Акаунт з цим Google-обліковим записом не знайдено. Зверніться до адміністратора.',
   account_inactive: 'Ваш акаунт деактивовано. Зверніться до адміністратора.',
   oauth_failed: 'Помилка авторизації через Google. Спробуйте ще раз.',
-  two_factor_required:
-    'Для акаунтів із двофакторною автентифікацією вхід через Google недоступний. Увійдіть за email, паролем і кодом підтвердження.',
+}
+
+type OAuthTwoFactorMethod = 'email' | 'totp'
+
+const OAUTH_TWO_FACTOR_HINTS: Record<OAuthTwoFactorMethod, string> = {
+  email: 'Ми надіслали код підтвердження на вашу пошту. Введіть його, щоб завершити вхід через Google.',
+  totp: 'Введіть 6-значний код з програми Authenticator, щоб завершити вхід через Google.',
+}
+
+function isOAuthTwoFactorMethod(value: string | null): value is OAuthTwoFactorMethod {
+  return value === 'email' || value === 'totp'
 }
 
 const GOOGLE_OAUTH_URL = `${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000'}/auth/oauth/connect/google`
@@ -33,6 +43,12 @@ export function SignInForm({ className, ...props }: React.ComponentProps<'form'>
   const [showPassword, setShowPassword] = useState(false)
   const { isTwoFactorRequired, twoFactorMessage } = useAuthStore()
   const login = useLogin()
+  // Після Google-входу акаунта з 2FA бекенд повертає на ?two_factor=email|totp:
+  // сесії ще немає, її видасть лише вірний код.
+  const [oauthTwoFactor, setOAuthTwoFactor] = useState<OAuthTwoFactorMethod | null>(() => {
+    const method = searchParams.get('two_factor')
+    return isOAuthTwoFactorMethod(method) ? method : null
+  })
 
   // На порожній системі входити нікому: ведемо на первинне налаштування.
   // Якщо запит статусу впав (напр. 429 або бекенд недоступний) — лишаємось
@@ -49,6 +65,14 @@ export function SignInForm({ className, ...props }: React.ComponentProps<'form'>
     toast.error(OAUTH_ERRORS[error] ?? 'Помилка авторизації через Google.')
     const url = new URL(window.location.href)
     url.searchParams.delete('error')
+    window.history.replaceState({}, '', url.toString())
+  }, [searchParams])
+
+  // Параметр одноразовий: після оновлення сторінки форма коду не має з'являтись знову.
+  useEffect(() => {
+    if (!searchParams.get('two_factor')) return
+    const url = new URL(window.location.href)
+    url.searchParams.delete('two_factor')
     window.history.replaceState({}, '', url.toString())
   }, [searchParams])
 
@@ -71,6 +95,17 @@ export function SignInForm({ className, ...props }: React.ComponentProps<'form'>
       }
     },
   })
+
+  if (oauthTwoFactor) {
+    return (
+      <OAuthTwoFactorForm
+        method={oauthTwoFactor}
+        className={className}
+        onCancel={() => setOAuthTwoFactor(null)}
+        onSuccess={() => router.push('/dashboard')}
+      />
+    )
+  }
 
   return (
     <form
@@ -219,6 +254,88 @@ export function SignInForm({ className, ...props }: React.ComponentProps<'form'>
             Зареєструватися
           </Link>
         </FieldDescription>
+      </FieldGroup>
+    </form>
+  )
+}
+
+function OAuthTwoFactorForm({
+  method,
+  className,
+  onCancel,
+  onSuccess,
+}: {
+  method: OAuthTwoFactorMethod
+  className?: string
+  onCancel: () => void
+  onSuccess: () => void
+}) {
+  const [code, setCode] = useState('')
+  const complete = useCompleteOAuthTwoFactor()
+
+  const submit = async () => {
+    try {
+      await complete.mutateAsync(code.trim())
+      onSuccess()
+    } catch (error) {
+      // Повідомлення вже показав глобальний onError мутацій. Якщо незавершений
+      // вхід прострочено або вичерпано спроби — код уже не допоможе.
+      const details = error instanceof ApiError ? error.details : undefined
+      if (
+        typeof details === 'object' &&
+        details !== null &&
+        'error' in details &&
+        details.error === 'oauth_session_expired'
+      ) {
+        onCancel()
+      }
+    }
+  }
+
+  return (
+    <form
+      className={cn('flex flex-col gap-6', className)}
+      onSubmit={(e) => {
+        e.preventDefault()
+        void submit()
+      }}
+    >
+      <FieldGroup className="flex flex-col gap-3">
+        <div className="flex flex-col items-center gap-1 text-center mb-1">
+          <h1 className="text-2xl font-bold">Підтвердження входу</h1>
+          <p className="text-sm text-balance text-muted-foreground">{OAUTH_TWO_FACTOR_HINTS[method]}</p>
+        </div>
+
+        <Field>
+          <FieldLabel htmlFor="oauth-two-factor-code">
+            Код підтвердження <span className="text-destructive">*</span>
+          </FieldLabel>
+          <Input
+            id="oauth-two-factor-code"
+            type="text"
+            placeholder="000000"
+            autoComplete="one-time-code"
+            inputMode="numeric"
+            maxLength={6}
+            autoFocus
+            required
+            className="bg-background tracking-widest text-center"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+          />
+        </Field>
+
+        <Button
+          type="submit"
+          className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
+          disabled={complete.isPending || code.trim().length === 0}
+        >
+          {complete.isPending ? <Loader2 size={16} className="animate-spin" /> : 'Підтвердити'}
+        </Button>
+
+        <Button variant="ghost" type="button" className="w-full" onClick={onCancel}>
+          Скасувати
+        </Button>
       </FieldGroup>
     </form>
   )
