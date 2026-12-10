@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import { ChevronDown, ChevronUp } from 'lucide-react'
-import { motion, AnimatePresence } from 'framer-motion'
 import { cn } from '@/lib/utils'
 import { mockGradesDetailed } from '@/lib/mock-data'
 
@@ -41,11 +40,9 @@ function SubjectRow({ subject, open, onToggle }: {
         <div className="flex-1 min-w-0">
           <p className="font-semibold text-sm truncate">{subject.name}</p>
           <div className="mt-2 h-1.5 rounded-full bg-muted overflow-hidden">
-            <motion.div
-              className="h-full rounded-full bg-primary"
-              initial={{ width: 0 }}
-              animate={{ width: `${pct}%` }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            <div
+              className="h-full rounded-full bg-primary animate-bar-grow motion-reduce:animate-none"
+              style={{ width: `${pct}%`, animationDuration: '0.6s' }}
             />
           </div>
         </div>
@@ -57,33 +54,32 @@ function SubjectRow({ subject, open, onToggle }: {
         </div>
       </button>
 
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden"
-          >
-            <div className="border-t border-border divide-y divide-border">
-              {subject.grades.map((g) => (
-                <div key={g.id} className="px-5 py-3 flex items-center gap-3">
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium">{GRADE_TYPE_LABEL[g.type] ?? g.type}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {g.date.toLocaleDateString('uk-UA', { day: 'numeric', month: 'long' })}
-                    </p>
-                  </div>
-                  <span className={cn('text-xl font-bold tabular-nums', gradeColor(g.value))}>
-                    {g.value}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </motion.div>
+      {/* Розгортання до висоти вмісту: grid-rows 0fr → 1fr анімується без вимірювань у JS. */}
+      <div
+        inert={!open}
+        className={cn(
+          'grid transition-[grid-template-rows,opacity] duration-250 ease-out-expo motion-reduce:transition-none',
+          open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
         )}
-      </AnimatePresence>
+      >
+      <div className="overflow-hidden">
+          <div className="border-t border-border divide-y divide-border">
+            {subject.grades.map((g) => (
+              <div key={g.id} className="px-5 py-3 flex items-center gap-3">
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium">{GRADE_TYPE_LABEL[g.type] ?? g.type}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {g.date.toLocaleDateString('uk-UA', { day: 'numeric', month: 'long' })}
+                  </p>
+                </div>
+                <span className={cn('text-xl font-bold tabular-nums', gradeColor(g.value))}>
+                  {g.value}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
     </div>
   )
 }

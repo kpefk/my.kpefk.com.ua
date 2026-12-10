@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import type { GradesSummary } from "@/lib/types";
 
@@ -29,11 +28,9 @@ function GradeBar({ name, average }: { name: string; average: number }) {
         </span>
       </div>
       <div className="h-1.5 rounded-full bg-muted overflow-hidden">
-        <motion.div
-          className="h-full rounded-full bg-primary"
-          initial={{ width: 0 }}
-          animate={{ width: `${pct}%` }}
-          transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+        <div
+          className="h-full rounded-full bg-primary animate-bar-grow motion-reduce:animate-none"
+          style={{ width: `${pct}%`, animationDelay: "0.2s" }}
         />
       </div>
     </div>
@@ -50,11 +47,9 @@ export function GradesCard({ summary, delay = 0 }: GradesCardProps) {
       : "text-orange-500";
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] }}
-      className="rounded-2xl border border-border bg-card p-5 sm:p-6 flex flex-col gap-5"
+    <div
+      style={{ animationDelay: `${delay}s` }}
+      className="animate-in fade-in slide-in-from-bottom-4 duration-450 ease-out-expo fill-mode-both motion-reduce:animate-none rounded-2xl border border-border bg-card p-5 sm:p-6 flex flex-col gap-5"
     >
       <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
         Успішність
@@ -77,6 +72,6 @@ export function GradesCard({ summary, delay = 0 }: GradesCardProps) {
           <GradeBar key={s.name} name={s.name} average={s.average} />
         ))}
       </div>
-    </motion.div>
+    </div>
   );
 }

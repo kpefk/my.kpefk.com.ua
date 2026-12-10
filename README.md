@@ -106,7 +106,6 @@ See the GNU Affero General Public License for more details.
 | [Axios](https://axios-http.com/) | ^1 | HTTP-клієнт |
 | [sonner](https://sonner.emilkowal.ski/) | ^2 | Toast-сповіщення |
 | [next-themes](https://github.com/pacocoursey/next-themes) | ^0.4 | Тема (темна/світла/системна) |
-| [framer-motion](https://www.framer-motion.com/) | ^12 | Анімації |
 | [Recharts](https://recharts.org/) | ^3 | Графіки (вступна кампанія) |
 | [vaul](https://vaul.emilkowal.ski/) | ^1 | Drawer (мобільні панелі фільтрів) |
 | [@dnd-kit](https://dndkit.com/) | ^6/^10 | Drag-and-drop (перевпорядкування фото) |
@@ -324,7 +323,7 @@ bun run typecheck
 - **`cn()`** (`lib/utils.ts`) — `clsx` + `tailwind-merge` — використовувати для всієї умовної композиції класів
 - **Тема** — `next-themes` зі стратегією `class`; `ThemeProvider` у `providers.tsx`
 - **Toast-сповіщення** — `sonner`; `<Toaster>` у `providers.tsx`
-- **Анімації** — `framer-motion`
+- **Анімації** — CSS: утиліти `tw-animate-css` (`animate-in`, `fade-in`, `slide-in-from-*`) і власні `@keyframes`/`--animate-*` у `app/globals.css`; без JS-бібліотек. Кожна анімація має `motion-reduce:` fallback
 - **Іконки** — `lucide-react`
 
 ---

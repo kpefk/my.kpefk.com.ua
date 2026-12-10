@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { AlertCircle, CalendarClock, Info, PartyPopper } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Announcement, AnnouncementCategory } from "@/lib/types";
@@ -55,15 +54,9 @@ function AnnouncementItem({
   const Icon = cfg.icon;
 
   return (
-    <motion.li
-      initial={{ opacity: 0, x: -12 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{
-        duration: 0.4,
-        delay: 0.1 + index * 0.07,
-        ease: [0.22, 1, 0.36, 1],
-      }}
-      className="flex gap-3 py-4 border-b border-border last:border-0"
+    <li
+      style={{ animationDelay: `${0.1 + index * 0.07}s` }}
+      className="animate-in fade-in slide-in-from-left-3 duration-400 ease-out-expo fill-mode-both motion-reduce:animate-none flex gap-3 py-4 border-b border-border last:border-0"
     >
       {/* Category icon */}
       <div
@@ -104,7 +97,7 @@ function AnnouncementItem({
           </p>
         )}
       </div>
-    </motion.li>
+    </li>
   );
 }
 
@@ -115,11 +108,9 @@ interface AnnouncementsFeedProps {
 
 export function AnnouncementsFeed({ items, delay = 0 }: AnnouncementsFeedProps) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] }}
-      className="rounded-2xl border border-border bg-card p-5 sm:p-6"
+    <div
+      style={{ animationDelay: `${delay}s` }}
+      className="animate-in fade-in slide-in-from-bottom-4 duration-450 ease-out-expo fill-mode-both motion-reduce:animate-none rounded-2xl border border-border bg-card p-5 sm:p-6"
     >
       <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-2">
         Оголошення
@@ -129,6 +120,6 @@ export function AnnouncementsFeed({ items, delay = 0 }: AnnouncementsFeedProps) 
           <AnnouncementItem key={item.id} item={item} index={i} />
         ))}
       </ul>
-    </motion.div>
+    </div>
   );
 }

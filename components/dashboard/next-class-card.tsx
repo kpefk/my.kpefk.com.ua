@@ -1,7 +1,6 @@
 "use client";
 
 import { Clock, DoorOpen, User } from "lucide-react";
-import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import type { ScheduleEvent } from "@/lib/types";
 
@@ -26,11 +25,9 @@ interface NextClassCardProps {
 
 export function NextClassCard({ event, delay = 0 }: NextClassCardProps) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] }}
-      className="rounded-2xl border border-border bg-card p-5 sm:p-6 flex flex-col gap-4"
+    <div
+      style={{ animationDelay: `${delay}s` }}
+      className="animate-in fade-in slide-in-from-bottom-4 duration-450 ease-out-expo fill-mode-both motion-reduce:animate-none rounded-2xl border border-border bg-card p-5 sm:p-6 flex flex-col gap-4"
     >
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
@@ -68,7 +65,7 @@ export function NextClassCard({ event, delay = 0 }: NextClassCardProps) {
           </p>
         </div>
       )}
-    </motion.div>
+    </div>
   );
 }
 
