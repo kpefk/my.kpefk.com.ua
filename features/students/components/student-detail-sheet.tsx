@@ -82,8 +82,11 @@ function PersonalTab({ student }: { student: StudentDto }) {
         <InfoField label="Група" value={student.groupName} />
         <InfoField label="Початок навчання" value={formatDate(student.educationDateBegin)} />
         <InfoField label="Кінець навчання" value={formatDate(student.educationDateEnd)} />
-        {student.licenseYear && (
-          <InfoField label="Рік набору" value={student.licenseYear} />
+        {student.educationDateBegin && (
+          <InfoField
+            label="Рік набору"
+            value={new Date(student.educationDateBegin).getFullYear()}
+          />
         )}
         {educationFlags && (
           <InfoField label="Особливості" value={educationFlags} span />

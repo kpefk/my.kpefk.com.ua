@@ -249,7 +249,11 @@ function StudentSections({
 				/>
 				<ProfileField
 					label='Рік набору'
-					value={student.licenseYear != null ? String(student.licenseYear) : null}
+					value={
+						student.educationDateBegin
+							? String(new Date(student.educationDateBegin).getFullYear())
+							: null
+					}
 				/>
 				{student.expelEducationTypeName && (
 					<ProfileField label='Статус навчання' value={student.expelEducationTypeName} />

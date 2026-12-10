@@ -14,6 +14,7 @@ export interface StudentDto {
   personSexName: string | null
 
   // Навчання
+  /** Рік ліцензійного обсягу ЄДЕБО — НЕ рік набору (рік набору = рік educationDateBegin). */
   licenseYear: number | null
   educationDateBegin: string | null
   educationDateEnd: string | null

@@ -19,6 +19,7 @@ export interface StudentProfileDto {
   professionInfo: string | null
   educationDateBegin: string | null
   educationDateEnd: string | null
+  /** Рік ліцензійного обсягу ЄДЕБО — НЕ рік набору (рік набору = рік educationDateBegin). */
   licenseYear: number | null
   isDualForm: boolean | null
   isSecondHigher: boolean | null
