@@ -20,11 +20,24 @@
 - Auth state in Zustand (`store/auth.store.ts`), persisted to `sessionStorage` (user only)
 - Feature-based directory structure: `features/{feature}/api`, `components`, `types`
 
+**Package manager is bun** (`bun install`, `bun run dev|build|lint|typecheck`) — not npm. Route map, features and API namespaces are described in [README.md](README.md); keep it in sync when routes, endpoints or dependencies change.
+
+**Next.js 16 differs from older versions** — see `AGENTS.md`: check `node_modules/next/dist/docs/` before relying on remembered APIs.
+
+***
+
+## 1a. Git workflow
+
+- **Do not open pull requests.** Commit and push directly — to a separate branch or to `main`.
+- Commit messages: conventional commits in Ukrainian (`feat(schedule): …`, `fix(auth): …`).
+- Before pushing run `bun run typecheck` and `bun run lint`; CI (typecheck, lint, build, docker) must stay green.
+
 ***
 
 ## 2. Core architecture rules
 
 - **API calls go through `lib/api/client.ts` only.** Use `apiGet`, `apiPost`, `apiPatch`, `apiDelete`. Do not add raw `axios` or `fetch` calls elsewhere. Single exception: anonymous server-side reads for SEO pages via `serverGet()` in `lib/api/server.ts`.
+- **Legacy, do not extend:** `lib/api/axios.ts` + `lib/services/` (auth, user, password recovery) predate `client.ts`; `lib/query/client.ts` is unused (the QueryClient lives in `app/providers.tsx`). New code uses `client.ts` and feature hooks.
 - **All endpoint strings live in `lib/api/endpoints.ts`.** Add new paths to the `ENDPOINTS` constant — never hardcode path strings in feature files.
 - **Feature co-location is the rule.** API hooks, components, and types for a feature belong in `features/{feature}/`. Shared UI primitives go to `components/ui/`.
 - **Do not duplicate `components/ui/` primitives.** Use existing shadcn components; add new ones only via the `shadcn` CLI.
@@ -65,7 +78,8 @@
 - **No server actions.** No `'use server'` directive anywhere in the codebase.
 - **No route handlers** (`app/api/` does not exist). Single deliberate exception: `app/healthz/route.ts` — the liveness probe for Docker/Dokploy; it returns `{ status: 'ok' }`, never calls the backend and returns no data.
 - **Security headers** are set in `next.config.ts` via `headers()` — do not remove them.
-- **Dynamic routes:** `/profile/[id]` for user profiles by ID.
+- **Dynamic routes:** `/profile/[id]` (user by ID), `/teachers/[id]` (public teacher profile, id or slug), `/teachers/[id]/edit` (cabinet editing).
+- **Known legacy exceptions — do not copy:** `academic-plans/[id]/versions/[versionId]/` has `'use client'` pages and a nested `layout.tsx`. Move them to the server-page + `{Feature}Client` pattern when touching them.
 
 ***
 
@@ -114,10 +128,8 @@
 - [ ] Check if a similar pattern already exists elsewhere in the codebase
 
 **Making changes:**
-- State a short plan before writing code
+- Small changes — just do them; for large or risky ones (auth, routing, shared API client) state a short plan first
 - Prefer small, targeted changes over large rewrites
-- Do not introduce new dependencies without explicit request
-- Do not reorganize directory structure without explicit request
 
 **After changes:**
 - Briefly state: which files changed, what the behavior change is, any edge cases or risks
@@ -126,38 +138,12 @@
 
 ## 8. What not to do
 
-- **Do not add raw `axios` or `fetch` calls outside `lib/api/client.ts`.** New API calls go through `apiGet` / `apiPost` / etc.
-- **Do not hardcode API path strings.** Add to `ENDPOINTS` in `lib/api/endpoints.ts`.
-- **Do not add a `middleware.ts`** without an explicit request — the current auth pattern is intentionally client-side.
-- **Do not convert server components to client components** just for convenience.
-- **Do not add `'use client'` to `page.tsx` files.** Extract interactive logic into a
-  `features/{feature}/components/{Feature}Client.tsx` component instead and keep the page as a server component.
-- **Do not hardcode `| MyKPEFK` in metadata titles.** The root layout template handles
-  the suffix — adding it manually produces `Title | MyKPEFK | MyKPEFK` in the browser tab.
-- **Do not create `layout.tsx` for metadata alone.** Metadata belongs in `page.tsx`.
-  `layout.tsx` is for shared UI only.
-- **Do not add server actions** (`'use server'`) — this pattern is not used anywhere in the codebase.
-- **Do not bypass the `cn()` helper** for Tailwind class composition.
+Rules from sections 2–6 are not repeated here. In addition:
+
+- **Do not add a `middleware.ts`** without an explicit request — auth is intentionally client-side.
 - **Do not add a second state library** (Redux, Jotai, etc.) — Zustand + TanStack Query covers all current needs.
 - **Do not silently change UX behavior** (redirects, toast messages, loading states) without noting it in the summary.
 - **Do not invent architecture** (repositories, service layer classes, etc.) that is not present in the codebase.
-- **Do not touch `components/ui/`** directly unless adding a new shadcn component — these are generated/managed by the shadcn CLI.
+- **Do not touch `components/ui/`** directly unless adding a new shadcn component.
+- **Do not introduce new dependencies or reorganize directories** without an explicit request.
 
-***
-
-## 9. Practical checklist
-
-```
-[ ] Read feature files: api/, components/, types/
-[ ] Confirm server vs. client component boundary
-[ ] page.tsx is a Server Component — no 'use client' on the file
-[ ] metadata.title is a short label, NO '| MyKPEFK' suffix
-[ ] Interactive logic extracted to features/{feature}/components/{Feature}Client.tsx
-[ ] No layout.tsx created solely for metadata
-[ ] Confirm ENDPOINTS key for any API path
-[ ] Check if a similar pattern already exists
-[ ] State a short plan before writing
-[ ] Make minimal, targeted changes
-[ ] Do not add new dependencies without need
-[ ] Summarize: files changed, behavior change, risks
-```
