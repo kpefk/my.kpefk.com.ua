@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
-import { passwordRecoveryService } from '@/lib/services'
+import { useSetNewPassword } from '../api'
 
 export function ResetPasswordForm({ className, ...props }: React.ComponentProps<'form'>) {
   const router = useRouter()
@@ -19,6 +19,7 @@ export function ResetPasswordForm({ className, ...props }: React.ComponentProps<
 
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirm, setShowConfirm] = useState(false)
+  const setNewPassword = useSetNewPassword()
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState(false)
   const [countdown, setCountdown] = useState(3)
@@ -46,7 +47,7 @@ export function ResetPasswordForm({ className, ...props }: React.ComponentProps<
       setLoading(true)
       setError(null)
       try {
-        await passwordRecoveryService.new({ password: value.password }, token)
+        await setNewPassword.mutateAsync({ password: value.password, token })
         setSuccess(true)
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'Сталася помилка'

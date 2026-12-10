@@ -9,9 +9,10 @@ import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
-import { passwordRecoveryService } from '@/lib/services'
+import { useRequestPasswordReset } from '../api'
 
 export function ForgotPasswordForm({ className, ...props }: React.ComponentProps<'form'>) {
+  const requestReset = useRequestPasswordReset()
   const [loading, setLoading] = useState(false)
   const [sentTo, setSentTo] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -22,7 +23,7 @@ export function ForgotPasswordForm({ className, ...props }: React.ComponentProps
       setLoading(true)
       setError(null)
       try {
-        await passwordRecoveryService.reset({ email: value.email })
+        await requestReset.mutateAsync({ email: value.email })
         setSentTo(value.email)
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Сталася помилка')

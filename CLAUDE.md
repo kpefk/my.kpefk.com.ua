@@ -37,7 +37,6 @@
 ## 2. Core architecture rules
 
 - **API calls go through `lib/api/client.ts` only.** Use `apiGet`, `apiPost`, `apiPatch`, `apiDelete`. Do not add raw `axios` or `fetch` calls elsewhere. Single exception: anonymous server-side reads for SEO pages via `serverGet()` in `lib/api/server.ts`.
-- **Legacy, do not extend:** `lib/api/axios.ts` + `lib/services/` (auth, user, password recovery) predate `client.ts`; `lib/query/client.ts` is unused (the QueryClient lives in `app/providers.tsx`). New code uses `client.ts` and feature hooks.
 - **All endpoint strings live in `lib/api/endpoints.ts`.** Add new paths to the `ENDPOINTS` constant — never hardcode path strings in feature files.
 - **Feature co-location is the rule.** API hooks, components, and types for a feature belong in `features/{feature}/`. Shared UI primitives go to `components/ui/`.
 - **Do not duplicate `components/ui/` primitives.** Use existing shadcn components; add new ones only via the `shadcn` CLI.

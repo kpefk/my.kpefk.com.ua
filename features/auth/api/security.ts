@@ -5,7 +5,7 @@ import { toast } from 'sonner'
 
 import { apiGet, apiPost } from '@/lib/api/client'
 import { ENDPOINTS } from '@/lib/api/endpoints'
-import type { TwoFactorMethod } from '@/lib/services/auth.service'
+import type { TwoFactorMethod } from '../types'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 

@@ -184,10 +184,7 @@ lib/
 ├── api/
 │   ├── client.ts           # Екземпляр Axios + типізовані обгортки + 401-обробка + reCAPTCHA
 │   ├── endpoints.ts        # Константа ENDPOINTS — усі рядки API-шляхів
-│   ├── server.ts           # serverGet() — анонімні серверні запити для SEO-сторінок
-│   └── axios.ts            # Старий екземпляр Axios для lib/services
-├── services/               # auth / user / password-recovery сервіси
-├── query/client.ts
+│   └── server.ts           # serverGet() — анонімні серверні запити для SEO-сторінок
 ├── recaptcha.ts
 ├── site.ts                 # SITE_URL для canonical, Open Graph, sitemap
 ├── mock-data.ts            # Тестові дані для /grades і /assignments
@@ -275,7 +272,7 @@ bun run typecheck
 - Єдиний екземпляр `axios` з `baseURL = NEXT_PUBLIC_API_URL` та `withCredentials: true`
 - Типізовані обгортки: `apiGet<T>`, `apiPost<T>`, `apiPatch<T>`, `apiDelete<T>`
 - **reCAPTCHA:** request interceptor додає заголовок `recaptcha` до захищених маршрутів входу, реєстрації та відновлення паролю
-- **Обробка 401:** спроба `POST /auth/refresh`, при невдачі — очищення стану та редирект на `/sign-in` (без редиректу для запитів із `skipAuthRedirect`). Для перевірок облікових даних (вхід, реєстрація, 2FA після Google, зміна паролю/email) 401 повертається у форму як помилка, без редиректу
+- **Обробка 401:** сесія на бекенді не оновлюється (окремого refresh немає), тому 401 одразу очищує стан і редиректить на `/sign-in` (без редиректу для запитів із `skipAuthRedirect`). Для перевірок облікових даних (вхід, реєстрація, 2FA після Google, зміна паролю/email) 401 повертається у форму як помилка, без редиректу
 - **Нормалізація помилок:** усі помилки стають екземплярами `ApiError` з `statusCode`, `message`, опціональним масивом `errors` і повним тілом відповіді
 
 **Усі рядки ендпоінтів** зберігаються в `lib/api/endpoints.ts` як `ENDPOINTS`. Ніколи не хардкодити рядки шляхів у файлах функціональності.

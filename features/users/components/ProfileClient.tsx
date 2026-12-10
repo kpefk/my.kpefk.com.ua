@@ -10,17 +10,15 @@ import { Pencil } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import {
-	type ProfileDto,
-	type StudentProfileDto,
-	type TeacherProfileDto,
-	userService
-} from '@/lib/services'
+import { apiGet } from '@/lib/api/client'
+import { ENDPOINTS } from '@/lib/api/endpoints'
+import type { ProfileDto, StudentProfileDto, TeacherProfileDto } from '../types'
 import { USER_ROLE_LABELS } from '@/lib/types/user-role.types'
 import { TeacherProfileEditor } from '@/features/teachers/components/profile/TeacherProfileClient'
 import { teacherProfileHref } from '@/features/teachers/types'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/store/auth.store'
+import { ApiError } from '@/types/api'
 
 // ── Types ──────────────────────────────────────────────────────────
 type PageState =
@@ -67,10 +65,11 @@ function getDisplayName(profile: ProfileDto): string {
 }
 
 function classifyHttpError(error: unknown): PageState {
+	if (error instanceof ApiError) {
+		if (error.statusCode === 403) return { status: 'forbidden' }
+		if (error.statusCode === 404) return { status: 'not_found' }
+	}
 	if (!(error instanceof Error)) return { status: 'error', message: 'Невідома помилка' }
-	// NestJS повертає стандартні рядки "Forbidden" / "Not Found" через axios-interceptor
-	if (error.message === 'Forbidden') return { status: 'forbidden' }
-	if (error.message === 'Not Found') return { status: 'not_found' }
 	return { status: 'error', message: error.message }
 }
 
@@ -399,8 +398,8 @@ export function ProfileClient() {
 				// Власний профіль — endpoint доступний для всіх авторизованих.
 				// Чужий профіль — endpoint потребує ролі ADMINISTRATOR.
 				const profile = isOwnProfile
-					? await userService.getProfile()
-					: await userService.getById(id)
+					? await apiGet<ProfileDto>(ENDPOINTS.USERS.PROFILE)
+					: await apiGet<ProfileDto>(ENDPOINTS.USERS.BY_ID(id))
 
 				if (!cancelled)
 					setResult({ key: requestKey, state: { status: 'success', profile } })

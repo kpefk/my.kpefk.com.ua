@@ -1,4 +1,4 @@
-import type { TwoFactorMethod } from '@/lib/services/auth.service'
+import type { TwoFactorMethod } from '@/features/auth/types'
 import type { UserRole } from '@/lib/types/user-role.types'
 
 export type { TwoFactorMethod }
