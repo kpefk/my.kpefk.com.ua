@@ -63,9 +63,96 @@ export interface QualificationUpgradeDto {
   endDate: string
   hours: number
   certificateNumber: string | null
+  /** Вид документа: сертифікат, свідоцтво… */
+  documentType: string | null
+  /** Кредити ЄКТС; Prisma Decimal приходить рядком («1.5») */
+  ectsCredits: string | number | null
+  /** Коли ручний запис дописано в CoursesInfo ЄДЕБО; після цього — лише читання */
+  edboPushedAt: string | null
   /** Посилання на сертифікат/курс, додане в профілі (дані ЄДЕБО не змінює). */
   url: string | null
   createdAt: string
+}
+
+/** Ручний запис ПК — в порядку відомостей; дата видачі — YYYY-MM-DD. */
+export interface QualificationUpgradePayload {
+  organizationName: string
+  documentType: string
+  certificateNumber: string | null
+  courseName: string
+  issueDate: string
+  hours: number
+  ectsCredits: number | null
+}
+
+export const QUALIFICATION_DOCUMENT_TYPES = [
+  'Сертифікат',
+  'Свідоцтво',
+  'Посвідчення',
+  'Довідка',
+  'Диплом',
+] as const
+
+/** 1 ЄКТС = 30 год (постанова КМУ № 800) — підказка для автозаповнення. */
+export const HOURS_PER_ECTS_CREDIT = 30
+
+/** 1 кредит · 2 кредити · 5 кредитів · 1,5 кредиту */
+export function creditsWord(credits: number): string {
+  if (!Number.isInteger(credits)) return 'кредиту'
+  const mod10 = credits % 10
+  const mod100 = credits % 100
+  if (mod10 === 1 && mod100 !== 11) return 'кредит'
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'кредити'
+  return 'кредитів'
+}
+
+export function parseCredits(value: string | number | null): number | null {
+  if (value === null) return null
+  const n = typeof value === 'number' ? value : Number(value)
+  return Number.isFinite(n) && n > 0 ? n : null
+}
+
+/** «45 год./1,5 кредиту (ЄКТС)» */
+export function formatUpgradeVolume(u: QualificationUpgradeDto): string {
+  const credits = parseCredits(u.ectsCredits)
+  if (credits === null) return `${u.hours} год.`
+  const num = String(Math.round(credits * 100) / 100).replace('.', ',')
+  return `${u.hours} год./${num} ${creditsWord(credits)} (ЄКТС)`
+}
+
+/** Дата видачі — день без часу (північ UTC), тож форматуємо в UTC. */
+export function formatUpgradeDate(date: string): string {
+  return new Intl.DateTimeFormat('uk-UA', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(date))
+}
+
+/** «Сертифікат №AIAFEC3-7406» */
+export function formatUpgradeDocument(u: QualificationUpgradeDto): string | null {
+  const parts = [
+    u.documentType?.trim() || null,
+    u.certificateNumber?.trim() ? `№${u.certificateNumber.trim()}` : null,
+  ].filter(Boolean)
+  return parts.length > 0 ? parts.join(' ') : null
+}
+
+/** Тема в «», без подвоєння лапок, якщо вони вже є в назві. */
+export function formatUpgradeTopic(courseName: string): string {
+  return `«${courseName.trim().replace(/^[«"]+|[»"]+$/g, '')}»`
+}
+
+/**
+ * Рядок як у відомостях (і як він дописується в ЄДЕБО):
+ * заклад - документ - «тема» - дата · години/кредити.
+ */
+export function formatQualificationUpgrade(u: QualificationUpgradeDto): string {
+  return [u.organizationName?.trim() || null, formatUpgradeDocument(u), formatUpgradeTopic(u.courseName)]
+    .filter(Boolean)
+    .concat(`${formatUpgradeDate(u.endDate)} · ${formatUpgradeVolume(u)}`)
+    .join(' - ')
 }
 
 // ─── Attestation (атестація педпрацівників) ───────────────────────────────────

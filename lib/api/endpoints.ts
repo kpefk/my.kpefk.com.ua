@@ -83,6 +83,11 @@ export const ENDPOINTS = {
   STAFF: {
     LIST: '/staff',
     QUALIFICATION_UPGRADES: (teacherId: string) => `/staff/${teacherId}/qualification-upgrades`,
+    QUALIFICATION_UPGRADE_ITEM: (teacherId: string, id: string) =>
+      `/staff/${teacherId}/qualification-upgrades/${id}`,
+    /** Дописати ручний запис у CoursesInfo картки ЄДЕБО (лише production) */
+    QUALIFICATION_UPGRADE_EDBO: (teacherId: string, id: string) =>
+      `/staff/${teacherId}/qualification-upgrades/${id}/edbo`,
     PROFILE: (teacherId: string) => `/staff/${teacherId}/profile`,
     /** Публічний: slug активних викладачів для sitemap.xml */
     PROFILES_SITEMAP: '/staff/profiles/sitemap',

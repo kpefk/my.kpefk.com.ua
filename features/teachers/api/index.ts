@@ -13,6 +13,7 @@ import type {
   CreateAttestationPayload,
   ProfileEntryInput,
   QualificationUpgradeDto,
+  QualificationUpgradePayload,
   TeacherAttestationDto,
   TeacherDto,
   TeacherFilters,
@@ -43,6 +44,59 @@ export function useQualificationUpgrades(teacherId: string | null) {
     enabled: !!teacherId,
     staleTime: 60_000,
   })
+}
+
+function useUpgradeMutation<TVars>(
+  mutationFn: (vars: TVars) => Promise<unknown>,
+  successMessage: string,
+  errorMessage: string,
+) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn,
+    onSuccess: () => {
+      // Ширше за ключ списку: передача в ЄДЕБО змінює й coursesInfo, і профіль.
+      queryClient.invalidateQueries({ queryKey: teacherKeys.all })
+      toast.success(successMessage)
+    },
+    onError: (error: unknown) => toast.error(error instanceof ApiError ? error.message : errorMessage),
+  })
+}
+
+export function useCreateQualificationUpgrade() {
+  return useUpgradeMutation(
+    ({ teacherId, ...payload }: QualificationUpgradePayload & { teacherId: string }) =>
+      apiPost<QualificationUpgradeDto>(ENDPOINTS.STAFF.QUALIFICATION_UPGRADES(teacherId), payload),
+    'Підвищення кваліфікації додано',
+    'Помилка збереження',
+  )
+}
+
+export function useUpdateQualificationUpgrade() {
+  return useUpgradeMutation(
+    ({ teacherId, id, ...payload }: QualificationUpgradePayload & { teacherId: string; id: string }) =>
+      apiPatch<QualificationUpgradeDto>(ENDPOINTS.STAFF.QUALIFICATION_UPGRADE_ITEM(teacherId, id), payload),
+    'Запис оновлено',
+    'Помилка збереження',
+  )
+}
+
+export function useDeleteQualificationUpgrade() {
+  return useUpgradeMutation(
+    ({ teacherId, id }: { teacherId: string; id: string }) =>
+      apiDelete(ENDPOINTS.STAFF.QUALIFICATION_UPGRADE_ITEM(teacherId, id)),
+    'Запис видалено',
+    'Помилка видалення',
+  )
+}
+
+export function usePushQualificationUpgradeToEdbo() {
+  return useUpgradeMutation(
+    ({ teacherId, id }: { teacherId: string; id: string }) =>
+      apiPost<QualificationUpgradeDto>(ENDPOINTS.STAFF.QUALIFICATION_UPGRADE_EDBO(teacherId, id)),
+    'Запис передано в ЄДЕБО',
+    'Не вдалося передати в ЄДЕБО',
+  )
 }
 
 // ─── Attestation (атестація педпрацівників) ───────────────────────────────────

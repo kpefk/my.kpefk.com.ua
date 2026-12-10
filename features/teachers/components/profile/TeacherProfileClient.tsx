@@ -17,6 +17,9 @@ import {
 } from '../../api'
 import {
   formatDate,
+  formatUpgradeDate,
+  formatUpgradeDocument,
+  formatUpgradeVolume,
   type QualificationUpgradeDto,
   TEACHER_PROFILE_SECTIONS,
   type TeacherEducationDocumentDto,
@@ -220,11 +223,8 @@ function EducationFacts({ profile }: { profile: TeacherProfileDto }) {
 }
 
 function qualificationDetails(u: QualificationUpgradeDto): string {
-  return [
-    u.organizationName,
-    u.certificateNumber ? `${u.certificateNumber} від ${formatDate(u.endDate)}` : null,
-    `${u.hours} год.`,
-  ]
+  const doc = formatUpgradeDocument(u)
+  return [u.organizationName, doc ? `${doc} від ${formatUpgradeDate(u.endDate)}` : null, formatUpgradeVolume(u)]
     .filter(Boolean)
     .join(' · ')
 }

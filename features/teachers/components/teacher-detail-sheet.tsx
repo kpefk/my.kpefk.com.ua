@@ -6,7 +6,6 @@ import { ArrowUpRight, Pencil, Plus, Trash2 } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
 import {
   Sheet,
   SheetContent,
@@ -17,7 +16,7 @@ import {
 } from '@/components/ui/sheet'
 import { useUser } from '@/store/auth.store'
 
-import { useDeleteAttestation, useQualificationUpgrades, useTeacherAttestations } from '../api'
+import { useDeleteAttestation, useTeacherAttestations } from '../api'
 import {
   ATTESTATION_TYPE_LABELS,
   formatDate,
@@ -28,6 +27,7 @@ import {
   teacherProfileHref,
 } from '../types'
 import { AttestationDialog } from './attestation-dialog'
+import { QualificationUpgradesSection } from './qualification-upgrades-section'
 
 const MANAGE_ROLES = ['HEAD_OF_DEPARTMENT', 'DEPUTY_DIRECTOR', 'DIRECTOR', 'ADMINISTRATOR']
 
@@ -65,9 +65,8 @@ export function TeacherDetailSheet({ teacher, open, onClose }: TeacherDetailShee
   const user = useUser()
   const canManage = !!user && MANAGE_ROLES.includes(user.role)
 
-  const { data: upgrades, isLoading: upgradesLoading } = useQualificationUpgrades(
-    open ? (teacher?.id ?? null) : null,
-  )
+  // Підвищення кваліфікації вносить лише адміністратор (бекенд — так само).
+  const isAdmin = user?.role === 'ADMINISTRATOR'
   // Атестації видно лише керівництву (контролер обмежений — інакше 403).
   const { data: attestations } = useTeacherAttestations(
     open && canManage ? (teacher?.id ?? null) : null,
@@ -161,40 +160,11 @@ export function TeacherDetailSheet({ teacher, open, onClose }: TeacherDetailShee
             )}
           </InfoSection>
 
-          <div className="space-y-2">
-            <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-              Підвищення кваліфікації
-            </h3>
-            {upgradesLoading ? (
-              <div className="space-y-2">
-                <Skeleton className="h-14 w-full" />
-                <Skeleton className="h-14 w-full" />
-              </div>
-            ) : upgrades && upgrades.length > 0 ? (
-              <div className="space-y-2">
-                {upgrades.map((u) => (
-                  <div
-                    key={u.id}
-                    className="rounded-md border border-border bg-muted/30 px-3 py-2 text-sm space-y-0.5"
-                  >
-                    <p className="font-medium leading-snug">{u.courseName}</p>
-                    {u.organizationName && (
-                      <p className="text-muted-foreground text-xs">{u.organizationName}</p>
-                    )}
-                    <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground mt-1">
-                      <span>{formatDate(u.endDate)}</span>
-                      <span>{u.hours} год</span>
-                      {u.certificateNumber && <span>№ {u.certificateNumber}</span>}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : teacher.coursesInfo ? (
-              <p className="text-sm text-muted-foreground whitespace-pre-wrap">{teacher.coursesInfo}</p>
-            ) : (
-              <p className="text-sm text-muted-foreground">Відомостей немає</p>
-            )}
-          </div>
+          <QualificationUpgradesSection
+            teacherId={open ? teacher.id : null}
+            coursesInfo={teacher.coursesInfo}
+            canEdit={isAdmin}
+          />
 
           {canManage && (
             <div className="space-y-2">
