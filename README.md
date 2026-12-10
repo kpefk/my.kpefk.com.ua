@@ -7,6 +7,8 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-v4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 
+![Сторінка входу MyKPEFK](docs/screenshots/sign-in.png)
+
 Copyright (C) 2026  Tymchenko Serhii
 
 This program is free software: you can redistribute it and/or modify
