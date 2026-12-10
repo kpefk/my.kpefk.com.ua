@@ -1,71 +1,18 @@
 'use client'
 
 import Link from 'next/link'
-import {
-  BarChart3,
-  BookOpenCheck,
-  CalendarDays,
-  CheckCircle2,
-  ClipboardList,
-  DoorOpen,
-  MessageSquareText,
-  NotebookPen,
-  UserCheck,
-  Users,
-} from 'lucide-react'
+import { CheckCircle2 } from 'lucide-react'
 
 import { Skeleton } from '@/components/ui/skeleton'
 import { useLessons } from '@/features/attendance/api'
 import type { LessonSlotDto } from '@/features/attendance/types'
-import { useMyClassroom } from '@/features/classrooms/api'
-import { useMyGroups } from '@/features/group-leader/api'
 import { MyTeacherLoadCard } from '@/features/teacher-load/components/my-teacher-load-card'
 import type { UserRole } from '@/lib/types/user-role.types'
 import { cn } from '@/lib/utils'
 
 import { ukPlural } from '../types'
-import type { QuickLink } from './dashboard-ui'
-import { DashboardSection, EmptyHint, QuickLinks } from './dashboard-ui'
-
-/** Ролі, яких бекенд пускає в журнал занять (ATTENDANCE_ROLES). */
-const ATTENDANCE_ROLES: readonly UserRole[] = [
-  'TEACHER',
-  'HEAD_OF_DEPARTMENT',
-  'DEPUTY_DIRECTOR',
-  'DIRECTOR',
-  'ADMINISTRATOR',
-]
-
-interface TeacherLinkDef extends QuickLink {
-  /** Ролі, яким посилання доступне; без поля — усім, хто має картку викладача. */
-  roles?: readonly UserRole[]
-}
-
-/** Особисті переходи викладача. Набір ролей дзеркалить сайдбар. */
-const TEACHER_LINKS: TeacherLinkDef[] = [
-  { href: '/schedule', label: 'Розклад занять', icon: CalendarDays },
-  { href: '/attendance', label: 'Відвідуваність', icon: UserCheck, roles: ATTENDANCE_ROLES },
-  { href: '/journal', label: 'Журнал групи', icon: NotebookPen, roles: ATTENDANCE_ROLES },
-  { href: '/grades', label: 'Успішність', icon: BarChart3, roles: ['TEACHER'] },
-  { href: '/my-group', label: 'Моя група', icon: Users },
-  { href: '/my-classroom', label: 'Мій кабінет', icon: DoorOpen },
-  { href: '/teacher-load', label: 'Педагогічне навантаження', icon: BookOpenCheck },
-  {
-    href: '/assignments',
-    label: 'Завдання',
-    icon: ClipboardList,
-    roles: ['TEACHER', 'HEAD_OF_DEPARTMENT', 'DEPUTY_DIRECTOR', 'DIRECTOR', 'ADMINISTRATOR'],
-  },
-  {
-    href: '/surveys',
-    label: 'Опитування',
-    icon: MessageSquareText,
-    roles: ['TEACHER', 'HEAD_OF_DEPARTMENT', 'DEPUTY_DIRECTOR', 'DIRECTOR', 'ADMINISTRATOR'],
-  },
-]
-
-/** Шляхи особистих переходів — щоб рольовий блок не дублював їх. */
-export const TEACHER_LINK_HREFS: ReadonlySet<string> = new Set(TEACHER_LINKS.map((l) => l.href))
+import { ATTENDANCE_ROLES } from './dashboard-links'
+import { DashboardSection, EmptyHint } from './dashboard-ui'
 
 function toYMD(d: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0')
@@ -73,45 +20,36 @@ function toYMD(d: Date): string {
 }
 
 /**
- * Викладацький блок головної: пари на сьогодні, навантаження й особисті переходи.
+ * Викладацький блок головної: пари на сьогодні й навантаження.
  * Показується будь-якій ролі з карткою викладача, а не лише ролі TEACHER —
  * завідувач, заступник, диспетчер чи адміністратор теж можуть вести пари.
+ * Особисті переходи — у спільному блоці «Швидкі переходи» (`useQuickLinks`).
  *
- * `standalone` — блок є основним вмістом сторінки (роль TEACHER), тож
- * заголовок «Як викладач» не потрібен.
+ * `standalone` — блок є основним вмістом сторінки (роль TEACHER): без
+ * заголовка «Як викладач», а `children` (швидкі переходи) стають у ліву колонку.
  */
 export function TeacherSection({
   role,
   standalone = false,
+  children,
 }: {
   role: UserRole
   standalone?: boolean
+  children?: React.ReactNode
 }) {
   const canOpenJournal = ATTENDANCE_ROLES.includes(role)
 
-  const { data: groups = [] } = useMyGroups(true)
-  const { data: classroom } = useMyClassroom(true)
-
-  const links = TEACHER_LINKS.filter((link) => {
-    if (link.roles && !link.roles.includes(role)) return false
-    if (link.href === '/my-group') return groups.length > 0
-    if (link.href === '/my-classroom') return classroom != null
-    return true
-  })
-
   return (
     <div className="flex flex-col gap-4">
-      {!standalone && (
-        <h2 className="text-lg font-medium tracking-tight">Як викладач</h2>
-      )}
+      {!standalone && <h2 className="text-lg font-medium tracking-tight">Як викладач</h2>}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="flex flex-col gap-6 lg:col-span-2">
-          {canOpenJournal && <TodayLessons />}
-          <DashboardSection title={standalone ? 'Швидкі переходи' : 'Мої розділи'}>
-            <QuickLinks links={links} />
-          </DashboardSection>
-        </div>
+        {(canOpenJournal || children != null) && (
+          <div className="flex flex-col gap-6 lg:col-span-2">
+            {canOpenJournal && <TodayLessons />}
+            {children}
+          </div>
+        )}
 
         <div className="flex flex-col gap-6">
           <MyTeacherLoadCard />

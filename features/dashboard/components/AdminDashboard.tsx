@@ -1,17 +1,6 @@
 'use client'
 
 import Link from 'next/link'
-import {
-  BookMarked,
-  Building2,
-  DoorOpen,
-  GraduationCap,
-  School,
-  UserCog,
-  UserPlus,
-  UserSearch,
-  Users,
-} from 'lucide-react'
 
 import { Skeleton } from '@/components/ui/skeleton'
 import { USER_ROLE_LABELS, type UserRole } from '@/lib/types/user-role.types'
@@ -19,24 +8,14 @@ import { USER_ROLE_LABELS, type UserRole } from '@/lib/types/user-role.types'
 import { useAdminDashboardStats } from '../api'
 import { currentAcademicYear, currentSemester, formatAcademicYear, ukPlural } from '../types'
 import { DashboardSection, EmptyHint, PageHeading, QuickLinks, StatCard } from './dashboard-ui'
+import { useQuickLinks } from './dashboard-links'
 import { SetupGuide } from './SetupGuide'
 import { TeacherSection } from './TeacherSection'
-
-const QUICK_LINKS = [
-  { href: '/users', label: 'Користувачі', icon: UserSearch },
-  { href: '/students', label: 'Студенти', icon: GraduationCap },
-  { href: '/teachers', label: 'Викладачі', icon: UserCog },
-  { href: '/academic-groups', label: 'Групи', icon: Users },
-  { href: '/admissions', label: 'Вступна кампанія', icon: UserPlus },
-  { href: '/classrooms', label: 'Кабінети', icon: School },
-  { href: '/educational-programs', label: 'Освітні програми', icon: BookMarked },
-  { href: '/institution', label: 'Про заклад', icon: Building2 },
-  { href: '/schedule/builder', label: 'Конструктор розкладу', icon: DoorOpen },
-]
 
 /** `teaches` — у адміністратора є картка викладача: додаємо викладацький блок. */
 export function AdminDashboard({ teaches }: { teaches: boolean }) {
   const { data: stats, isLoading, isError } = useAdminDashboardStats()
+  const quickLinks = useQuickLinks('ADMINISTRATOR', teaches)
 
   const roleRows = stats
     ? (Object.entries(stats.users.byRole) as [UserRole, number][])
@@ -170,7 +149,7 @@ export function AdminDashboard({ teaches }: { teaches: boolean }) {
 
           {/* Швидкі переходи */}
           <DashboardSection title="Швидкі переходи">
-            <QuickLinks links={QUICK_LINKS} />
+            <QuickLinks links={quickLinks} />
           </DashboardSection>
         </div>
 
