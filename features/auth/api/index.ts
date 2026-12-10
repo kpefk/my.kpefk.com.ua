@@ -8,7 +8,13 @@ import { ENDPOINTS } from '@/lib/api/endpoints'
 import { useAuthStore } from '@/store/auth.store'
 import { ApiError } from '@/types/api'
 
-import type { AuthResponse, TwoFactorResponse, UserDto } from '../types'
+import type {
+  AuthResponse,
+  NewPasswordPayload,
+  ResetPasswordPayload,
+  TwoFactorResponse,
+  UserDto,
+} from '../types'
 import type { SignInData, SignUpData } from '../schemas'
 
 // ── Query key factory ─────────────────────────────────────────────
@@ -99,5 +105,25 @@ export function useRegister() {
     onSuccess: (response) => {
       setUser(response.user)
     },
+  })
+}
+
+// ── Password recovery ─────────────────────────────────────────────
+// Форми відновлення показують помилку inline, тому глобальний toast тут
+// вимкнено — інакше та сама помилка з'явилась би двічі.
+
+export function useRequestPasswordReset() {
+  return useMutation({
+    mutationFn: (data: ResetPasswordPayload) =>
+      apiPost<boolean>(ENDPOINTS.PASSWORD_RECOVERY.RESET, data),
+    onError: () => undefined,
+  })
+}
+
+export function useSetNewPassword() {
+  return useMutation({
+    mutationFn: ({ token, ...data }: NewPasswordPayload & { token: string }) =>
+      apiPost<boolean>(ENDPOINTS.PASSWORD_RECOVERY.NEW(token), data),
+    onError: () => undefined,
   })
 }

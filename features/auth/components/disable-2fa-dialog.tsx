@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 
-import type { TwoFactorMethod } from '@/lib/services/auth.service'
+import type { TwoFactorMethod } from '@/features/auth/types'
 import { useEmailDisable2FA, useTotpDisable } from '../api/security'
 
 interface Disable2FADialogProps {

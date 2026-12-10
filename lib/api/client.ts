@@ -14,23 +14,9 @@ declare module 'axios' {
   }
 }
 
-let isRefreshing = false
-let failedQueue: Array<{
-  resolve: (value: unknown) => void
-  reject: (reason?: unknown) => void
-}> = []
-
-function processQueue(error: unknown) {
-  failedQueue.forEach(({ resolve, reject }) => {
-    if (error) reject(error)
-    else resolve(undefined)
-  })
-  failedQueue = []
-}
-
 // Запити, у яких 401 означає «хибні облікові дані», а не «сесія завершилась»:
 // вхід, реєстрація, відновлення пароля, перевірка поточного пароля. Для них не
-// пробуємо refresh і не перекидаємо на /sign-in — інакше сторінка
+// перекидаємо на /sign-in — інакше сторінка
 // перезавантажується і форма не встигає показати помилку.
 const CREDENTIAL_CHECK_PATHS: readonly string[] = [
   ENDPOINTS.AUTH.LOGIN,
@@ -72,7 +58,7 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
-    const originalRequest = error.config as AxiosRequestConfig & { _retry?: boolean }
+    const originalRequest = error.config as AxiosRequestConfig | undefined
     const status: number = error.response?.status ?? 0
     const data = error.response?.data as
       | { message?: string | string[]; errorMessage?: string }
@@ -84,34 +70,15 @@ api.interceptors.response.use(
       : (rawMessage ?? data?.errorMessage ?? 'Сталася невідома помилка')
     const errors = Array.isArray(rawMessage) ? rawMessage : undefined
 
-    if (status === 401 && !originalRequest._retry && !isCredentialCheckRequest(originalRequest.url)) {
-      if (isRefreshing) {
-        return new Promise((resolve, reject) => {
-          failedQueue.push({ resolve, reject })
-        })
-          .then(() => api(originalRequest))
-          .catch((e) => Promise.reject(e))
+    // Бекенд тримає сесію в cookie (express-session + Redis) і не має
+    // ендпоінта для її оновлення: 401 означає, що сесія завершилась остаточно.
+    if (status === 401 && !isCredentialCheckRequest(originalRequest?.url)) {
+      if (typeof window !== 'undefined') {
+        const { useAuthStore } = await import('@/store/auth.store')
+        useAuthStore.getState().logout()
+        if (!originalRequest?.skipAuthRedirect) window.location.href = '/sign-in'
       }
-
-      originalRequest._retry = true
-      isRefreshing = true
-
-      try {
-        await api.post(ENDPOINTS.AUTH.REFRESH)
-        processQueue(null)
-        return api(originalRequest)
-      } catch {
-        const sessionError = new ApiError('Сесія завершена', 401)
-        processQueue(sessionError)
-        if (typeof window !== 'undefined') {
-          const { useAuthStore } = await import('@/store/auth.store')
-          useAuthStore.getState().logout()
-          if (!originalRequest.skipAuthRedirect) window.location.href = '/sign-in'
-        }
-        return Promise.reject(sessionError)
-      } finally {
-        isRefreshing = false
-      }
+      return Promise.reject(new ApiError('Сесія завершена', 401))
     }
 
     // `data` передаємо цілком: структуровані деталі помилки (напр.
@@ -122,7 +89,7 @@ api.interceptors.response.use(
         status,
         errors,
         data,
-        status === 401 && isCredentialCheckRequest(originalRequest.url)
+        status === 401 && isCredentialCheckRequest(originalRequest?.url)
       )
     )
   }

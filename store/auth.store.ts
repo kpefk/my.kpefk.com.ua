@@ -3,7 +3,7 @@
 import { create } from 'zustand'
 import { devtools, persist, createJSONStorage } from 'zustand/middleware'
 
-import type { UserDto } from '@/lib/services/auth.service'
+import type { UserDto } from '@/features/auth/types'
 
 interface AuthState {
   user: UserDto | null
