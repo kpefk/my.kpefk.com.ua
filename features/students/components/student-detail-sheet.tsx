@@ -77,6 +77,7 @@ function PersonalTab({ student }: { student: StudentDto }) {
         <InfoField label="Кваліфікація" value={student.professionInfo} span />
         <InfoField label="Освітній ступінь" value={student.qualificationGroupName} />
         <InfoField label="Форма навчання" value={student.educationFormName} />
+        <InfoField label="Джерело фінансування" value={student.personEducationPaymentTypeName} />
         <InfoField label="Курс" value={student.courseName} />
         <InfoField label="Група" value={student.groupName} />
         <InfoField label="Початок навчання" value={formatDate(student.educationDateBegin)} />

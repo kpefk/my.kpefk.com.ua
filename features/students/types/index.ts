@@ -21,6 +21,7 @@ export interface StudentDto {
   qualificationGroupName: string | null
   educationFormId: number | null
   educationFormName: string | null
+  personEducationPaymentTypeName: string | null
   isDualForm: boolean | null
   isSecondHigher: boolean | null
   isShortTerm: boolean | null
