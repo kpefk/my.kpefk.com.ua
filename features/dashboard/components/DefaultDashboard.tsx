@@ -2,43 +2,25 @@
 
 import {
   Award,
-  BarChart3,
   BookMarked,
   BookOpenCheck,
   CalendarDays,
   CalendarRange,
-  ClipboardList,
-  DoorOpen,
   GraduationCap,
   Library,
-  MessageSquareText,
   School,
   Trophy,
-  UserCheck,
   UserCog,
   Users,
 } from 'lucide-react'
 
-import { useMyClassroom } from '@/features/classrooms/api'
 import { useMyGroups } from '@/features/group-leader/api'
-import { MyTeacherLoadCard } from '@/features/teacher-load/components/my-teacher-load-card'
 import { USER_ROLE_LABELS, type UserRole } from '@/lib/types/user-role.types'
-import { useUser } from '@/store/auth.store'
 
 import { currentAcademicYear, currentSemester, formatAcademicYear } from '../types'
 import type { QuickLink } from './dashboard-ui'
 import { DashboardSection, PageHeading, QuickLinks } from './dashboard-ui'
-
-const TEACHER_LINKS: QuickLink[] = [
-  { href: '/schedule', label: 'Розклад занять', icon: CalendarDays },
-  { href: '/attendance', label: 'Відвідуваність', icon: UserCheck },
-  { href: '/grades', label: 'Успішність', icon: BarChart3 },
-  { href: '/my-group', label: 'Моя група', icon: Users },
-  { href: '/my-classroom', label: 'Мій кабінет', icon: DoorOpen },
-  { href: '/teacher-load', label: 'Педагогічне навантаження', icon: BookOpenCheck },
-  { href: '/assignments', label: 'Завдання', icon: ClipboardList },
-  { href: '/surveys', label: 'Опитування', icon: MessageSquareText },
-]
+import { TEACHER_LINK_HREFS, TeacherSection } from './TeacherSection'
 
 const MANAGEMENT_LINKS: QuickLink[] = [
   { href: '/academic-groups', label: 'Навчальні групи', icon: Users },
@@ -61,11 +43,9 @@ const DISPATCHER_LINKS: QuickLink[] = [
   { href: '/teacher-load', label: 'Педагогічне навантаження', icon: BookOpenCheck },
 ]
 
-/** Набір швидких переходів для ролей без власного дашборду. */
+/** Рольові переходи; особисті викладацькі живуть у `TeacherSection`. */
 function linksForRole(role: UserRole): QuickLink[] {
   switch (role) {
-    case 'TEACHER':
-      return TEACHER_LINKS
     case 'SCHEDULE_DISPATCHER':
       return DISPATCHER_LINKS
     case 'HEAD_OF_DEPARTMENT':
@@ -73,28 +53,23 @@ function linksForRole(role: UserRole): QuickLink[] {
     case 'DIRECTOR':
       return MANAGEMENT_LINKS
     default:
-      return TEACHER_LINKS
+      return []
   }
 }
 
 /**
- * Базовий кабінет для ролей, у яких ще немає власного дашборду.
- * Готовий каркас: додаємо роль у `DashboardClient` — і вона отримує свій вигляд.
+ * Кабінет ролей без власного дашборду (викладач, диспетчер, керівництво).
+ * Роль TEACHER бачить лише викладацький блок; решта — рольові переходи,
+ * а з карткою викладача ще й блок «Як викладач» під ними.
  */
-export function DefaultDashboard({ role }: { role: UserRole }) {
-  // Персональні розділи показуємо лише тим, за ким закріплено групу / кабінет —
-  // так само, як у сайдбарі.
-  const user = useUser()
-  const hasTeacherProfile = user?.teacher != null
+export function DefaultDashboard({ role, teaches }: { role: UserRole; teaches: boolean }) {
   // Завідувач бачить групи закріплених спеціальностей і без картки викладача.
-  const { data: groups = [] } = useMyGroups(
-    hasTeacherProfile || user?.role === 'HEAD_OF_DEPARTMENT'
-  )
-  const { data: classroom } = useMyClassroom(hasTeacherProfile)
+  const { data: groups = [] } = useMyGroups(role === 'HEAD_OF_DEPARTMENT' && !teaches)
 
   const links = linksForRole(role).filter(link => {
+    // Із викладацьким блоком особисті переходи вже є в ньому — не дублюємо.
+    if (teaches && TEACHER_LINK_HREFS.has(link.href)) return false
     if (link.href === '/my-group') return groups.length > 0
-    if (link.href === '/my-classroom') return classroom != null
     return true
   })
 
@@ -105,18 +80,13 @@ export function DefaultDashboard({ role }: { role: UserRole }) {
         context={`${USER_ROLE_LABELS[role]} · ${formatAcademicYear(currentAcademicYear())} н. р., ${currentSemester()} семестр`}
       />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <DashboardSection title="Швидкі переходи">
-            <QuickLinks links={links} />
-          </DashboardSection>
-        </div>
+      {links.length > 0 && (
+        <DashboardSection title="Швидкі переходи">
+          <QuickLinks links={links} />
+        </DashboardSection>
+      )}
 
-        <div className="flex flex-col gap-6">
-          {/* Рендериться лише для викладачів — для інших ролей повертає null */}
-          <MyTeacherLoadCard />
-        </div>
-      </div>
+      {teaches && <TeacherSection role={role} standalone={role === 'TEACHER'} />}
     </div>
   )
 }

@@ -20,6 +20,7 @@ import { useAdminDashboardStats } from '../api'
 import { currentAcademicYear, currentSemester, formatAcademicYear, ukPlural } from '../types'
 import { DashboardSection, EmptyHint, PageHeading, QuickLinks, StatCard } from './dashboard-ui'
 import { SetupGuide } from './SetupGuide'
+import { TeacherSection } from './TeacherSection'
 
 const QUICK_LINKS = [
   { href: '/users', label: 'Користувачі', icon: UserSearch },
@@ -33,7 +34,8 @@ const QUICK_LINKS = [
   { href: '/schedule/builder', label: 'Конструктор розкладу', icon: DoorOpen },
 ]
 
-export function AdminDashboard() {
+/** `teaches` — у адміністратора є картка викладача: додаємо викладацький блок. */
+export function AdminDashboard({ teaches }: { teaches: boolean }) {
   const { data: stats, isLoading, isError } = useAdminDashboardStats()
 
   const roleRows = stats
@@ -228,6 +230,8 @@ export function AdminDashboard() {
           </DashboardSection>
         </div>
       </div>
+
+      {teaches && <TeacherSection role="ADMINISTRATOR" />}
     </div>
   )
 }

@@ -22,12 +22,12 @@ function currentAcademicYear(): string {
 
 export function MyTeacherLoadCard() {
   const user = useUser()
-  const isTeacher = user?.role === 'TEACHER'
+  // Картка викладача, а не роль: керівник чи адміністратор теж можуть викладати.
+  const isTeacher = user?.role === 'TEACHER' || user?.teacher != null
   const academicYear = currentAcademicYear()
 
   const { data, isLoading } = useMyTeacherLoad(academicYear, isTeacher)
 
-  // Картка лише для викладачів.
   if (!isTeacher) return null
 
   return (

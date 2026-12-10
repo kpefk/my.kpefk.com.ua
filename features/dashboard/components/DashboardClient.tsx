@@ -10,6 +10,9 @@ import { StudentDashboard } from './StudentDashboard'
 /**
  * Маршрутизатор головної сторінки: кожна роль отримує власний вигляд.
  * Нову роль додаємо окремою гілкою `switch` — решта лишається на `DefaultDashboard`.
+ *
+ * Викладацький блок вмикає картка викладача (`user.teacher`), а не роль:
+ * адміністратор чи завідувач теж можуть вести пари.
  */
 export function DashboardClient() {
   const user = useUser()
@@ -28,12 +31,14 @@ export function DashboardClient() {
     )
   }
 
+  const teaches = user.role === 'TEACHER' || user.teacher != null
+
   switch (user.role) {
     case 'ADMINISTRATOR':
-      return <AdminDashboard />
+      return <AdminDashboard teaches={teaches} />
     case 'STUDENT':
       return <StudentDashboard userId={user.id} />
     default:
-      return <DefaultDashboard role={user.role} />
+      return <DefaultDashboard role={user.role} teaches={teaches} />
   }
 }
