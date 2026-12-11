@@ -29,9 +29,14 @@ import {
 import { cn } from '@/lib/utils'
 
 import { useEducationalPrograms } from '@/features/academic-plans/api'
+import {
+  ADMISSION_BASIS_LABELS,
+  EDUCATION_FORM_LABELS,
+} from '@/features/academic-plans/types'
 
 import { useCommitImport, usePreviewImport } from '../api'
 import {
+  type BlockRuleInput,
   computeOppVolume,
   ElectiveBlockRules,
   summarizeElectiveBlocks,
@@ -104,7 +109,7 @@ export function CurriculumImportClient() {
   const [studyDurationMonths, setStudyDurationMonths] = useState('46')
 
   // ── Обсяг ОПП і правила вибору у вибіркових блоках ──
-  const [blockRules, setBlockRules] = useState<Record<string, number>>({})
+  const [blockRules, setBlockRules] = useState<Record<string, BlockRuleInput>>({})
   const [declaredVolume, setDeclaredVolume] = useState('')
   const electiveBlocks = useMemo(
     () => (parsed ? summarizeElectiveBlocks(parsed) : []),
@@ -405,9 +410,11 @@ export function CurriculumImportClient() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="FULL_TIME">Денна</SelectItem>
-                <SelectItem value="PART_TIME">Заочна</SelectItem>
-                <SelectItem value="DUAL">Дуальна</SelectItem>
+                {(Object.keys(EDUCATION_FORM_LABELS) as EducationFormValue[]).map((k) => (
+                  <SelectItem key={k} value={k}>
+                    {EDUCATION_FORM_LABELS[k]}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
@@ -422,8 +429,11 @@ export function CurriculumImportClient() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="AFTER_9TH_GRADE">На основі 9 класів</SelectItem>
-                <SelectItem value="AFTER_11TH_GRADE">На основі 11 класів</SelectItem>
+                {(Object.keys(ADMISSION_BASIS_LABELS) as AdmissionBasisValue[]).map((k) => (
+                  <SelectItem key={k} value={k}>
+                    {ADMISSION_BASIS_LABELS[k]}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>

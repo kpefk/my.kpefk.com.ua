@@ -36,8 +36,10 @@ import {
   useDeleteProjection,
   useCreateElectiveBlock,
   useDeleteElectiveBlock,
+  useUpdateElectiveBlock,
 } from '../api'
 import {
+  ELECTIVE_CHOOSER_LABELS,
   SECTION_TYPE_LABELS,
   isSecondaryEducationSection,
   type CurriculumComponentDto,
@@ -46,6 +48,8 @@ import {
   type CurriculumSectionType,
   type CurriculumVersionDetailDto,
   type ElectiveBlockDto,
+  type ElectiveBlockPayload,
+  type ElectiveChooser,
   type TimeBudgetEntryDto,
 } from '../types'
 import { ComponentDialog } from './component-dialog'
@@ -115,6 +119,7 @@ type DialogState =
   | { kind: 'deleteProjection'; projectionId: string; componentName: string }
   // Elective block management
   | { kind: 'addElectiveBlock'; section: CurriculumSectionDto }
+  | { kind: 'editElectiveBlock'; block: ElectiveBlockDto; sectionName: string }
   | { kind: 'deleteElectiveBlock'; block: ElectiveBlockDto; sectionName: string }
   | null
 
@@ -525,6 +530,7 @@ interface SectionBlockProps {
   onAddTerm: (c: CurriculumComponentDto, s: number) => void
   onEditTerm: (t: CurriculumComponentTermDto, c: CurriculumComponentDto) => void
   onAddElectiveBlock: () => void
+  onEditElectiveBlock: (b: ElectiveBlockDto) => void
   onDeleteElectiveBlock: (b: ElectiveBlockDto) => void
 }
 
@@ -545,6 +551,7 @@ function SectionBlock({
   onAddTerm,
   onEditTerm,
   onAddElectiveBlock,
+  onEditElectiveBlock,
   onDeleteElectiveBlock,
 }: SectionBlockProps) {
   const [expanded, setExpanded] = useState(true)
@@ -635,10 +642,22 @@ function SectionBlock({
                     <span className="font-medium text-foreground">Блок ВК:</span>{' '}
                     {block.name}
                     <span className="ml-2 opacity-60">
-                      С{block.semesterNumber} · вибір {block.minSelections}–{block.maxSelections}
+                      С{block.semesterNumber} · вибір{' '}
+                      {block.selectionEcts !== null
+                        ? `${Number(block.selectionEcts)} кредитів`
+                        : `${block.minSelections}–${block.maxSelections}`}
+                      {block.chosenBy === 'INSTITUTION' && ' · обирає заклад'}
                     </span>
                   </span>
                   {canEdit && (
+                    <span className="flex items-center gap-0.5">
+                    <button
+                      onClick={() => onEditElectiveBlock(block)}
+                      title="Редагувати правило вибору"
+                      className="p-0.5 rounded shrink-0 transition-colors text-muted-foreground hover:bg-muted hover:text-foreground"
+                    >
+                      <Pencil size={11} />
+                    </button>
                     <button
                       onClick={() => onDeleteElectiveBlock(block)}
                       title="Видалити блок ВК"
@@ -646,6 +665,7 @@ function SectionBlock({
                     >
                       <Trash2 size={11} />
                     </button>
+                    </span>
                   )}
                 </div>
               ))}
@@ -935,21 +955,21 @@ interface ElectiveBlockDialogProps {
   onOpenChange: (open: boolean) => void
   sectionName: string
   defaultOrderIndex: number
+  /** Блок для редагування; без нього — створення нового. */
+  initial?: ElectiveBlockDto
   isPending: boolean
-  onSubmit: (data: {
-    name: string
-    semesterNumber: number
-    minSelections: number
-    maxSelections: number
-    orderIndex: number
-  }) => void
+  onSubmit: (data: ElectiveBlockPayload) => void
 }
+
+const INPUT_CLASS =
+  'flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring'
 
 function ElectiveBlockDialog({
   open,
   onOpenChange,
   sectionName,
   defaultOrderIndex,
+  initial,
   isPending,
   onSubmit,
 }: ElectiveBlockDialogProps) {
@@ -957,6 +977,8 @@ function ElectiveBlockDialog({
   const [semesterNumber, setSemesterNumber] = useState('1')
   const [minSelections, setMinSelections] = useState('1')
   const [maxSelections, setMaxSelections] = useState('1')
+  const [selectionEcts, setSelectionEcts] = useState('')
+  const [chosenBy, setChosenBy] = useState<ElectiveChooser>('STUDENT')
 
   // Скидання стану при відкритті — під час рендеру, а не в ефекті
   // (react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes).
@@ -964,36 +986,43 @@ function ElectiveBlockDialog({
   if (open !== prevOpen) {
     setPrevOpen(open)
     if (open) {
-      setName('')
-      setSemesterNumber('1')
-      setMinSelections('1')
-      setMaxSelections('1')
+      setName(initial?.name ?? '')
+      setSemesterNumber(String(initial?.semesterNumber ?? 1))
+      setMinSelections(String(initial?.minSelections ?? 1))
+      setMaxSelections(String(initial?.maxSelections ?? 1))
+      setSelectionEcts(initial?.selectionEcts != null ? String(Number(initial.selectionEcts)) : '')
+      setChosenBy(initial?.chosenBy ?? 'STUDENT')
     }
   }
 
   const semVal = parseInt(semesterNumber, 10)
   const minVal = parseInt(minSelections, 10)
   const maxVal = parseInt(maxSelections, 10)
+  const ectsVal = selectionEcts === '' ? null : Number(selectionEcts)
   const canSubmit =
     name.trim().length >= 2 &&
     Number.isFinite(semVal) && semVal >= 1 &&
     Number.isFinite(minVal) && minVal >= 1 &&
-    Number.isFinite(maxVal) && maxVal >= minVal
+    Number.isFinite(maxVal) && maxVal >= minVal &&
+    (ectsVal === null || (Number.isFinite(ectsVal) && ectsVal > 0))
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Новий блок ВК — {sectionName}</DialogTitle>
+          <DialogTitle>
+            {initial ? 'Блок ВК' : 'Новий блок ВК'} — {sectionName}
+          </DialogTitle>
           <DialogDescription>
-            Блок об&apos;єднує дисципліни-варіанти вибіркового компонента. Студент обирає задану кількість дисциплін з блоку.
+            Блок об&apos;єднує дисципліни-варіанти вибіркового компонента. Вибір задається
+            кількістю дисциплін або обсягом у кредитах, якщо дисципліни мають різний обсяг.
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-3 py-2">
           <div className="flex flex-col gap-1.5">
             <label className="text-sm font-medium">Назва блоку *</label>
             <input
-              className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              className={INPUT_CLASS}
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Блок ВК-1"
@@ -1003,7 +1032,7 @@ function ElectiveBlockDialog({
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-medium">Семестр *</label>
               <input
-                className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                className={INPUT_CLASS}
                 type="number"
                 min={1}
                 max={12}
@@ -1014,7 +1043,7 @@ function ElectiveBlockDialog({
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-medium">Мін. вибір</label>
               <input
-                className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                className={INPUT_CLASS}
                 type="number"
                 min={1}
                 value={minSelections}
@@ -1024,7 +1053,7 @@ function ElectiveBlockDialog({
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-medium">Макс. вибір</label>
               <input
-                className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                className={INPUT_CLASS}
                 type="number"
                 min={1}
                 value={maxSelections}
@@ -1034,6 +1063,41 @@ function ElectiveBlockDialog({
           </div>
           {Number.isFinite(maxVal) && Number.isFinite(minVal) && maxVal < minVal && (
             <p className="text-xs text-destructive">Макс. вибір не може бути менше за мін.</p>
+          )}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="flex flex-col gap-1.5">
+              <label className="text-sm font-medium">Обсяг вибору, кредитів</label>
+              <input
+                className={INPUT_CLASS}
+                type="number"
+                min={0}
+                step="0.5"
+                value={selectionEcts}
+                onChange={(e) => setSelectionEcts(e.target.value)}
+                placeholder="За кількістю"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label className="text-sm font-medium">Хто обирає</label>
+              <Select value={chosenBy} onValueChange={(v) => setChosenBy(v as ElectiveChooser)}>
+                <SelectTrigger className="h-9">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {(Object.keys(ELECTIVE_CHOOSER_LABELS) as ElectiveChooser[]).map((k) => (
+                    <SelectItem key={k} value={k}>
+                      {ELECTIVE_CHOOSER_LABELS[k]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          {chosenBy === 'INSTITUTION' && (
+            <p className="text-xs text-muted-foreground">
+              Блок за вибором закладу не входить у 10 % вільного вибору здобувача і не
+              відкривається в кампаніях вибору ВК.
+            </p>
           )}
         </div>
         <DialogFooter>
@@ -1046,11 +1110,13 @@ function ElectiveBlockDialog({
                 semesterNumber: semVal,
                 minSelections: minVal,
                 maxSelections: maxVal,
-                orderIndex: defaultOrderIndex,
+                selectionEcts: ectsVal,
+                chosenBy,
+                orderIndex: initial?.orderIndex ?? defaultOrderIndex,
               })
             }
           >
-            Додати блок
+            {initial ? 'Зберегти' : 'Додати блок'}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -1206,6 +1272,7 @@ export function CurriculumStructureTable({
   const createProjection = useCreateProjection()
   const deleteProjection = useDeleteProjection()
   const createElectiveBlock = useCreateElectiveBlock()
+  const updateElectiveBlock = useUpdateElectiveBlock()
   const deleteElectiveBlock = useDeleteElectiveBlock()
 
   const anyPending =
@@ -1213,7 +1280,7 @@ export function CurriculumStructureTable({
     createComponent.isPending || updateComponent.isPending || deleteComponent.isPending ||
     createTerm.isPending || updateTerm.isPending || deleteTerm.isPending ||
     createProjection.isPending || deleteProjection.isPending ||
-    createElectiveBlock.isPending || deleteElectiveBlock.isPending
+    createElectiveBlock.isPending || updateElectiveBlock.isPending || deleteElectiveBlock.isPending
 
   const nextSectionOrder = sections.length
   const nextCompOrder = (s: CurriculumSectionDto) => s.components.length
@@ -1393,6 +1460,7 @@ export function CurriculumStructureTable({
                 onAddTerm={(c, s) => setDialog({ kind: 'addTerm', component: c, semesterNumber: s })}
                 onEditTerm={(t, c) => setDialog({ kind: 'editTerm', term: t, component: c })}
                 onAddElectiveBlock={() => setDialog({ kind: 'addElectiveBlock', section })}
+                onEditElectiveBlock={(b) => setDialog({ kind: 'editElectiveBlock', block: b, sectionName: section.name })}
                 onDeleteElectiveBlock={(b) => setDialog({ kind: 'deleteElectiveBlock', block: b, sectionName: section.name })}
               />
             ))}
@@ -1642,6 +1710,23 @@ export function CurriculumStructureTable({
           onSubmit={(data) => {
             createElectiveBlock.mutate(
               { sectionId: dialog.section.id, versionId, data },
+              { onSuccess: closeDialog },
+            )
+          }}
+        />
+      )}
+
+      {dialog?.kind === 'editElectiveBlock' && (
+        <ElectiveBlockDialog
+          open
+          onOpenChange={(o) => !o && closeDialog()}
+          sectionName={dialog.sectionName}
+          defaultOrderIndex={dialog.block.orderIndex}
+          initial={dialog.block}
+          isPending={updateElectiveBlock.isPending}
+          onSubmit={(data) => {
+            updateElectiveBlock.mutate(
+              { id: dialog.block.id, versionId, data },
               { onSuccess: closeDialog },
             )
           }}

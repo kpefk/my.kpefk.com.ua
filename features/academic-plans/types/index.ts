@@ -1,7 +1,20 @@
 // ─── Enums ────────────────────────────────────────────────────────────────────
 
-export type EducationForm = 'FULL_TIME' | 'PART_TIME' | 'DUAL'
-export type AdmissionBasis = 'AFTER_9TH_GRADE' | 'AFTER_11TH_GRADE'
+export type EducationForm =
+  | 'FULL_TIME'
+  | 'PART_TIME'
+  | 'DUAL'
+  | 'EVENING'
+  | 'DISTANCE'
+  | 'NETWORK'
+export type AdmissionBasis =
+  | 'AFTER_9TH_GRADE'
+  | 'AFTER_11TH_GRADE'
+  | 'QUALIFIED_WORKER'
+  | 'JUNIOR_BACHELOR'
+  | 'HIGHER_EDUCATION'
+/** Хто обирає у вибірковому блоці: здобувач (вільний вибір) чи заклад. */
+export type ElectiveChooser = 'STUDENT' | 'INSTITUTION'
 export type CurriculumSectionType =
   // Профільна середня освіта
   | 'SECONDARY_EDUCATION'
@@ -156,6 +169,20 @@ export interface ElectiveBlockDto {
   semesterNumber: number
   minSelections: number
   maxSelections: number
+  /** Обсяг вибору в кредитах (Decimal рядком), якщо ОПП задає вибір кредитами. */
+  selectionEcts: string | null
+  chosenBy: ElectiveChooser
+  orderIndex: number
+}
+
+/** Тіло створення/оновлення блоку ВК. */
+export interface ElectiveBlockPayload {
+  name: string
+  semesterNumber: number
+  minSelections: number
+  maxSelections: number
+  selectionEcts: number | null
+  chosenBy: ElectiveChooser
   orderIndex: number
 }
 
@@ -175,6 +202,9 @@ export interface CurriculumComponentDto {
   courseWorkCount: number
   courseProjectCount: number
   notes: string | null
+  /** Перезараховано на рівні плану для всієї когорти (може мати 0 ЄКТС). */
+  isRecognizedAtPlanLevel: boolean
+  recognitionNote: string | null
   // Hours breakdown
   auditoryHours: number | null
   lectureHours: number | null
@@ -378,11 +408,22 @@ export const EDUCATION_FORM_LABELS: Record<EducationForm, string> = {
   FULL_TIME: 'Денна',
   PART_TIME: 'Заочна',
   DUAL: 'Дуальна',
+  EVENING: 'Вечірня',
+  DISTANCE: 'Дистанційна',
+  NETWORK: 'Мережева',
 }
 
 export const ADMISSION_BASIS_LABELS: Record<AdmissionBasis, string> = {
   AFTER_9TH_GRADE: 'На основі 9 класів',
   AFTER_11TH_GRADE: 'На основі 11 класів',
+  QUALIFIED_WORKER: 'На основі кваліфікованого робітника',
+  JUNIOR_BACHELOR: 'На основі ФМБ / молодшого спеціаліста',
+  HIGHER_EDUCATION: 'На основі вищої освіти',
+}
+
+export const ELECTIVE_CHOOSER_LABELS: Record<ElectiveChooser, string> = {
+  STUDENT: 'Здобувач (вільний вибір)',
+  INSTITUTION: 'Заклад освіти',
 }
 
 export const TERM_CONTROL_FORM_LABELS: Record<TermControlForm, string> = {

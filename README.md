@@ -143,6 +143,7 @@ app/
 │   ├── admissions/         # applications/, settings/
 │   ├── academic-groups/
 │   ├── students/
+│   ├── academic-certificates/  # [id]/ — друк академічної довідки
 │   ├── teachers/           # + [id]/edit/
 │   ├── attestation/
 │   ├── classrooms/
@@ -168,7 +169,7 @@ features/                   # Модулі функціональності: api
 ├── auth/  setup/  users/  admin/  notifications/  dashboard/
 ├── schedule/  attendance/  grades/  google-classroom/  group-leader/  subgroups/
 ├── surveys/  electives/  rating/  credit-recognition/  academic-mobility/
-├── academic-plans/  curriculum-import/  individual-plans/  teacher-load/
+├── academic-plans/  curriculum-import/  individual-plans/  academic-certificates/  teacher-load/
 ├── diplomas/  admissions/  entrance/  institution/
 └── students/  teachers/  groups/  classrooms/
 
@@ -304,7 +305,8 @@ bun run typecheck
 | `SURVEYS` | `/surveys/` | Опитування та результати |
 | `RATING` | `/rating/` | Рейтинг |
 | `ELECTIVES` | `/electives/` | Каталог, вибори, адміністративне керування, кампанії |
-| `INDIVIDUAL_PLANS` | `/individual-plans/` | Індивідуальні плани |
+| `INDIVIDUAL_PLANS` | `/individual-plans/` | Індивідуальні плани (на кожен навчальний рік) |
+| `ACADEMIC_CERTIFICATES` | `/academic-certificates/` | Академічні довідки (видача, друк) |
 | `CREDIT_RECOGNITION` | `/credit-recognitions/` | Перезарахування кредитів |
 | `ACADEMIC_MOBILITY` | `/academic-mobility/` | Академічна мобільність |
 | `CURRICULUM` | `/curricula/`, `/curriculum-versions/`, `/curriculum-sections/`, `/curriculum-components/`, `/working-curricula/` тощо | Повний домен навчальних планів, імпорт |

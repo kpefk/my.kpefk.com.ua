@@ -29,8 +29,10 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { useGroupAssignments } from '@/features/academic-plans/api'
 import { useGroups } from '@/features/groups/api'
 import { DEFAULT_GROUP_FILTERS } from '@/features/groups/types'
+import { getCurrentAcademicYear } from '@/lib/academic-year'
 import { cn } from '@/lib/utils'
 
 import {
@@ -51,28 +53,44 @@ const DEVIATION_LABELS: Record<IndividualPlanDeviationType, string> = {
   ADDITIONAL_COMPONENT: 'Додатковий ОК',
 }
 
+/** Попередній, поточний і наступний навчальні роки — ІНП складається на кожен рік. */
+function academicYearOptions(): string[] {
+  const start = Number(getCurrentAcademicYear().slice(0, 4))
+  return [start - 1, start, start + 1].map((y) => `${y}-${y + 1}`)
+}
+
 export function IndividualPlansClient() {
   const [selectedGroupId, setSelectedGroupId] = useState('')
+  const [academicYear, setAcademicYear] = useState(getCurrentAcademicYear)
   const [expandedPlanId, setExpandedPlanId] = useState<string | null>(null)
 
   const { data: groups, isLoading: groupsLoading } = useGroups(DEFAULT_GROUP_FILTERS)
-  const { data: plans, isLoading: plansLoading } = useIndividualPlansByGroup(selectedGroupId)
+  const { data: plans, isLoading: plansLoading } = useIndividualPlansByGroup(
+    selectedGroupId,
+    academicYear,
+  )
+  // ІНП нового року створюється від активного призначення групи до плану —
+  // ІНП попередніх років для цього не потрібні.
+  const { data: activeAssignments } = useGroupAssignments(
+    selectedGroupId ? { groupId: selectedGroupId, activeOnly: true } : undefined,
+  )
+  const activeAssignmentId = selectedGroupId ? activeAssignments?.[0]?.id : undefined
 
   const generateMut = useGenerateForGroup()
   const approveMut = useApproveIndividualPlan()
   const deleteMut = useDeleteIndividualPlan()
 
   const handleGenerate = () => {
-    if (!selectedGroupId || !plans?.[0]?.assignmentId) {
+    if (!selectedGroupId || !activeAssignmentId) {
       toast.error('Оберіть групу з призначеним навчальним планом.')
       return
     }
     generateMut.mutate(
-      { groupId: selectedGroupId, assignmentId: plans[0].assignmentId },
+      { groupId: selectedGroupId, assignmentId: activeAssignmentId, academicYear },
       {
         onSuccess: (result) => {
           toast.success(
-            `Створено ${result.created} ІНП (пропущено ${result.skipped} існуючих).`,
+            `ІНП на ${result.academicYear} н.р.: створено ${result.created}, пропущено ${result.skipped} існуючих.`,
           )
         },
       },
@@ -121,6 +139,22 @@ export function IndividualPlansClient() {
           )}
         </div>
 
+        <div className="w-44">
+          <label className="mb-1 block text-sm font-medium">Навчальний рік</label>
+          <Select value={academicYear} onValueChange={setAcademicYear}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {academicYearOptions().map((y) => (
+                <SelectItem key={y} value={y}>
+                  {y}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
         {selectedGroupId && (
           <Button
             variant="outline"
@@ -147,7 +181,7 @@ export function IndividualPlansClient() {
             </div>
           ) : !plans || plans.length === 0 ? (
             <p className="text-muted-foreground py-8 text-center">
-              Індивідуальних планів для цієї групи ще не створено.
+              Індивідуальних планів для цієї групи на {academicYear} н.р. ще не створено.
             </p>
           ) : (
             <div className="rounded-md border">

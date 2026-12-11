@@ -14,9 +14,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useAuthStore } from '@/store/auth.store'
 import { useAdminParentInfo, useAdminUpdateParentInfo } from '@/features/group-leader/api'
 import { ParentInfoForm } from '@/features/group-leader/components/ParentInfoForm'
+import { AcademicCertificatesPanel } from '@/features/academic-certificates/components/AcademicCertificatesPanel'
 import { ApiError } from '@/types/api'
 
 import { formatDate, isStudentActive, studentStatus, type StudentDto } from '../types'
+
+/** Видача академічної довідки — заступник директора і вище. */
+const CERTIFICATE_ISSUE_ROLES = ['DEPUTY_DIRECTOR', 'DIRECTOR', 'ADMINISTRATOR'] as const
 
 const PARENT_INFO_ROLES = [
   'HEAD_OF_DEPARTMENT',
@@ -200,6 +204,9 @@ export function StudentDetailSheet({ student, open, onClose }: StudentDetailShee
   const canSeeParentInfo = PARENT_INFO_ROLES.includes(
     userRole as (typeof PARENT_INFO_ROLES)[number],
   )
+  const canIssueCertificate = CERTIFICATE_ISSUE_ROLES.includes(
+    userRole as (typeof CERTIFICATE_ISSUE_ROLES)[number],
+  )
 
   if (!student) return null
 
@@ -249,6 +256,7 @@ export function StudentDetailSheet({ student, open, onClose }: StudentDetailShee
                 <TabsTrigger value="personal" className="flex-1">Особиста</TabsTrigger>
                 <TabsTrigger value="parents" className="flex-1">Батьки / Опікуни</TabsTrigger>
                 <TabsTrigger value="notes" className="flex-1">Нотатки</TabsTrigger>
+                <TabsTrigger value="certificates" className="flex-1">Довідки</TabsTrigger>
               </TabsList>
               <TabsContent value="personal">
                 <PersonalTab student={student} />
@@ -258,6 +266,13 @@ export function StudentDetailSheet({ student, open, onClose }: StudentDetailShee
               </TabsContent>
               <TabsContent value="notes">
                 <AdminNotesTab studentId={student.id} />
+              </TabsContent>
+              <TabsContent value="certificates">
+                <AcademicCertificatesPanel
+                  studentId={student.id}
+                  expelReason={student.expelEducationTypeName}
+                  canIssue={canIssueCertificate}
+                />
               </TabsContent>
             </Tabs>
           ) : (

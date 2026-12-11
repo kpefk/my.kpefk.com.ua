@@ -19,10 +19,10 @@ import type {
 
 export const individualPlanKeys = {
   all: ['individual-plans'] as const,
-  byStudent: (studentId: string) =>
-    [...individualPlanKeys.all, 'student', studentId] as const,
-  byGroup: (groupId: string) =>
-    [...individualPlanKeys.all, 'group', groupId] as const,
+  byStudent: (studentId: string, academicYear?: string) =>
+    [...individualPlanKeys.all, 'student', studentId, academicYear ?? 'current'] as const,
+  byGroup: (groupId: string, academicYear?: string) =>
+    [...individualPlanKeys.all, 'group', groupId, academicYear ?? 'current'] as const,
   appendix2: (studentId: string, seasonId: string) =>
     [...individualPlanKeys.all, 'appendix2', studentId, seasonId] as const,
   appendix3: (seasonId: string, groupId: string) =>
@@ -33,24 +33,25 @@ export const individualPlanKeys = {
 
 // ── Individual Plans ─────────────────────────────────────────────────
 
-export function useIndividualPlanByStudent(studentId: string) {
+/** ІНП студента на навчальний рік (без року — поточний). */
+export function useIndividualPlanByStudent(studentId: string, academicYear?: string) {
   return useQuery({
-    queryKey: individualPlanKeys.byStudent(studentId),
+    queryKey: individualPlanKeys.byStudent(studentId, academicYear),
     queryFn: () =>
       apiGet<IndividualPlanDto | null>(ENDPOINTS.INDIVIDUAL_PLANS.BY_STUDENT, {
-        params: { studentId },
+        params: { studentId, ...(academicYear && { academicYear }) },
       }),
     enabled: !!studentId,
     staleTime: 60_000,
   })
 }
 
-export function useIndividualPlansByGroup(groupId: string) {
+export function useIndividualPlansByGroup(groupId: string, academicYear?: string) {
   return useQuery({
-    queryKey: individualPlanKeys.byGroup(groupId),
+    queryKey: individualPlanKeys.byGroup(groupId, academicYear),
     queryFn: () =>
       apiGet<IndividualPlanDto[]>(ENDPOINTS.INDIVIDUAL_PLANS.BY_GROUP, {
-        params: { groupId },
+        params: { groupId, ...(academicYear && { academicYear }) },
       }),
     enabled: !!groupId,
     staleTime: 60_000,
@@ -71,9 +72,17 @@ export function useCreateIndividualPlan() {
 export function useGenerateForGroup() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: ({ groupId, assignmentId }: { groupId: string; assignmentId: string }) =>
+    mutationFn: ({
+      groupId,
+      assignmentId,
+      academicYear,
+    }: {
+      groupId: string
+      assignmentId: string
+      academicYear: string
+    }) =>
       apiPost<GenerateForGroupResult>(
-        `${ENDPOINTS.INDIVIDUAL_PLANS.GENERATE_FOR_GROUP}?groupId=${encodeURIComponent(groupId)}&assignmentId=${encodeURIComponent(assignmentId)}`,
+        `${ENDPOINTS.INDIVIDUAL_PLANS.GENERATE_FOR_GROUP}?groupId=${encodeURIComponent(groupId)}&assignmentId=${encodeURIComponent(assignmentId)}&academicYear=${encodeURIComponent(academicYear)}`,
       ),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: individualPlanKeys.all })

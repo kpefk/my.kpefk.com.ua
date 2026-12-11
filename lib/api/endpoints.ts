@@ -149,8 +149,14 @@ export const ENDPOINTS = {
     // ECTS threshold validation
     ADMIN_VALIDATE_THRESHOLD: '/electives/admin/validate-threshold',
   },
+  ACADEMIC_CERTIFICATES: {
+    LIST: '/academic-certificates',
+    ISSUE: '/academic-certificates',
+    BY_ID: (id: string) => `/academic-certificates/${id}`,
+  },
   INDIVIDUAL_PLANS: {
     BY_STUDENT: '/individual-plans/by-student',
+    BY_STUDENT_HISTORY: '/individual-plans/by-student/history',
     BY_GROUP: '/individual-plans/by-group',
     CREATE: '/individual-plans',
     GENERATE_FOR_GROUP: '/individual-plans/generate-for-group',

@@ -20,6 +20,7 @@ import type {
   CurriculumVersionSummaryDto,
   EducationalProgramDto,
   ElectiveBlockDto,
+  ElectiveBlockPayload,
   ExamFormat,
   GroupCurriculumAssignmentDto,
   PracticeType,
@@ -690,13 +691,7 @@ export function useCreateElectiveBlock() {
     }: {
       sectionId: string
       versionId: string
-      data: {
-        name: string
-        semesterNumber: number
-        minSelections: number
-        maxSelections: number
-        orderIndex: number
-      }
+      data: ElectiveBlockPayload
     }) => apiPost<ElectiveBlockDto>(ENDPOINTS.CURRICULUM.ELECTIVE_BLOCKS(sectionId), data),
     onSuccess: (_data, { versionId }) => {
       queryClient.invalidateQueries({ queryKey: curriculumKeys.version(versionId) })
@@ -704,6 +699,22 @@ export function useCreateElectiveBlock() {
     },
     onError: (error: unknown) => {
       const msg = error instanceof ApiError ? error.message : 'Помилка додавання блоку ВК'
+      toast.error(msg)
+    },
+  })
+}
+
+export function useUpdateElectiveBlock() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; versionId: string; data: Partial<ElectiveBlockPayload> }) =>
+      apiPatch<ElectiveBlockDto>(ENDPOINTS.CURRICULUM.ELECTIVE_BLOCK(id), data),
+    onSuccess: (_data, { versionId }) => {
+      queryClient.invalidateQueries({ queryKey: curriculumKeys.version(versionId) })
+      toast.success('Блок ВК оновлено')
+    },
+    onError: (error: unknown) => {
+      const msg = error instanceof ApiError ? error.message : 'Помилка оновлення блоку ВК'
       toast.error(msg)
     },
   })
@@ -745,6 +756,8 @@ export function useCreateComponent() {
         isMandatory?: boolean
         practiceType?: PracticeType
         electiveBlockId?: string | null
+        isRecognizedAtPlanLevel?: boolean
+        recognitionNote?: string
       }
     }) => apiPost<CurriculumComponentDto>(ENDPOINTS.CURRICULUM.COMPONENTS(sectionId), data),
     onSuccess: (_data, { versionId }) => {
@@ -777,6 +790,8 @@ export function useUpdateComponent() {
         isMandatory: boolean
         practiceType: PracticeType
         electiveBlockId: string | null
+        isRecognizedAtPlanLevel: boolean
+        recognitionNote: string
       }>
     }) => apiPatch<CurriculumComponentDto>(ENDPOINTS.CURRICULUM.COMPONENT(componentId), data),
     onSuccess: (_data, { versionId }) => {
