@@ -26,6 +26,7 @@ import { useGroups } from '@/features/groups/api'
 import { DEFAULT_GROUP_FILTERS } from '@/features/groups/types'
 import { useUser } from '@/store/auth.store'
 import { cn } from '@/lib/utils'
+import { getCurrentAcademicYear } from '@/lib/academic-year'
 
 import { downloadRatingXlsx, useGroupRating, useSetRatingBonus } from '../api'
 import type { RatingRowDto } from '../types'
@@ -37,12 +38,6 @@ const YEAR_OPTIONS: string[] = Array.from({ length: 4 }, (_, i) => {
   const y = CURRENT_YEAR - 2 + i
   return `${y}-${y + 1}`
 })
-
-function defaultAcademicYear(): string {
-  const now = new Date()
-  const y = now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1
-  return `${y}-${y + 1}`
-}
 
 export function RatingClient() {
   const user = useUser()
@@ -65,7 +60,7 @@ export function RatingClient() {
 
 function RatingView() {
   const [groupId, setGroupId] = useState('')
-  const [academicYear, setAcademicYear] = useState(defaultAcademicYear)
+  const [academicYear, setAcademicYear] = useState(getCurrentAcademicYear)
   const [semesterNumber, setSemesterNumber] = useState(1)
   const [downloading, setDownloading] = useState(false)
 

@@ -39,12 +39,6 @@ export interface AdminDashboardStats {
   }
 }
 
-/** Навчальний рік у форматі `2025-2026` (вересень — межа переходу). */
-export function currentAcademicYear(date = new Date()): string {
-  const y = date.getMonth() >= 8 ? date.getFullYear() : date.getFullYear() - 1
-  return `${y}-${y + 1}`
-}
-
 /** Поточний семестр: 1 — осінній (вересень–січень), 2 — весняний. */
 export function currentSemester(date = new Date()): number {
   const m = date.getMonth()

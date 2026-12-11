@@ -50,6 +50,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import { useUser } from '@/store/auth.store'
 import { ApiError } from '@/types/api'
+import { getCurrentAcademicYear } from '@/lib/academic-year'
 
 import {
   downloadScheduleIcs,
@@ -136,13 +137,6 @@ const NO_PRACTICES: PracticePeriodDto[] = []
 const SCROLL_REGION_CLASS =
   'overflow-auto max-h-[calc(100vh-12rem)] rounded-lg border border-border outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
 
-/** Поточний навчальний рік: з вересня — новий. */
-function currentAcademicYear(): string {
-  const now = new Date()
-  const y = now.getFullYear()
-  return now.getMonth() >= 8 ? `${y}-${y + 1}` : `${y - 1}-${y}`
-}
-
 const YEAR_OPTIONS: string[] = (() => {
   const base = new Date().getFullYear()
   return Array.from({ length: 4 }, (_, i) => {
@@ -161,7 +155,7 @@ export function ScheduleBuilderClient() {
   const user = useUser()
   const canManage = !!user && DISPATCHER_ROLES.includes(user.role)
 
-  const [academicYear, setAcademicYear] = useState(currentAcademicYear())
+  const [academicYear, setAcademicYear] = useState(getCurrentAcademicYear())
   const [groupId, setGroupId] = useState('')
   const [semester, setSemester] = useState<number | null>(null)
   // Парність, коли тижнів періоду немає (розклад ще не створено, «Всі групи»).

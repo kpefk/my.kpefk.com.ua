@@ -18,8 +18,9 @@ import { CONTROL_FORM_LABELS } from '@/features/grades/types'
 import { useMySurveys } from '@/features/surveys/api'
 import { useProfile } from '@/features/users/api'
 import { cn } from '@/lib/utils'
+import { getCurrentAcademicYear } from '@/lib/academic-year'
 
-import { currentAcademicYear, currentSemester, formatAcademicYear, ukPlural } from '../types'
+import { currentSemester, formatAcademicYear, ukPlural } from '../types'
 import { DashboardSection, EmptyHint, PageHeading, QuickLinks, StatCard } from './dashboard-ui'
 
 const QUICK_LINKS = [
@@ -32,7 +33,7 @@ const QUICK_LINKS = [
 ]
 
 export function StudentDashboard({ userId }: { userId: string }) {
-  const academicYear = currentAcademicYear()
+  const academicYear = getCurrentAcademicYear()
   const semester = currentSemester()
 
   const { data: profile, isLoading: profileLoading } = useProfile()

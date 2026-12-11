@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils'
 import { useTeachers } from '@/features/teachers/api'
 import { DEFAULT_FILTERS } from '@/features/teachers/types'
 import { useClassrooms } from '@/features/classrooms/api'
+import { getCurrentAcademicYear } from '@/lib/academic-year'
 
 import { useScheduleByClassroom, useScheduleByTeacher } from '../api'
 import {
@@ -26,12 +27,6 @@ import {
 
 type Mode = 'teacher' | 'classroom'
 
-function currentAcademicYear(): string {
-  const now = new Date()
-  const y = now.getFullYear()
-  return now.getMonth() >= 8 ? `${y}-${y + 1}` : `${y - 1}-${y}`
-}
-
 const YEAR_OPTIONS: string[] = (() => {
   const base = new Date().getFullYear()
   return Array.from({ length: 4 }, (_, i) => {
@@ -43,7 +38,7 @@ const YEAR_OPTIONS: string[] = (() => {
 export function ScheduleResourceViewClient() {
   const [mode, setMode] = useState<Mode>('teacher')
   const [resourceId, setResourceId] = useState('')
-  const [academicYear, setAcademicYear] = useState(currentAcademicYear())
+  const [academicYear, setAcademicYear] = useState(getCurrentAcademicYear())
   const [semester, setSemester] = useState(1)
   const [parityView, setParityView] = useState<'ODD' | 'EVEN'>('ODD')
 

@@ -22,10 +22,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { Combobox } from '@/components/ui/combobox'
 import { USER_ROLE_LABELS, type UserRole } from '@/lib/types/user-role.types'
 
 import { useCreateUser, useUnlinkedStudents, useUnlinkedTeachers } from '../api'
-import { Combobox, toStudentOptions, toTeacherOptions } from './combobox'
+import { toStudentOptions, toTeacherOptions } from './combobox-options'
 
 const ALL_ROLES = Object.entries(USER_ROLE_LABELS) as [UserRole, string][]
 

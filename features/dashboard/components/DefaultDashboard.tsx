@@ -1,8 +1,9 @@
 'use client'
 
 import { USER_ROLE_LABELS, type UserRole } from '@/lib/types/user-role.types'
+import { getCurrentAcademicYear } from '@/lib/academic-year'
 
-import { currentAcademicYear, currentSemester, formatAcademicYear } from '../types'
+import { currentSemester, formatAcademicYear } from '../types'
 import { useQuickLinks } from './dashboard-links'
 import { DashboardSection, PageHeading, QuickLinks } from './dashboard-ui'
 import { TeacherSection } from './TeacherSection'
@@ -26,7 +27,7 @@ export function DefaultDashboard({ role, teaches }: { role: UserRole; teaches: b
     <div className="flex flex-col gap-6">
       <PageHeading
         title="Головна"
-        context={`${USER_ROLE_LABELS[role]} · ${formatAcademicYear(currentAcademicYear())} н. р., ${currentSemester()} семестр`}
+        context={`${USER_ROLE_LABELS[role]} · ${formatAcademicYear(getCurrentAcademicYear())} н. р., ${currentSemester()} семестр`}
       />
 
       {role === 'TEACHER' ? (

@@ -4,9 +4,10 @@ import Link from 'next/link'
 
 import { Skeleton } from '@/components/ui/skeleton'
 import { USER_ROLE_LABELS, type UserRole } from '@/lib/types/user-role.types'
+import { getCurrentAcademicYear } from '@/lib/academic-year'
 
 import { useAdminDashboardStats } from '../api'
-import { currentAcademicYear, currentSemester, formatAcademicYear, ukPlural } from '../types'
+import { currentSemester, formatAcademicYear, ukPlural } from '../types'
 import { DashboardSection, EmptyHint, PageHeading, QuickLinks, StatCard } from './dashboard-ui'
 import { useQuickLinks } from './dashboard-links'
 import { SetupGuide } from './SetupGuide'
@@ -57,7 +58,7 @@ export function AdminDashboard({ teaches }: { teaches: boolean }) {
     <div className="flex flex-col gap-6">
       <PageHeading
         title="Головна"
-        context={`Адміністратор · ${formatAcademicYear(currentAcademicYear())} н. р., ${currentSemester()} семестр`}
+        context={`Адміністратор · ${formatAcademicYear(getCurrentAcademicYear())} н. р., ${currentSemester()} семестр`}
       />
 
       {isError && (

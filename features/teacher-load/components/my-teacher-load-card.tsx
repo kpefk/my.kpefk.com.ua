@@ -9,22 +9,16 @@ import { Progress } from '@/components/ui/progress'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import { useUser } from '@/store/auth.store'
+import { getCurrentAcademicYear } from '@/lib/academic-year'
 
 import { useMyTeacherLoad } from '../api'
 import { MyTeacherLoadDetailsSheet } from './my-teacher-load-details-sheet'
-
-/** Поточний навчальний рік: вересень+ → year-(year+1), інакше (year-1)-year. */
-function currentAcademicYear(): string {
-  const now = new Date()
-  const y = now.getFullYear()
-  return now.getMonth() >= 8 ? `${y}-${y + 1}` : `${y - 1}-${y}`
-}
 
 export function MyTeacherLoadCard() {
   const user = useUser()
   // Картка викладача, а не роль: керівник чи адміністратор теж можуть викладати.
   const isTeacher = user?.role === 'TEACHER' || user?.teacher != null
-  const academicYear = currentAcademicYear()
+  const academicYear = getCurrentAcademicYear()
 
   const { data, isLoading } = useMyTeacherLoad(academicYear, isTeacher)
 

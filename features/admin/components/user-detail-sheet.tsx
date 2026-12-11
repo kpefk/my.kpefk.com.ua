@@ -39,6 +39,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
+import { Combobox } from '@/components/ui/combobox'
 import { USER_ROLE_LABELS, type UserRole } from '@/lib/types/user-role.types'
 
 import { useAdminReset2FA } from '@/features/auth/api/security'
@@ -50,7 +51,7 @@ import {
   useUpdateUser,
 } from '../api'
 import { canLinkTeacher, formatDate, getUserDisplayName, type AdminUserDto } from '../types'
-import { Combobox, toTeacherOptions } from './combobox'
+import { toTeacherOptions } from './combobox-options'
 import { SupervisedSpecialtiesSection } from './supervised-specialties-section'
 
 function InfoSection({ title, children }: { title: string; children: React.ReactNode }) {

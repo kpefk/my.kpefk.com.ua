@@ -23,6 +23,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import { useUser } from '@/store/auth.store'
+import { getAcademicYearStart, getCurrentAcademicYear } from '@/lib/academic-year'
 
 import { useAllSchedules, useEligibleGroups, usePracticePeriods, useSchedule } from '../api'
 import { PracticeDayBadge } from './schedule-practice-marks'
@@ -115,16 +116,9 @@ function sameDay(a: Date, b: Date): boolean {
 
 const fmtShort = new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'short' })
 
-/** Навчальний рік для дати: з вересня — новий. */
-function academicYearOf(d: Date): string {
-  const y = d.getFullYear()
-  return d.getMonth() >= 8 ? `${y}-${y + 1}` : `${y - 1}-${y}`
-}
-
 /** Парність навчального тижня: 1-й тиждень від 1 вересня — непарний (чисельник). */
 function academicParity(monday: Date): 'ODD' | 'EVEN' {
-  const startYear =
-    monday.getMonth() >= 8 ? monday.getFullYear() : monday.getFullYear() - 1
+  const startYear = getAcademicYearStart(monday)
   const startMonday = mondayOf(new Date(startYear, 8, 1))
   const weeks = Math.round(
     (monday.getTime() - startMonday.getTime()) / (7 * 24 * 3600 * 1000),
@@ -153,7 +147,7 @@ export function ScheduleViewClient() {
   // Субота відображуваного тижня: суботні пари прив'язані до дат.
   const saturdayIso = toIsoDate(addDays(displayedMonday, 5))
 
-  const academicYear = academicYearOf(displayedMonday)
+  const academicYear = getCurrentAcademicYear(displayedMonday)
   const parity = academicParity(displayedMonday)
 
   const todayWeekday = today.getDay() === 0 ? 7 : today.getDay()
