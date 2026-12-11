@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
 import { apiGet, apiPost } from '@/lib/api/client'
-import { ApiError } from '@/types/api'
+import { apiErrorMessage } from '@/types/api'
 import { ENDPOINTS } from '@/lib/api/endpoints'
 
 import type { UniversityDto, UniversitySyncResult } from '../types'
@@ -32,7 +32,7 @@ export function useSyncUniversity() {
       void queryClient.invalidateQueries({ queryKey: institutionKeys.info() })
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Помилка синхронізації закладу'
+      const msg = apiErrorMessage(err, 'Помилка синхронізації закладу')
       toast.error(msg)
     },
   })

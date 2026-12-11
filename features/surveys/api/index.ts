@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
 import { apiDelete, apiGet, apiPatch, apiPost, apiPut } from '@/lib/api/client'
-import { ApiError } from '@/types/api'
+import { apiErrorMessage } from '@/types/api'
 import { ENDPOINTS } from '@/lib/api/endpoints'
 
 import type {
@@ -28,10 +28,6 @@ export const surveysKeys = {
   results: (id: string) => [...surveysKeys.all, 'results', id] as const,
 }
 
-function errMsg(err: unknown, fallback: string): string {
-  return err instanceof ApiError ? err.message : fallback
-}
-
 // ─── Student ──────────────────────────────────────────────────────────────────
 
 export function useMySurveys() {
@@ -51,7 +47,7 @@ export function useSubmitSurvey() {
       queryClient.invalidateQueries({ queryKey: surveysKeys.my() })
       toast.success('Дякуємо! Відповіді збережено')
     },
-    onError: (err: unknown) => toast.error(errMsg(err, 'Не вдалося зберегти відповіді')),
+    onError: (err: unknown) => toast.error(apiErrorMessage(err, 'Не вдалося зберегти відповіді')),
   })
 }
 
@@ -83,7 +79,7 @@ export function useCreateSurvey() {
       queryClient.invalidateQueries({ queryKey: surveysKeys.list() })
       toast.success('Кампанію створено (чернетка)')
     },
-    onError: (err: unknown) => toast.error(errMsg(err, 'Не вдалося створити кампанію')),
+    onError: (err: unknown) => toast.error(apiErrorMessage(err, 'Не вдалося створити кампанію')),
   })
 }
 
@@ -96,7 +92,7 @@ export function useUpdateSurvey() {
       queryClient.invalidateQueries({ queryKey: surveysKeys.all })
       toast.success('Кампанію оновлено')
     },
-    onError: (err: unknown) => toast.error(errMsg(err, 'Не вдалося оновити кампанію')),
+    onError: (err: unknown) => toast.error(apiErrorMessage(err, 'Не вдалося оновити кампанію')),
   })
 }
 
@@ -109,7 +105,7 @@ export function useSetSurveyQuestions() {
       queryClient.invalidateQueries({ queryKey: surveysKeys.all })
       toast.success('Питання збережено')
     },
-    onError: (err: unknown) => toast.error(errMsg(err, 'Не вдалося зберегти питання')),
+    onError: (err: unknown) => toast.error(apiErrorMessage(err, 'Не вдалося зберегти питання')),
   })
 }
 
@@ -128,7 +124,7 @@ export function useSetSurveyStatus() {
             : 'Опитування закрито'
       toast.success(msg)
     },
-    onError: (err: unknown) => toast.error(errMsg(err, 'Не вдалося змінити статус')),
+    onError: (err: unknown) => toast.error(apiErrorMessage(err, 'Не вдалося змінити статус')),
   })
 }
 
@@ -140,6 +136,6 @@ export function useDeleteSurvey() {
       queryClient.invalidateQueries({ queryKey: surveysKeys.list() })
       toast.success('Чернетку видалено')
     },
-    onError: (err: unknown) => toast.error(errMsg(err, 'Не вдалося видалити кампанію')),
+    onError: (err: unknown) => toast.error(apiErrorMessage(err, 'Не вдалося видалити кампанію')),
   })
 }

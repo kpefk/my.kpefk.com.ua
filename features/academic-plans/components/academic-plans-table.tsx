@@ -1,9 +1,9 @@
 'use client'
 
-import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { ChevronDown, ChevronUp, ChevronsUpDown } from 'lucide-react'
 
+import { SortIcon } from '@/components/common/sort-icon'
+import { useTableSort } from '@/hooks/use-table-sort'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
   Table,
@@ -25,21 +25,10 @@ import {
   type CurriculumListItemDto,
 } from '../types'
 
-type SortState = TableSortState<'specialty' | 'program' | 'year'>
+type SortColumn = 'specialty' | 'program' | 'year'
+type SortState = TableSortState<SortColumn>
 
-function SortIcon({ column, sort }: { column: SortState['column']; sort: SortState }) {
-  const cls = 'ml-1 inline shrink-0 align-[-3px]'
-  if (sort.column !== column) {
-    return <ChevronsUpDown size={14} strokeWidth={1.5} className={cn(cls, 'text-muted-foreground/60')} />
-  }
-  return sort.direction === 'asc' ? (
-    <ChevronUp size={14} strokeWidth={1.5} className={cls} />
-  ) : (
-    <ChevronDown size={14} strokeWidth={1.5} className={cls} />
-  )
-}
-
-function ariaSort(column: SortState['column'], sort: SortState) {
+function ariaSort(column: SortColumn, sort: SortState) {
   if (sort.column !== column) return 'none' as const
   return sort.direction === 'asc' ? ('ascending' as const) : ('descending' as const)
 }
@@ -117,15 +106,7 @@ interface AcademicPlansTableProps {
 
 export function AcademicPlansTable({ curricula, isLoading, filters }: AcademicPlansTableProps) {
   const router = useRouter()
-  const [sort, setSort] = useState<SortState>({ column: 'year', direction: 'desc' })
-
-  const handleSort = (column: SortState['column']) => {
-    setSort((prev) =>
-      prev.column === column
-        ? { column, direction: prev.direction === 'asc' ? 'desc' : 'asc' }
-        : { column, direction: 'asc' },
-    )
-  }
+  const [sort, handleSort] = useTableSort<SortColumn>({ column: 'year', direction: 'desc' })
 
   const filtered = filterItems(curricula, filters)
   const sorted = sortItems(filtered, sort)
@@ -140,14 +121,14 @@ export function AcademicPlansTable({ curricula, isLoading, filters }: AcademicPl
               aria-sort={ariaSort('specialty', sort)}
               onClick={() => handleSort('specialty')}
             >
-              Спеціальність <SortIcon column="specialty" sort={sort} />
+              Спеціальність <SortIcon column="specialty" sort={sort} showIdle />
             </TableHead>
             <TableHead
               className="hidden cursor-pointer select-none whitespace-nowrap sm:table-cell"
               aria-sort={ariaSort('program', sort)}
               onClick={() => handleSort('program')}
             >
-              Освітня програма <SortIcon column="program" sort={sort} />
+              Освітня програма <SortIcon column="program" sort={sort} showIdle />
             </TableHead>
             <TableHead className="hidden md:table-cell whitespace-nowrap">Форма / Підстава</TableHead>
             <TableHead
@@ -155,7 +136,7 @@ export function AcademicPlansTable({ curricula, isLoading, filters }: AcademicPl
               aria-sort={ariaSort('year', sort)}
               onClick={() => handleSort('year')}
             >
-              <SortIcon column="year" sort={sort} /> Рік вступу
+              <SortIcon column="year" sort={sort} showIdle /> Рік вступу
             </TableHead>
             <TableHead className="hidden whitespace-nowrap text-right md:table-cell">ЄКТС</TableHead>
             <TableHead className="hidden sm:table-cell whitespace-nowrap">Остання версія</TableHead>

@@ -4,8 +4,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
 import { apiDelete, apiGet, apiPatch, apiPost, apiPut } from '@/lib/api/client'
-import { ApiError } from '@/types/api'
+import { apiErrorMessage } from '@/types/api'
 import { ENDPOINTS } from '@/lib/api/endpoints'
+import { downloadBlob } from '@/lib/download'
 
 import type {
   CreateTemplatePayload,
@@ -35,20 +36,7 @@ export const diplomaKeys = {
   template: (id: string) => ['diploma-templates', id] as const,
 }
 
-function err(e: unknown, fallback: string): string {
-  return e instanceof ApiError ? e.message : fallback
-}
-
 // ─── Download helper ───────────────────────────────────────────────────────────
-
-function triggerDownload(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  a.click()
-  URL.revokeObjectURL(url)
-}
 
 // ─── Batches + import ────────────────────────────────────────────────────────────
 
@@ -93,7 +81,7 @@ export function useBatchApplyTemplate() {
       void qc.invalidateQueries({ queryKey: diplomaKeys.list(vars.batchId) })
       toast.success(`Шаблон застосовано до ${r.count} дипломів`)
     },
-    onError: (e) => toast.error(err(e, 'Помилка застосування шаблону')),
+    onError: (e) => toast.error(apiErrorMessage(e, 'Помилка застосування шаблону')),
   })
 }
 
@@ -120,7 +108,7 @@ export function useSyncEntryDocuments() {
       if (r.accreditation.notFound > 0) parts.push(`не знайдено: ${r.accreditation.notFound}`)
       toast.success(`ЄДЕБО синхронізовано — ${parts.join(', ')}`)
     },
-    onError: (e) => toast.error(err(e, 'Помилка синхронізації з ЄДЕБО')),
+    onError: (e) => toast.error(apiErrorMessage(e, 'Помилка синхронізації з ЄДЕБО')),
   })
 }
 
@@ -133,7 +121,7 @@ export function useDeleteBatch() {
       void qc.invalidateQueries({ queryKey: diplomaKeys.all })
       toast.success('Партію видалено')
     },
-    onError: (e) => toast.error(err(e, 'Помилка видалення партії')),
+    onError: (e) => toast.error(apiErrorMessage(e, 'Помилка видалення партії')),
   })
 }
 
@@ -158,7 +146,7 @@ export function useImportPreview() {
         headers: { 'Content-Type': undefined },
       })
     },
-    onError: (e) => toast.error(err(e, 'Помилка читання XML')),
+    onError: (e) => toast.error(apiErrorMessage(e, 'Помилка читання XML')),
   })
 }
 
@@ -181,7 +169,7 @@ export function useImportCommit() {
       void qc.invalidateQueries({ queryKey: diplomaKeys.batches() })
       void qc.invalidateQueries({ queryKey: diplomaKeys.all })
     },
-    onError: (e) => toast.error(err(e, 'Помилка імпорту')),
+    onError: (e) => toast.error(apiErrorMessage(e, 'Помилка імпорту')),
   })
 }
 
@@ -216,7 +204,7 @@ export function useUpdateDiploma() {
       qc.setQueryData(diplomaKeys.detail(d.id), d)
       void qc.invalidateQueries({ queryKey: [...diplomaKeys.all, 'list'] })
     },
-    onError: (e) => toast.error(err(e, 'Помилка оновлення диплома')),
+    onError: (e) => toast.error(apiErrorMessage(e, 'Помилка оновлення диплома')),
   })
 }
 
@@ -243,7 +231,7 @@ export function useAssignTemplate() {
         r.count > 1 ? `Шаблон застосовано до групи (${r.count})` : 'Шаблон призначено',
       )
     },
-    onError: (e) => toast.error(err(e, 'Помилка призначення шаблону')),
+    onError: (e) => toast.error(apiErrorMessage(e, 'Помилка призначення шаблону')),
   })
 }
 
@@ -257,7 +245,7 @@ export function useSetGrades() {
       void qc.invalidateQueries({ queryKey: [...diplomaKeys.all, 'list'] })
       toast.success('Оцінки збережено')
     },
-    onError: (e) => toast.error(err(e, 'Помилка збереження оцінок')),
+    onError: (e) => toast.error(apiErrorMessage(e, 'Помилка збереження оцінок')),
   })
 }
 
@@ -270,7 +258,7 @@ export async function downloadDiplomaDoc(
     `${ENDPOINTS.DIPLOMAS.GENERATE(id)}?doc=${doc}`,
     { responseType: 'blob' },
   )
-  triggerDownload(blob, filename)
+  downloadBlob(blob, filename)
 }
 
 export async function downloadBulk(
@@ -282,7 +270,7 @@ export async function downloadBulk(
     undefined,
     { responseType: 'blob' },
   )
-  triggerDownload(blob, doc === 'diploma' ? 'Дипломи.zip' : 'Додатки.zip')
+  downloadBlob(blob, doc === 'diploma' ? 'Дипломи.zip' : 'Додатки.zip')
 }
 
 // ─── Templates ────────────────────────────────────────────────────────────────
@@ -312,7 +300,7 @@ export function useCreateTemplate() {
       void qc.invalidateQueries({ queryKey: diplomaKeys.templates() })
       toast.success('Шаблон створено')
     },
-    onError: (e) => toast.error(err(e, 'Помилка створення шаблону')),
+    onError: (e) => toast.error(apiErrorMessage(e, 'Помилка створення шаблону')),
   })
 }
 
@@ -325,7 +313,7 @@ export function useUpdateTemplate() {
       qc.setQueryData(diplomaKeys.template(t.id), t)
       void qc.invalidateQueries({ queryKey: diplomaKeys.templates() })
     },
-    onError: (e) => toast.error(err(e, 'Помилка оновлення шаблону')),
+    onError: (e) => toast.error(apiErrorMessage(e, 'Помилка оновлення шаблону')),
   })
 }
 
@@ -337,7 +325,7 @@ export function useDeleteTemplate() {
       void qc.invalidateQueries({ queryKey: diplomaKeys.templates() })
       toast.success('Шаблон видалено')
     },
-    onError: (e) => toast.error(err(e, 'Помилка видалення шаблону')),
+    onError: (e) => toast.error(apiErrorMessage(e, 'Помилка видалення шаблону')),
   })
 }
 
@@ -351,7 +339,7 @@ export function useSetTemplateComponents() {
       void qc.invalidateQueries({ queryKey: diplomaKeys.templates() })
       toast.success('Структуру ОК збережено')
     },
-    onError: (e) => toast.error(err(e, 'Помилка збереження структури')),
+    onError: (e) => toast.error(apiErrorMessage(e, 'Помилка збереження структури')),
   })
 }
 
@@ -370,6 +358,6 @@ export function useUploadTemplateFile() {
       void qc.invalidateQueries({ queryKey: diplomaKeys.templates() })
       toast.success('Файл шаблону завантажено')
     },
-    onError: (e) => toast.error(err(e, 'Помилка завантаження файлу')),
+    onError: (e) => toast.error(apiErrorMessage(e, 'Помилка завантаження файлу')),
   })
 }

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { Loader2, Plus, X } from 'lucide-react'
 
 import { Skeleton } from '@/components/ui/skeleton'
@@ -8,6 +8,7 @@ import { useWorkingCurriculum } from '@/features/academic-plans/api'
 import { useTeachers } from '@/features/teachers/api'
 import { DEFAULT_FILTERS } from '@/features/teachers/types'
 import { cn } from '@/lib/utils'
+import { useDismissable } from '@/hooks/use-dismissable'
 
 import {
   useAssignDiplomaSupervisor,
@@ -15,27 +16,6 @@ import {
   useUnassignDiplomaSupervisor,
 } from '../api'
 import { SUPERVISION_ROLE_LABELS, type SupervisionRole } from '../types'
-
-/** Закриває дропдаун при кліку поза ним або натисканні Esc. */
-function useDismissable(open: boolean, onClose: () => void) {
-  const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (!open) return
-    function onDocPointer(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) onClose()
-    }
-    function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') onClose()
-    }
-    document.addEventListener('mousedown', onDocPointer)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('mousedown', onDocPointer)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [open, onClose])
-  return ref
-}
 
 /** Пріоритет: керівника прив'язуємо до дипломного проєктування, захист — запасний варіант. */
 const DIPLOMA_COMPONENT_PRIORITY: Record<string, number> = {

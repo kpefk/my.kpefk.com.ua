@@ -1,8 +1,10 @@
 'use client'
 
-import { useMemo, useState } from 'react'
-import { Check, ChevronDown, ChevronUp, Inbox } from 'lucide-react'
+import { useMemo } from 'react'
+import { Check, Inbox } from 'lucide-react'
 
+import { SortIcon } from '@/components/common/sort-icon'
+import { useTableSort } from '@/hooks/use-table-sort'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
@@ -24,15 +26,6 @@ interface ApplicationsTableProps {
   applications: AdmissionApplicationRowDto[]
   isLoading: boolean
   onRowClick?: (application: AdmissionApplicationRowDto) => void
-}
-
-function SortIcon({ column, sort }: { column: SortColumn; sort: SortState }) {
-  if (sort.column !== column) return null
-  return sort.direction === 'asc' ? (
-    <ChevronUp size={14} className="inline ml-1" />
-  ) : (
-    <ChevronDown size={14} className="inline ml-1" />
-  )
 }
 
 function claimLabel(a: AdmissionApplicationRowDto): string {
@@ -95,15 +88,7 @@ export function ApplicationsTable({
   isLoading,
   onRowClick,
 }: ApplicationsTableProps) {
-  const [sort, setSort] = useState<SortState>({ column: null, direction: 'asc' })
-
-  const handleSort = (column: SortColumn) => {
-    setSort((prev) =>
-      prev.column === column
-        ? { column, direction: prev.direction === 'asc' ? 'desc' : 'asc' }
-        : { column, direction: 'asc' },
-    )
-  }
+  const [sort, handleSort] = useTableSort<SortColumn>({ column: null, direction: 'asc' })
 
   const sorted = useMemo(() => sortApplications(applications, sort), [applications, sort])
 

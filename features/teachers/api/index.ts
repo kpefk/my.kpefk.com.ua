@@ -6,7 +6,7 @@ import { toast } from 'sonner'
 import { authKeys } from '@/features/auth/api'
 import { api, apiDelete, apiGet, apiPatch, apiPost, apiPut } from '@/lib/api/client'
 import { ENDPOINTS } from '@/lib/api/endpoints'
-import { ApiError, type PaginatedResponse } from '@/types/api'
+import { type PaginatedResponse, apiErrorMessage } from '@/types/api'
 
 import type {
   AttestationDueRowDto,
@@ -59,7 +59,7 @@ function useUpgradeMutation<TVars>(
       queryClient.invalidateQueries({ queryKey: teacherKeys.all })
       toast.success(successMessage)
     },
-    onError: (error: unknown) => toast.error(error instanceof ApiError ? error.message : errorMessage),
+    onError: (error: unknown) => toast.error(apiErrorMessage(error, errorMessage)),
   })
 }
 
@@ -124,7 +124,7 @@ export function useCreateAttestation() {
       toast.success('Запис атестації додано')
     },
     onError: (error: unknown) =>
-      toast.error(error instanceof ApiError ? error.message : 'Помилка збереження'),
+      toast.error(apiErrorMessage(error, 'Помилка збереження')),
   })
 }
 
@@ -142,7 +142,7 @@ export function useUpdateAttestation() {
       toast.success('Запис атестації оновлено')
     },
     onError: (error: unknown) =>
-      toast.error(error instanceof ApiError ? error.message : 'Помилка збереження'),
+      toast.error(apiErrorMessage(error, 'Помилка збереження')),
   })
 }
 
@@ -156,7 +156,7 @@ export function useDeleteAttestation() {
       toast.success('Запис атестації видалено')
     },
     onError: (error: unknown) =>
-      toast.error(error instanceof ApiError ? error.message : 'Помилка видалення'),
+      toast.error(apiErrorMessage(error, 'Помилка видалення')),
   })
 }
 
@@ -180,7 +180,7 @@ export function useSyncStaff() {
       toast.success('Синхронізацію з ЄДЕБО завершено')
     },
     onError: (error: unknown) => {
-      const message = error instanceof ApiError ? error.message : 'Помилка синхронізації'
+      const message = apiErrorMessage(error, 'Помилка синхронізації')
       toast.error(message)
     },
   })

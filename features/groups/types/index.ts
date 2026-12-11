@@ -63,11 +63,4 @@ export function getGroupCuratorName(curator: GroupCurator): string {
   return `${curator.lastName} ${curator.firstName} ${curator.middleName ?? ''}`.trim()
 }
 
-export const formatDate = (date: string | null | undefined): string =>
-  date
-    ? new Intl.DateTimeFormat('uk-UA', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-      }).format(new Date(date))
-    : '—'
+export { formatDate } from '@/lib/format'

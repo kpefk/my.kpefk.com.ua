@@ -12,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { fromActiveFilterValue, toActiveFilterValue } from '@/lib/active-filter'
 
 import { DEFAULT_FILTERS, type TeacherFilters } from '../types'
 
@@ -38,18 +39,6 @@ const STATUS_OPTIONS = [
   { value: 'active', label: 'Працює' },
   { value: 'inactive', label: 'Звільнений' },
 ] as const
-
-function statusToFilter(value: string): boolean | null {
-  if (value === 'active') return true
-  if (value === 'inactive') return false
-  return null
-}
-
-function filterToStatus(value: boolean | null): string {
-  if (value === true) return 'active'
-  if (value === false) return 'inactive'
-  return 'all'
-}
 
 function activeCount(f: TeacherFilters, search: string): number {
   let n = 0
@@ -90,7 +79,7 @@ export function TeachersFilters({ filters, onChange, faculties, chairs }: Teache
   }
 
   const handleStatusChange = (value: string) => {
-    onChange({ ...filters, isActive: statusToFilter(value) })
+    onChange({ ...filters, isActive: fromActiveFilterValue(value) })
   }
 
   const handleReset = () => {
@@ -155,7 +144,7 @@ export function TeachersFilters({ filters, onChange, faculties, chairs }: Teache
       </FilterField>
 
       <FilterField label="Статус">
-        <Select value={filterToStatus(filters.isActive)} onValueChange={handleStatusChange}>
+        <Select value={toActiveFilterValue(filters.isActive)} onValueChange={handleStatusChange}>
           <SelectTrigger>
             <SelectValue placeholder="Всі" />
           </SelectTrigger>

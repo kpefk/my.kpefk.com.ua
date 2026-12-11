@@ -4,8 +4,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
 import { apiGet, apiPatch, apiPost } from '@/lib/api/client'
-import { ApiError } from '@/types/api'
+import { apiErrorMessage } from '@/types/api'
 import { ENDPOINTS } from '@/lib/api/endpoints'
+import { downloadBlob } from '@/lib/download'
 
 import type {
   AdmissionApplicationRowDto,
@@ -36,10 +37,6 @@ export const admissionsKeys = {
   trends: () => [...admissionsKeys.all, 'trends'] as const,
   applications: (year: number) => [...admissionsKeys.all, 'applications', year] as const,
   settings: (year: number) => [...admissionsKeys.all, 'settings', year] as const,
-}
-
-function errMsg(err: unknown, fallback: string): string {
-  return err instanceof ApiError ? err.message : fallback
 }
 
 function withYear(path: string, year: number): string {
@@ -132,7 +129,7 @@ export function useSyncAdmissions() {
       queryClient.invalidateQueries({ queryKey: admissionsKeys.all })
       toast.success(`Синхронізовано: ${res.offers} КП, ${res.applications} заяв`)
     },
-    onError: (err: unknown) => toast.error(errMsg(err, 'Не вдалося синхронізувати')),
+    onError: (err: unknown) => toast.error(apiErrorMessage(err, 'Не вдалося синхронізувати')),
   })
 }
 
@@ -145,7 +142,7 @@ export function useArchiveAdmissionYear() {
       queryClient.invalidateQueries({ queryKey: admissionsKeys.all })
       toast.success(`Рік архівовано; вичищено ПД у ${res.purged} заяв`)
     },
-    onError: (err: unknown) => toast.error(errMsg(err, 'Не вдалося архівувати')),
+    onError: (err: unknown) => toast.error(apiErrorMessage(err, 'Не вдалося архівувати')),
   })
 }
 
@@ -169,7 +166,7 @@ export function useUpdateCampaignSettings(year: number) {
       queryClient.setQueryData(admissionsKeys.settings(year), data)
       toast.success('Налаштування збережено')
     },
-    onError: (err: unknown) => toast.error(errMsg(err, 'Не вдалося зберегти налаштування')),
+    onError: (err: unknown) => toast.error(apiErrorMessage(err, 'Не вдалося зберегти налаштування')),
   })
 }
 
@@ -187,7 +184,7 @@ export function useUpdateOfferSettings(year: number) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: admissionsKeys.settings(year) })
     },
-    onError: (err: unknown) => toast.error(errMsg(err, 'Не вдалося зберегти КП')),
+    onError: (err: unknown) => toast.error(apiErrorMessage(err, 'Не вдалося зберегти КП')),
   })
 }
 
@@ -213,12 +210,7 @@ export async function downloadApplicationsXlsx(
     `${ENDPOINTS.ADMISSIONS.APPLICATIONS_EXPORT}?${params.toString()}`,
     { responseType: 'blob' },
   )
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = `Вступники_${year}.xlsx`
-  a.click()
-  URL.revokeObjectURL(url)
+  downloadBlob(blob, `Вступники_${year}.xlsx`)
 }
 
 export function useAutoRegister() {
@@ -233,6 +225,6 @@ export function useAutoRegister() {
         `Авто-реєстрація${mode}: зареєстровано ${res.registered}, пропущено ${res.skipped}, помилок ${res.failed}`,
       )
     },
-    onError: (err: unknown) => toast.error(errMsg(err, 'Не вдалося виконати авто-реєстрацію')),
+    onError: (err: unknown) => toast.error(apiErrorMessage(err, 'Не вдалося виконати авто-реєстрацію')),
   })
 }

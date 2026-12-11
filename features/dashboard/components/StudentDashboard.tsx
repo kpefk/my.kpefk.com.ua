@@ -19,8 +19,9 @@ import { useMySurveys } from '@/features/surveys/api'
 import { useProfile } from '@/features/users/api'
 import { cn } from '@/lib/utils'
 import { getCurrentAcademicYear } from '@/lib/academic-year'
+import { pluralUk } from '@/lib/format'
 
-import { currentSemester, formatAcademicYear, ukPlural } from '../types'
+import { currentSemester, formatAcademicYear } from '../types'
 import { DashboardSection, EmptyHint, PageHeading, QuickLinks, StatCard } from './dashboard-ui'
 
 const QUICK_LINKS = [
@@ -112,7 +113,7 @@ export function StudentDashboard({ userId }: { userId: string }) {
         <StatCard
           label="Середній бал"
           value={gradeStats.average !== null ? gradeStats.average.toFixed(1) : '—'}
-          hint={`${gradeStats.gradedCount} ${ukPlural(gradeStats.gradedCount, ['оцінка', 'оцінки', 'оцінок'])} за рік`}
+          hint={`${gradeStats.gradedCount} ${pluralUk(gradeStats.gradedCount, ['оцінка', 'оцінки', 'оцінок'])} за рік`}
           href="/grades"
           isLoading={gradesLoading}
         />
@@ -126,7 +127,7 @@ export function StudentDashboard({ userId }: { userId: string }) {
         <StatCard
           label="Відвідуваність"
           value={attendanceStats.percent !== null ? `${attendanceStats.percent}%` : '—'}
-          hint={`${attendanceStats.absent} ${ukPlural(attendanceStats.absent, ['пропуск', 'пропуски', 'пропусків'])} у семестрі`}
+          hint={`${attendanceStats.absent} ${pluralUk(attendanceStats.absent, ['пропуск', 'пропуски', 'пропусків'])} у семестрі`}
           href="/attendance"
           isLoading={attendanceLoading}
           tone={

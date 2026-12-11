@@ -1,8 +1,9 @@
 'use client'
 
-import { useState } from 'react'
-import { ChevronDown, ChevronUp, UserCheck, UserX, Users } from 'lucide-react'
+import { UserCheck, UserX, Users } from 'lucide-react'
 
+import { SortIcon } from '@/components/common/sort-icon'
+import { useTableSort } from '@/hooks/use-table-sort'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
@@ -17,21 +18,13 @@ import type { SortState as TableSortState } from '@/types/table'
 
 import { formatStage, getFullName, type TeacherDto } from '../types'
 
-type SortState = TableSortState<'name' | 'chair' | 'isActive'>
+type SortColumn = 'name' | 'chair' | 'isActive'
+type SortState = TableSortState<SortColumn>
 
 interface TeachersTableProps {
   teachers: TeacherDto[]
   isLoading: boolean
   onRowClick: (t: TeacherDto) => void
-}
-
-function SortIcon({ column, sort }: { column: SortState['column']; sort: SortState }) {
-  if (sort.column !== column) return null
-  return sort.direction === 'asc' ? (
-    <ChevronUp size={14} className="inline ml-1" />
-  ) : (
-    <ChevronDown size={14} className="inline ml-1" />
-  )
 }
 
 function sortTeachers(teachers: TeacherDto[], sort: SortState): TeacherDto[] {
@@ -60,15 +53,7 @@ function sortTeachers(teachers: TeacherDto[], sort: SortState): TeacherDto[] {
 const SKELETON_ROWS = 8
 
 export function TeachersTable({ teachers, isLoading, onRowClick }: TeachersTableProps) {
-  const [sort, setSort] = useState<SortState>({ column: null, direction: 'asc' })
-
-  const handleSort = (column: SortState['column']) => {
-    setSort((prev) =>
-      prev.column === column
-        ? { column, direction: prev.direction === 'asc' ? 'desc' : 'asc' }
-        : { column, direction: 'asc' }
-    )
-  }
+  const [sort, handleSort] = useTableSort<SortColumn>({ column: null, direction: 'asc' })
 
   const sorted = sortTeachers(teachers, sort)
 

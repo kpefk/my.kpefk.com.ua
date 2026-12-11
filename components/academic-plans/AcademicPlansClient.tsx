@@ -11,16 +11,13 @@ import { CreateCurriculumDialog } from '@/features/academic-plans/components/cre
 import { useCurricula } from '@/features/academic-plans/api'
 import { DEFAULT_CURRICULUM_FILTERS, type CurriculumFilters } from '@/features/academic-plans/types'
 import { useUser } from '@/store/auth.store'
+import { pluralUk } from '@/lib/format'
 
 const MANAGER_ROLES = ['HEAD_OF_DEPARTMENT', 'DEPUTY_DIRECTOR', 'DIRECTOR', 'ADMINISTRATOR']
 const IMPORT_ROLES = ['DEPUTY_DIRECTOR', 'DIRECTOR', 'ADMINISTRATOR']
 
 function pluralPlans(n: number): string {
-  const mod10 = n % 10
-  const mod100 = n % 100
-  if (mod10 === 1 && mod100 !== 11) return 'план'
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'плани'
-  return 'планів'
+  return pluralUk(n, ['план', 'плани', 'планів'])
 }
 
 export function AcademicPlansClient() {

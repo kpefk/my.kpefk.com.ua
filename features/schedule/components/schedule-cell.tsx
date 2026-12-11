@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
+import { pluralUk } from '@/lib/format'
 
 import {
   describeSaturdayRange,
@@ -247,12 +248,3 @@ function DraggableEntry({
   )
 }
 
-/** 1 заміна · 2 заміни · 5 замін. */
-function pluralUk(n: number, forms: [string, string, string]): string {
-  const abs = Math.abs(n) % 100
-  const last = abs % 10
-  if (abs > 10 && abs < 20) return forms[2]
-  if (last === 1) return forms[0]
-  if (last >= 2 && last <= 4) return forms[1]
-  return forms[2]
-}

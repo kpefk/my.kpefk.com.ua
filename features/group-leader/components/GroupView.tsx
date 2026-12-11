@@ -8,6 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 import { JournalGridClient } from '@/features/attendance/components/JournalGridClient'
+import { pluralUk } from '@/lib/format'
 
 import { useGroupAttendance, useGroupStudents } from '../api'
 import type { AttendanceCounts, GroupStudentDto, GroupSummaryDto } from '../types'
@@ -23,11 +24,7 @@ import { GroupStudentTable } from './GroupStudentTable'
 import { StudentDetailPanel, type StudentPanelTab } from './StudentDetailPanel'
 
 export function pluralStudents(n: number): string {
-  const mod10 = n % 10
-  const mod100 = n % 100
-  if (mod10 === 1 && mod100 !== 11) return 'студент'
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'студенти'
-  return 'студентів'
+  return pluralUk(n, ['студент', 'студенти', 'студентів'])
 }
 
 function ParentInfoProgress({ filled, total }: { filled: number; total: number }) {

@@ -5,7 +5,7 @@ import { toast } from 'sonner'
 
 import { apiGet, apiPost, apiPut } from '@/lib/api/client'
 import { ENDPOINTS } from '@/lib/api/endpoints'
-import { ApiError } from '@/types/api'
+import { apiErrorMessage } from '@/types/api'
 
 import { attendanceKeys } from '@/features/attendance/api'
 
@@ -66,7 +66,7 @@ export function useSetSubgroups() {
       toast.success('Поділ на підгрупи збережено')
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Не вдалося зберегти поділ'
+      const msg = apiErrorMessage(err, 'Не вдалося зберегти поділ')
       toast.error(msg)
     },
   })
@@ -82,7 +82,7 @@ export function useAutoSplitSubgroups() {
       toast.success('Студентів поділено на підгрупи')
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Не вдалося поділити на підгрупи'
+      const msg = apiErrorMessage(err, 'Не вдалося поділити на підгрупи')
       toast.error(msg)
     },
   })

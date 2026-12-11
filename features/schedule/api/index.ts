@@ -3,10 +3,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
-import { api, apiDelete, apiGet, apiPatch, apiPost } from '@/lib/api/client'
-import { ApiError } from '@/types/api'
+import { apiDelete, apiGet, apiPatch, apiPost } from '@/lib/api/client'
+import { ApiError, apiErrorMessage } from '@/types/api'
 import { ENDPOINTS } from '@/lib/api/endpoints'
 import { sortGroups } from '@/lib/group-order'
+import { downloadBlob } from '@/lib/download'
 
 import { readBlockingConflicts } from '../types'
 import type {
@@ -252,7 +253,7 @@ export function useCopyWeek() {
       )
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Помилка копіювання тижня'
+      const msg = apiErrorMessage(err, 'Помилка копіювання тижня')
       toast.error(msg)
     },
   })
@@ -282,7 +283,7 @@ export function useClearSchedule() {
       )
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Помилка очищення розкладу'
+      const msg = apiErrorMessage(err, 'Помилка очищення розкладу')
       toast.error(msg)
     },
   })
@@ -340,7 +341,7 @@ export function useGenerateSchedule() {
       }
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Помилка генерації розкладу'
+      const msg = apiErrorMessage(err, 'Помилка генерації розкладу')
       toast.error(msg)
     },
   })
@@ -367,7 +368,7 @@ export function useGenerateAll() {
       }
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Помилка масової генерації'
+      const msg = apiErrorMessage(err, 'Помилка масової генерації')
       toast.error(msg)
     },
   })
@@ -394,7 +395,7 @@ export function useAutoAssignRooms() {
       }
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Помилка підбору аудиторій'
+      const msg = apiErrorMessage(err, 'Помилка підбору аудиторій')
       toast.error(msg)
     },
   })
@@ -418,7 +419,7 @@ export function usePublishManySchedules() {
       }
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Помилка затвердження розкладів'
+      const msg = apiErrorMessage(err, 'Помилка затвердження розкладів')
       toast.error(msg)
     },
   })
@@ -446,7 +447,7 @@ export function useUndoGeneration() {
       }
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Помилка скасування генерації'
+      const msg = apiErrorMessage(err, 'Помилка скасування генерації')
       toast.error(msg)
     },
   })
@@ -462,7 +463,7 @@ export function useCreateEntry() {
       toast.success('Заняття додано')
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Помилка додавання заняття'
+      const msg = apiErrorMessage(err, 'Помилка додавання заняття')
       toast.error(msg)
     },
   })
@@ -489,7 +490,7 @@ export function useCreateEntries() {
       )
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Помилка додавання заняття'
+      const msg = apiErrorMessage(err, 'Помилка додавання заняття')
       toast.error(msg)
     },
   })
@@ -505,7 +506,7 @@ export function useUpdateEntry() {
       toast.success('Заняття оновлено')
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Помилка оновлення заняття'
+      const msg = apiErrorMessage(err, 'Помилка оновлення заняття')
       toast.error(msg)
     },
   })
@@ -520,7 +521,7 @@ export function useSwapEntries() {
       patchScheduleCache(queryClient, schedule)
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Помилка переміщення заняття'
+      const msg = apiErrorMessage(err, 'Помилка переміщення заняття')
       toast.error(msg)
     },
   })
@@ -536,7 +537,7 @@ export function useMassReplace() {
       toast.success('Заміну застосовано')
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Помилка масової заміни'
+      const msg = apiErrorMessage(err, 'Помилка масової заміни')
       toast.error(msg)
     },
   })
@@ -562,7 +563,7 @@ export function useSetEntryLock() {
       )
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Помилка закріплення заняття'
+      const msg = apiErrorMessage(err, 'Помилка закріплення заняття')
       toast.error(msg)
     },
   })
@@ -580,7 +581,7 @@ export function useSetHomeroom() {
       toast.success('Виховну годину оновлено')
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Помилка збереження виховної години'
+      const msg = apiErrorMessage(err, 'Помилка збереження виховної години')
       toast.error(msg)
     },
   })
@@ -596,7 +597,7 @@ export function useSetSchedulePeriod() {
       toast.success('Період дії розкладу оновлено')
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Помилка збереження періоду'
+      const msg = apiErrorMessage(err, 'Помилка збереження періоду')
       toast.error(msg)
     },
   })
@@ -614,7 +615,7 @@ export function useCopySchedule() {
       toast.success('Розклад скопійовано')
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Помилка копіювання розкладу'
+      const msg = apiErrorMessage(err, 'Помилка копіювання розкладу')
       toast.error(msg)
     },
   })
@@ -632,7 +633,7 @@ export function useUpsertSubstitution() {
       toast.success('Заміну збережено')
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Помилка збереження заміни'
+      const msg = apiErrorMessage(err, 'Помилка збереження заміни')
       toast.error(msg)
     },
   })
@@ -648,7 +649,7 @@ export function useDeleteSubstitution() {
       toast.success('Заміну видалено')
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Помилка видалення заміни'
+      const msg = apiErrorMessage(err, 'Помилка видалення заміни')
       toast.error(msg)
     },
   })
@@ -708,7 +709,7 @@ export function useCreatePracticePeriods() {
       )
     },
     onError: (err: unknown) => {
-      toast.error(err instanceof ApiError ? err.message : 'Помилка збереження практики')
+      toast.error(apiErrorMessage(err, 'Помилка збереження практики'))
     },
   })
 }
@@ -723,7 +724,7 @@ export function useUpdatePracticePeriod() {
       toast.success('Період практики оновлено')
     },
     onError: (err: unknown) => {
-      toast.error(err instanceof ApiError ? err.message : 'Помилка збереження практики')
+      toast.error(apiErrorMessage(err, 'Помилка збереження практики'))
     },
   })
 }
@@ -738,7 +739,7 @@ export function useDeletePracticePeriod() {
       toast.success('Період практики видалено')
     },
     onError: (err: unknown) => {
-      toast.error(err instanceof ApiError ? err.message : 'Помилка видалення практики')
+      toast.error(apiErrorMessage(err, 'Помилка видалення практики'))
     },
   })
 }
@@ -763,7 +764,7 @@ export function useUpdateScheduleSettings() {
       toast.success('Налаштування збережено')
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Помилка збереження налаштувань'
+      const msg = apiErrorMessage(err, 'Помилка збереження налаштувань')
       toast.error(msg)
     },
   })
@@ -815,19 +816,12 @@ export async function downloadScheduleIcs(
   academicYear: string,
   semesterNumber: number,
 ): Promise<void> {
-  const res = await api.get(ENDPOINTS.SCHEDULE.EXPORT_ICS, {
+  const data = await apiGet<BlobPart>(ENDPOINTS.SCHEDULE.EXPORT_ICS, {
     params: { groupId, academicYear, semesterNumber },
     responseType: 'blob',
   })
-  const blob = new Blob([res.data as BlobPart], { type: 'text/calendar' })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = `schedule-${academicYear}-sem${semesterNumber}.ics`
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  URL.revokeObjectURL(url)
+  const blob = new Blob([data], { type: 'text/calendar' })
+  downloadBlob(blob, `schedule-${academicYear}-sem${semesterNumber}.ics`)
 }
 
 export function useDeleteEntry() {
@@ -839,7 +833,7 @@ export function useDeleteEntry() {
       toast.success('Заняття видалено')
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Помилка видалення заняття'
+      const msg = apiErrorMessage(err, 'Помилка видалення заняття')
       toast.error(msg)
     },
   })
@@ -864,7 +858,7 @@ export function usePublishSchedule() {
       if (err instanceof ApiError && readBlockingConflicts(err.details).length > 0) {
         return
       }
-      const msg = err instanceof ApiError ? err.message : 'Помилка зміни статусу'
+      const msg = apiErrorMessage(err, 'Помилка зміни статусу')
       toast.error(msg)
     },
   })

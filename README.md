@@ -185,16 +185,27 @@ lib/
 │   ├── client.ts           # Єдиний HTTP-клієнт: Axios + apiGet/apiPost/… + 401-обробка + reCAPTCHA
 │   ├── endpoints.ts        # Константа ENDPOINTS — усі рядки API-шляхів
 │   └── server.ts           # serverGet() — анонімні серверні запити для SEO-сторінок
+├── academic-year.ts        # Поточний/наступний навчальний рік, рік початку навчального року
+├── active-filter.ts        # Селект «усі / активні / неактивні» ↔ isActive фільтра
+├── date.ts                 # toDateOnly (YYYY-MM-DD без зсуву поясу), addDays, mondayOf
+├── download.ts             # downloadBlob() — збереження файлу з Blob
+├── format.ts               # formatDate (ДД.ММ.РРРР), pluralUk (відмінювання за числом)
 ├── recaptcha.ts
 ├── site.ts                 # SITE_URL для canonical, Open Graph, sitemap
 ├── mock-data.ts            # Тестові дані для /grades і /assignments
 └── utils.ts                # cn() — clsx + tailwind-merge
 
+hooks/
+├── use-dismissable.ts      # Закриття дропдауна кліком поза ним / Esc
+├── use-mounted.ts
+├── use-require-auth.ts
+└── use-table-sort.ts       # Клієнтське сортування таблиць (разом із components/common/sort-icon)
+
 store/
 └── auth.store.ts           # Zustand store автентифікації (user → sessionStorage)
 
 types/
-├── api.ts                  # ApiError, PaginatedResponse, SortOrder
+├── api.ts                  # ApiError, apiErrorMessage(), PaginatedResponse, SortOrder
 ├── academic.ts             # Спільні енуми бекенду (NationalGrade, GradeScale, TermControlForm, PracticeType, RecognitionStatus, ClassroomType) + підписи
 └── table.ts                # SortState<TColumn> — стан сортування таблиць
 ```

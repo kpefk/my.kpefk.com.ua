@@ -65,9 +65,4 @@ export function getTeacherFullName(t: ClassroomTeacher): string {
   return [t.lastName, t.firstName, t.middleName].filter(Boolean).join(' ')
 }
 
-export const formatDate = (date: string): string =>
-  new Intl.DateTimeFormat('uk-UA', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  }).format(new Date(date))
+export { formatDate } from '@/lib/format'

@@ -1,8 +1,9 @@
 'use client'
 
-import { useState } from 'react'
-import { ChevronDown, ChevronUp, Users } from 'lucide-react'
+import { Users } from 'lucide-react'
 
+import { SortIcon } from '@/components/common/sort-icon'
+import { useTableSort } from '@/hooks/use-table-sort'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
@@ -19,22 +20,14 @@ import type { SortState as TableSortState } from '@/types/table'
 import { getGroupCuratorName, isGroupArchived, type GroupDto } from '../types'
 import { GroupSyncButton } from './sync-button'
 
-type SortState = TableSortState<'name' | 'course'>
+type SortColumn = 'name' | 'course'
+type SortState = TableSortState<SortColumn>
 
 interface GroupsTableProps {
   groups: GroupDto[]
   isLoading: boolean
   totalCount: number
   onRowClick: (g: GroupDto) => void
-}
-
-function SortIcon({ column, sort }: { column: SortState['column']; sort: SortState }) {
-  if (sort.column !== column) return null
-  return sort.direction === 'asc' ? (
-    <ChevronUp size={14} className="inline ml-1" />
-  ) : (
-    <ChevronDown size={14} className="inline ml-1" />
-  )
 }
 
 function sortGroups(groups: GroupDto[], sort: SortState): GroupDto[] {
@@ -58,15 +51,7 @@ export function GroupsTable({
   totalCount,
   onRowClick,
 }: GroupsTableProps) {
-  const [sort, setSort] = useState<SortState>({ column: 'name', direction: 'asc' })
-
-  const handleSort = (column: SortState['column']) => {
-    setSort((prev) =>
-      prev.column === column
-        ? { column, direction: prev.direction === 'asc' ? 'desc' : 'asc' }
-        : { column, direction: 'asc' }
-    )
-  }
+  const [sort, handleSort] = useTableSort<SortColumn>({ column: 'name', direction: 'asc' })
 
   const sorted = sortGroups(groups, sort)
 

@@ -7,8 +7,9 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { ENDPOINTS } from '@/lib/api/endpoints'
-import { api } from '@/lib/api/client'
+import { apiGet } from '@/lib/api/client'
 import { cn } from '@/lib/utils'
+import { downloadBlob } from '@/lib/download'
 
 import type { AttendanceCounts, GroupStudentDto } from '../types'
 import { RateBar } from './attendance-ui'
@@ -41,15 +42,10 @@ export function GroupStudentTable({
   async function handleExport() {
     setExporting(true)
     try {
-      const resp = await api.get(ENDPOINTS.GROUP_LEADER.EXPORT(groupId), {
+      const blob = await apiGet<Blob>(ENDPOINTS.GROUP_LEADER.EXPORT(groupId), {
         responseType: 'blob',
       })
-      const url = URL.createObjectURL(resp.data as Blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `${groupName}.xlsx`
-      a.click()
-      URL.revokeObjectURL(url)
+      downloadBlob(blob, `${groupName}.xlsx`)
     } finally {
       setExporting(false)
     }

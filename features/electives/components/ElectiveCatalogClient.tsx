@@ -37,11 +37,9 @@ import type {
   CatalogStatus,
   ElectiveBlockSeasonDto,
   ElectiveOfferingDto,
-  SelectionStatus,
   StudentElectiveSelectionDto,
-  TermControlForm,
 } from '../types'
-import { CATALOG_STATUS_LABELS, CONTROL_FORM_LABELS } from '../types'
+import { CATALOG_STATUS_LABELS, controlFormLabel } from '../types'
 
 interface Props {
   academicYear?: string
@@ -82,13 +80,6 @@ function StatusBanner({ status }: { status: CatalogStatus }) {
       Вибір ВК завершено. Ваш вибір зафіксовано.
     </div>
   )
-}
-
-// ── cfLabel helper ────────────────────────────────────────────────────────────
-
-function cfLabel(cf: TermControlForm | null | undefined): string | null {
-  if (!cf) return null
-  return CONTROL_FORM_LABELS[cf]
 }
 
 // ── Single block section ──────────────────────────────────────────────────────
@@ -207,7 +198,7 @@ function BlockSection({
                         <span className="text-sm font-mono text-muted-foreground">{term.ects} кр.</span>
                         <span className="text-[10px] text-muted-foreground/70 text-center leading-tight">
                           {term.hours} год.
-                          {cfLabel(term.controlForm) && ` · ${cfLabel(term.controlForm)}`}
+                          {controlFormLabel(term.controlForm) && ` · ${controlFormLabel(term.controlForm)}`}
                         </span>
                       </>
                     ) : (

@@ -3,8 +3,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
-import { apiDelete, apiGet, apiPatch, apiPost } from '@/lib/api/client'
-import { ApiError } from '@/types/api'
+import { apiDelete, apiGet, apiPost } from '@/lib/api/client'
+import { apiErrorMessage } from '@/types/api'
 import { ENDPOINTS } from '@/lib/api/endpoints'
 
 import type { CreateCreditRecognitionPayload, CreditRecognitionDto } from '../types'
@@ -13,10 +13,6 @@ export const recognitionKeys = {
   all: ['credit-recognitions'] as const,
   list: () => [...recognitionKeys.all, 'list'] as const,
   detail: (id: string) => [...recognitionKeys.all, 'detail', id] as const,
-}
-
-function errMsg(err: unknown, fallback: string): string {
-  return err instanceof ApiError ? err.message : fallback
 }
 
 export function useCreditRecognitions() {
@@ -36,7 +32,7 @@ export function useCreateCreditRecognition() {
       queryClient.invalidateQueries({ queryKey: recognitionKeys.all })
       toast.success('Акт перезарахування створено (чернетка)')
     },
-    onError: (err: unknown) => toast.error(errMsg(err, 'Не вдалося створити акт')),
+    onError: (err: unknown) => toast.error(apiErrorMessage(err, 'Не вдалося створити акт')),
   })
 }
 
@@ -49,7 +45,7 @@ export function useConfirmRecognition() {
       queryClient.invalidateQueries({ queryKey: recognitionKeys.all })
       toast.success('Перезарахування підтверджено — оцінки внесено')
     },
-    onError: (err: unknown) => toast.error(errMsg(err, 'Не вдалося підтвердити')),
+    onError: (err: unknown) => toast.error(apiErrorMessage(err, 'Не вдалося підтвердити')),
   })
 }
 
@@ -62,7 +58,7 @@ export function useRevertRecognition() {
       queryClient.invalidateQueries({ queryKey: recognitionKeys.all })
       toast.success('Повернуто в чернетку — оцінки прибрано')
     },
-    onError: (err: unknown) => toast.error(errMsg(err, 'Не вдалося повернути в чернетку')),
+    onError: (err: unknown) => toast.error(apiErrorMessage(err, 'Не вдалося повернути в чернетку')),
   })
 }
 
@@ -75,6 +71,6 @@ export function useDeleteRecognition() {
       queryClient.invalidateQueries({ queryKey: recognitionKeys.all })
       toast.success('Чернетку видалено')
     },
-    onError: (err: unknown) => toast.error(errMsg(err, 'Не вдалося видалити')),
+    onError: (err: unknown) => toast.error(apiErrorMessage(err, 'Не вдалося видалити')),
   })
 }

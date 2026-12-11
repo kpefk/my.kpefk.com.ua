@@ -1,39 +1,19 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { AlertTriangle, Loader2, Plus, X } from 'lucide-react'
 
 import { Skeleton } from '@/components/ui/skeleton'
 import { useTeachers } from '@/features/teachers/api'
 import { DEFAULT_FILTERS } from '@/features/teachers/types'
 import { cn } from '@/lib/utils'
+import { useDismissable } from '@/hooks/use-dismissable'
 
 import { useDeleteDiplomaQuota, useDiplomaQuotas, useUpsertDiplomaQuota } from '../api'
 import type { DiplomaQuotaRowDto } from '../types'
 
 /** Орієнтовний норматив (Наказ МОН №686 п.20), пропонується як стартове значення квоти. */
 const DEFAULT_MAX_SUPERVISIONS = 8
-
-/** Закриває дропдаун при кліку поза ним або натисканні Esc. */
-function useDismissable(open: boolean, onClose: () => void) {
-  const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (!open) return
-    function onDocPointer(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) onClose()
-    }
-    function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') onClose()
-    }
-    document.addEventListener('mousedown', onDocPointer)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('mousedown', onDocPointer)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [open, onClose])
-  return ref
-}
 
 // ─── Add teacher dropdown ──────────────────────────────────────────────────────
 

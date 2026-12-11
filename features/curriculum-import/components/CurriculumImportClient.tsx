@@ -32,6 +32,7 @@ import { useEducationalPrograms } from '@/features/academic-plans/api'
 import {
   ADMISSION_BASIS_LABELS,
   EDUCATION_FORM_LABELS,
+  toProgramOptions,
 } from '@/features/academic-plans/types'
 
 import { useCommitImport, usePreviewImport } from '../api'
@@ -55,11 +56,6 @@ function termsLabel(c: ParsedComponent): string {
   return c.terms
     .map((t) => `с${t.semesterNumber}:${t.hours}${t.hoursPerWeek ? '/' + t.hoursPerWeek : ''}`)
     .join('  ')
-}
-
-/** Технічний код EDEBO-* не показуємо в UI. */
-function formatSpecialtyCode(code: string): string {
-  return code.startsWith('EDEBO-') ? '' : code
 }
 
 function controlLabel(c: ParsedComponent): string {
@@ -86,18 +82,8 @@ export function CurriculumImportClient() {
   const commit = useCommitImport()
   const { data: programs, isFetching: programsLoading } = useEducationalPrograms()
 
-  // Опції ОПП: назва спеціальності + ОПП, освітній рівень — у підрядку.
   const programOptions: ComboboxOption[] = useMemo(
-    () =>
-      (programs ?? [])
-        .filter((p) => p.isActive)
-        .map((p) => {
-          const code = formatSpecialtyCode(p.specialty.code)
-          const label = code
-            ? `${code} ${p.specialty.name} (ОПП: ${p.name})`
-            : `${p.specialty.name} (ОПП: ${p.name})`
-          return { id: p.id, label, sublabel: p.qualificationLevel ?? undefined }
-        }),
+    () => toProgramOptions(programs ?? []),
     [programs],
   )
 

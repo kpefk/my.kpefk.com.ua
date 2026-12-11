@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
 import { apiDelete, apiGet, apiPatch, apiPost, apiPut } from '@/lib/api/client'
-import { ApiError } from '@/types/api'
+import { apiErrorMessage } from '@/types/api'
 import { ENDPOINTS } from '@/lib/api/endpoints'
 
 import type {
@@ -128,7 +128,7 @@ export function useGenerateAssignments() {
       toast.success(`Згенеровано ${data.length} записів навантаження`)
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Помилка генерації навантаження'
+      const msg = apiErrorMessage(err, 'Помилка генерації навантаження')
       toast.error(msg)
     },
   })
@@ -160,7 +160,7 @@ export function useUpdateSubjectAssignment() {
       )
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Помилка призначення викладача'
+      const msg = apiErrorMessage(err, 'Помилка призначення викладача')
       toast.error(msg)
     },
   })
@@ -204,7 +204,7 @@ export function useUpdateLessonAssignment() {
       )
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Помилка призначення викладача'
+      const msg = apiErrorMessage(err, 'Помилка призначення викладача')
       toast.error(msg)
     },
   })
@@ -222,7 +222,7 @@ export function useConfirmAssignments() {
       })
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Помилка підтвердження наказу'
+      const msg = apiErrorMessage(err, 'Помилка підтвердження наказу')
       toast.error(msg)
     },
   })
@@ -245,7 +245,7 @@ export function useSetDistributionMode() {
       })
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Помилка зміни режиму розподілу'
+      const msg = apiErrorMessage(err, 'Помилка зміни режиму розподілу')
       toast.error(msg)
     },
   })
@@ -263,7 +263,7 @@ export function useRevokeAssignments() {
       })
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Помилка скасування наказу'
+      const msg = apiErrorMessage(err, 'Помилка скасування наказу')
       toast.error(msg)
     },
   })
@@ -303,7 +303,7 @@ export function useAssignDiplomaSupervisor() {
       })
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Помилка призначення керівника'
+      const msg = apiErrorMessage(err, 'Помилка призначення керівника')
       toast.error(msg)
     },
   })
@@ -320,7 +320,7 @@ export function useUnassignDiplomaSupervisor() {
       })
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Помилка зняття призначення'
+      const msg = apiErrorMessage(err, 'Помилка зняття призначення')
       toast.error(msg)
     },
   })
@@ -359,7 +359,7 @@ export function useUpsertDiplomaQuota() {
       toast.success(`Квоту для ${result.teacherName} встановлено: ${result.maxSupervisions}`)
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Помилка встановлення квоти'
+      const msg = apiErrorMessage(err, 'Помилка встановлення квоти')
       toast.error(msg)
     },
   })
@@ -378,7 +378,7 @@ export function useDeleteDiplomaQuota() {
       void queryClient.invalidateQueries({ queryKey: teacherLoadKeys.allTeachers(academicYear) })
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Помилка видалення квоти'
+      const msg = apiErrorMessage(err, 'Помилка видалення квоти')
       toast.error(msg)
     },
   })
@@ -397,7 +397,7 @@ export function useTeacherLoadImportPreview() {
       })
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Не вдалося прочитати файл тарифікації'
+      const msg = apiErrorMessage(err, 'Не вдалося прочитати файл тарифікації')
       toast.error(msg)
     },
   })
@@ -414,7 +414,7 @@ export function useTeacherLoadImportCommit() {
       toast.success(`Призначено записів: ${result.updated}`)
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Помилка імпорту тарифікації'
+      const msg = apiErrorMessage(err, 'Помилка імпорту тарифікації')
       toast.error(msg)
     },
   })

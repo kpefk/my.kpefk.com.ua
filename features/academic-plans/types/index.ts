@@ -1,5 +1,6 @@
 // ─── Enums ────────────────────────────────────────────────────────────────────
 
+import type { ComboboxOption } from '@/components/ui/combobox'
 import type { PracticeType, TermControlForm } from '@/types/academic'
 
 export type { PracticeType, TermControlForm }
@@ -485,6 +486,27 @@ export const PRACTICE_TYPE_LABELS: Record<PracticeType, string> = {
   PRE_GRADUATION: 'Переддипломна',
 }
 
+/**
+ * `specialty.code` — або академічний код («F3», «121»), або технічний
+ * запасний код ЄДЕБО («EDEBO-2550»), який в UI не показуємо.
+ */
+export function formatSpecialtyCode(code: string): string {
+  return code.startsWith('EDEBO-') ? '' : code
+}
+
+/** Опції вибору ОПП: код і назва спеціальності + ОПП, освітній рівень — у підрядку. */
+export function toProgramOptions(programs: EducationalProgramDto[]): ComboboxOption[] {
+  return programs
+    .filter((p) => p.isActive)
+    .map((p) => {
+      const code = formatSpecialtyCode(p.specialty.code)
+      const label = code
+        ? `${code} ${p.specialty.name} (ОПП: ${p.name})`
+        : `${p.specialty.name} (ОПП: ${p.name})`
+      return { id: p.id, label, sublabel: p.qualificationLevel ?? undefined }
+    })
+}
+
 export function formatDuration(months: number): string {
   const years = Math.floor(months / 12)
   const rem = months % 12
@@ -492,14 +514,7 @@ export function formatDuration(months: number): string {
   return `${years} ${years === 1 ? 'рік' : 'роки'} ${rem} міс.`
 }
 
-export const formatDate = (date: string | null | undefined): string =>
-  date
-    ? new Intl.DateTimeFormat('uk-UA', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-      }).format(new Date(date))
-    : '—'
+export { formatDate } from '@/lib/format'
 
 export function getLatestActiveVersion(
   versions: CurriculumVersionSummaryDto[],

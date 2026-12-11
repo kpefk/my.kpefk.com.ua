@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
-import { apiGet, apiPost } from '@/lib/api/client'
+import { apiGet, apiPatch, apiPost } from '@/lib/api/client'
 import { ENDPOINTS } from '@/lib/api/endpoints'
 import type { TwoFactorMethod } from '../types'
 
@@ -95,7 +95,8 @@ export function useEmailDisable2FA() {
 export function useChangePassword() {
   return useMutation({
     mutationFn: (data: { currentPassword: string; newPassword: string }) =>
-      apiPost<{ success?: boolean }>(ENDPOINTS.USERS.CHANGE_PASSWORD, {
+      // Бекенд: PATCH /users/profile/change-password (UserController.changePassword).
+      apiPatch<unknown>(ENDPOINTS.USERS.CHANGE_PASSWORD, {
         currentPassword: data.currentPassword,
         password: data.newPassword,
         passwordRepeat: data.newPassword,

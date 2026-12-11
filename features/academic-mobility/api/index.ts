@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
 import { apiDelete, apiGet, apiPost } from '@/lib/api/client'
-import { ApiError } from '@/types/api'
+import { apiErrorMessage } from '@/types/api'
 import { ENDPOINTS } from '@/lib/api/endpoints'
 
 import type { AcademicMobilityDto, CreateAcademicMobilityPayload } from '../types'
@@ -12,10 +12,6 @@ import type { AcademicMobilityDto, CreateAcademicMobilityPayload } from '../type
 export const mobilityKeys = {
   all: ['academic-mobility'] as const,
   list: () => [...mobilityKeys.all, 'list'] as const,
-}
-
-function errMsg(err: unknown, fallback: string): string {
-  return err instanceof ApiError ? err.message : fallback
 }
 
 export function useAcademicMobilities() {
@@ -35,7 +31,7 @@ export function useCreateMobility() {
       queryClient.invalidateQueries({ queryKey: mobilityKeys.all })
       toast.success('Запис мобільності створено (чернетка)')
     },
-    onError: (err: unknown) => toast.error(errMsg(err, 'Не вдалося створити запис')),
+    onError: (err: unknown) => toast.error(apiErrorMessage(err, 'Не вдалося створити запис')),
   })
 }
 
@@ -47,7 +43,7 @@ export function useConfirmMobility() {
       queryClient.invalidateQueries({ queryKey: mobilityKeys.all })
       toast.success('Результати визнано — оцінки внесено')
     },
-    onError: (err: unknown) => toast.error(errMsg(err, 'Не вдалося підтвердити')),
+    onError: (err: unknown) => toast.error(apiErrorMessage(err, 'Не вдалося підтвердити')),
   })
 }
 
@@ -59,7 +55,7 @@ export function useRevertMobility() {
       queryClient.invalidateQueries({ queryKey: mobilityKeys.all })
       toast.success('Повернуто в чернетку — оцінки прибрано')
     },
-    onError: (err: unknown) => toast.error(errMsg(err, 'Не вдалося повернути в чернетку')),
+    onError: (err: unknown) => toast.error(apiErrorMessage(err, 'Не вдалося повернути в чернетку')),
   })
 }
 
@@ -71,6 +67,6 @@ export function useDeleteMobility() {
       queryClient.invalidateQueries({ queryKey: mobilityKeys.all })
       toast.success('Чернетку видалено')
     },
-    onError: (err: unknown) => toast.error(errMsg(err, 'Не вдалося видалити')),
+    onError: (err: unknown) => toast.error(apiErrorMessage(err, 'Не вдалося видалити')),
   })
 }

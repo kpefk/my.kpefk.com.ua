@@ -523,12 +523,7 @@ function EnrollmentListTab({ academicYear }: { academicYear: string }) {
     const csvRows = [header, ...rows.map(r => [String(r.no), r.fullName, r.voluntary, r.assigned])]
     const csv = csvRows.map(row => row.map(cell => `"${cell.replace(/"/g, '""')}"`).join(',')).join('\r\n')
     const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `ВК_Додаток3_${academicYear}.csv`
-    a.click()
-    URL.revokeObjectURL(url)
+    downloadBlob(blob, `ВК_Додаток3_${academicYear}.csv`)
     toast.success('Файл завантажено')
   }
 
@@ -702,6 +697,7 @@ function Appendix3PrintViewInline({ data }: { data: Appendix3Data }) {
 import { useQuery } from '@tanstack/react-query'
 import { apiGet } from '@/lib/api/client'
 import { ENDPOINTS } from '@/lib/api/endpoints'
+import { downloadBlob } from '@/lib/download'
 import type { EnrollmentRowDto, StudentWithoutSelectionDto as SWS } from '../types'
 
 function useUnselectedStudentsV2(groupId: string, seasonId: string) {

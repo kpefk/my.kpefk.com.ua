@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { USER_ROLE_LABELS, type UserRole } from '@/lib/types/user-role.types'
+import { fromActiveFilterValue, toActiveFilterValue } from '@/lib/active-filter'
 
 import { DEFAULT_USER_FILTERS, type UserFilters } from '../types'
 
@@ -90,9 +91,9 @@ export function UsersFilters({ filters, onChange }: UsersFiltersProps) {
 
       <FilterField label="Статус акаунту">
         <Select
-          value={filters.isActive === null ? 'all' : filters.isActive ? 'active' : 'inactive'}
+          value={toActiveFilterValue(filters.isActive)}
           onValueChange={(v) =>
-            onChange({ ...filters, isActive: v === 'all' ? null : v === 'active' })
+            onChange({ ...filters, isActive: fromActiveFilterValue(v) })
           }
         >
           <SelectTrigger>

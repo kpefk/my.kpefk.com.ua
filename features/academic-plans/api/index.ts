@@ -5,7 +5,7 @@ import { toast } from 'sonner'
 
 import { apiDelete, apiGet, apiPatch, apiPost } from '@/lib/api/client'
 import { ENDPOINTS } from '@/lib/api/endpoints'
-import { ApiError } from '@/types/api'
+import { apiErrorMessage } from '@/types/api'
 
 import type {
   ComponentType,
@@ -123,7 +123,7 @@ export function useSyncStudyPrograms() {
       toast.success('Синхронізацію освітніх програм з ЄДЕБО завершено')
     },
     onError: (error: unknown) => {
-      const msg = error instanceof ApiError ? error.message : 'Помилка синхронізації'
+      const msg = apiErrorMessage(error, 'Помилка синхронізації')
       toast.error(msg)
     },
   })
@@ -159,7 +159,7 @@ export function useCreateCurriculum() {
       toast.success('Навчальний план створено')
     },
     onError: (error: unknown) => {
-      const msg = error instanceof ApiError ? error.message : 'Помилка створення'
+      const msg = apiErrorMessage(error, 'Помилка створення')
       toast.error(msg)
     },
   })
@@ -187,7 +187,7 @@ export function useCreateVersion() {
       toast.success('Версію навчального плану створено')
     },
     onError: (error: unknown) => {
-      const msg = error instanceof ApiError ? error.message : 'Помилка створення версії'
+      const msg = apiErrorMessage(error, 'Помилка створення версії')
       toast.error(msg)
     },
   })
@@ -204,7 +204,7 @@ export function usePublishVersion() {
       toast.success('Версію опубліковано')
     },
     onError: (error: unknown) => {
-      const msg = error instanceof ApiError ? error.message : 'Помилка публікації'
+      const msg = apiErrorMessage(error, 'Помилка публікації')
       toast.error(msg)
     },
   })
@@ -221,7 +221,7 @@ export function useDeprecateVersion() {
       toast.success('Версію позначено як застарілу')
     },
     onError: (error: unknown) => {
-      const msg = error instanceof ApiError ? error.message : 'Помилка операції'
+      const msg = apiErrorMessage(error, 'Помилка операції')
       toast.error(msg)
     },
   })
@@ -262,7 +262,7 @@ export function useDuplicateVersion() {
       toast.success('Версію продубльовано як новий чернетковий план')
     },
     onError: (error: unknown) => {
-      const msg = error instanceof ApiError ? error.message : 'Помилка дублювання'
+      const msg = apiErrorMessage(error, 'Помилка дублювання')
       toast.error(msg)
     },
   })
@@ -303,7 +303,7 @@ export function useCreateGroupAssignment() {
       toast.success('Групу прив\'язано до навчального плану')
     },
     onError: (error: unknown) => {
-      const msg = error instanceof ApiError ? error.message : 'Помилка прив\'язки'
+      const msg = apiErrorMessage(error, 'Помилка прив\'язки')
       toast.error(msg)
     },
   })
@@ -321,7 +321,7 @@ export function useCloseGroupAssignment() {
       toast.success('Призначення закрито')
     },
     onError: (error: unknown) => {
-      const msg = error instanceof ApiError ? error.message : 'Помилка закриття'
+      const msg = apiErrorMessage(error, 'Помилка закриття')
       toast.error(msg)
     },
   })
@@ -381,7 +381,7 @@ export function useInitializeWorkingCurriculumTerms() {
       toast.success('Розподіл годин ініціалізовано')
     },
     onError: (error: unknown) => {
-      const msg = error instanceof ApiError ? error.message : 'Помилка ініціалізації'
+      const msg = apiErrorMessage(error, 'Помилка ініціалізації')
       toast.error(msg)
     },
   })
@@ -397,7 +397,7 @@ export function useDeleteWorkingCurriculum() {
       toast.success('Робочий план видалено')
     },
     onError: (error: unknown) => {
-      const msg = error instanceof ApiError ? error.message : 'Помилка видалення'
+      const msg = apiErrorMessage(error, 'Помилка видалення')
       toast.error(msg)
     },
   })
@@ -418,7 +418,7 @@ export function useCreateWorkingCurriculum() {
       toast.success('Робочий навчальний план створено')
     },
     onError: (error: unknown) => {
-      const msg = error instanceof ApiError ? error.message : 'Помилка створення'
+      const msg = apiErrorMessage(error, 'Помилка створення')
       toast.error(msg)
     },
   })
@@ -473,7 +473,7 @@ export function useUpdateWorkingComponentTerm() {
       )
     },
     onError: (error: unknown) => {
-      const msg = error instanceof ApiError ? error.message : 'Помилка збереження розподілу'
+      const msg = apiErrorMessage(error, 'Помилка збереження розподілу')
       toast.error(msg)
     },
   })
@@ -598,7 +598,7 @@ export function useAssignTeacherToTerm() {
       )
     },
     onError: (error: unknown) => {
-      const msg = error instanceof ApiError ? error.message : 'Помилка призначення викладача'
+      const msg = apiErrorMessage(error, 'Помилка призначення викладача')
       toast.error(msg)
     },
   })
@@ -615,7 +615,7 @@ export function useApproveWorkingCurriculum() {
       toast.success('Робочий план затверджено')
     },
     onError: (error: unknown) => {
-      const msg = error instanceof ApiError ? error.message : 'Помилка затвердження'
+      const msg = apiErrorMessage(error, 'Помилка затвердження')
       toast.error(msg)
     },
   })
@@ -638,7 +638,7 @@ export function useCreateSection() {
       toast.success('Розділ додано')
     },
     onError: (error: unknown) => {
-      const msg = error instanceof ApiError ? error.message : 'Помилка додавання розділу'
+      const msg = apiErrorMessage(error, 'Помилка додавання розділу')
       toast.error(msg)
     },
   })
@@ -660,7 +660,7 @@ export function useUpdateSection() {
       toast.success('Розділ оновлено')
     },
     onError: (error: unknown) => {
-      const msg = error instanceof ApiError ? error.message : 'Помилка оновлення'
+      const msg = apiErrorMessage(error, 'Помилка оновлення')
       toast.error(msg)
     },
   })
@@ -676,7 +676,7 @@ export function useDeleteSection() {
       toast.success('Розділ видалено')
     },
     onError: (error: unknown) => {
-      const msg = error instanceof ApiError ? error.message : 'Помилка видалення'
+      const msg = apiErrorMessage(error, 'Помилка видалення')
       toast.error(msg)
     },
   })
@@ -698,7 +698,7 @@ export function useCreateElectiveBlock() {
       toast.success('Блок ВК додано')
     },
     onError: (error: unknown) => {
-      const msg = error instanceof ApiError ? error.message : 'Помилка додавання блоку ВК'
+      const msg = apiErrorMessage(error, 'Помилка додавання блоку ВК')
       toast.error(msg)
     },
   })
@@ -714,7 +714,7 @@ export function useUpdateElectiveBlock() {
       toast.success('Блок ВК оновлено')
     },
     onError: (error: unknown) => {
-      const msg = error instanceof ApiError ? error.message : 'Помилка оновлення блоку ВК'
+      const msg = apiErrorMessage(error, 'Помилка оновлення блоку ВК')
       toast.error(msg)
     },
   })
@@ -730,7 +730,7 @@ export function useDeleteElectiveBlock() {
       toast.success('Блок ВК видалено')
     },
     onError: (error: unknown) => {
-      const msg = error instanceof ApiError ? error.message : 'Помилка видалення блоку ВК'
+      const msg = apiErrorMessage(error, 'Помилка видалення блоку ВК')
       toast.error(msg)
     },
   })
@@ -765,7 +765,7 @@ export function useCreateComponent() {
       toast.success('Компонент додано')
     },
     onError: (error: unknown) => {
-      const msg = error instanceof ApiError ? error.message : 'Помилка додавання компонента'
+      const msg = apiErrorMessage(error, 'Помилка додавання компонента')
       toast.error(msg)
     },
   })
@@ -799,7 +799,7 @@ export function useUpdateComponent() {
       toast.success('Компонент оновлено')
     },
     onError: (error: unknown) => {
-      const msg = error instanceof ApiError ? error.message : 'Помилка оновлення'
+      const msg = apiErrorMessage(error, 'Помилка оновлення')
       toast.error(msg)
     },
   })
@@ -815,7 +815,7 @@ export function useDeleteComponent() {
       toast.success('Компонент видалено')
     },
     onError: (error: unknown) => {
-      const msg = error instanceof ApiError ? error.message : 'Помилка видалення'
+      const msg = apiErrorMessage(error, 'Помилка видалення')
       toast.error(msg)
     },
   })
@@ -845,7 +845,7 @@ export function useCreateComponentTerm() {
       toast.success('Семестр додано')
     },
     onError: (error: unknown) => {
-      const msg = error instanceof ApiError ? error.message : 'Помилка додавання'
+      const msg = apiErrorMessage(error, 'Помилка додавання')
       toast.error(msg)
     },
   })
@@ -874,7 +874,7 @@ export function useUpdateComponentTerm() {
       toast.success('Семестр оновлено')
     },
     onError: (error: unknown) => {
-      const msg = error instanceof ApiError ? error.message : 'Помилка оновлення'
+      const msg = apiErrorMessage(error, 'Помилка оновлення')
       toast.error(msg)
     },
   })
@@ -890,7 +890,7 @@ export function useDeleteComponentTerm() {
       toast.success('Семестр видалено')
     },
     onError: (error: unknown) => {
-      const msg = error instanceof ApiError ? error.message : 'Помилка видалення'
+      const msg = apiErrorMessage(error, 'Помилка видалення')
       toast.error(msg)
     },
   })
@@ -920,7 +920,7 @@ export function useCreateProjection() {
       toast.success('Компонент відображатиметься в обраному розділі')
     },
     onError: (error: unknown) => {
-      const msg = error instanceof ApiError ? error.message : 'Помилка додавання проекції'
+      const msg = apiErrorMessage(error, 'Помилка додавання проекції')
       toast.error(msg)
     },
   })
@@ -936,7 +936,7 @@ export function useDeleteProjection() {
       toast.success('Відображення компонента в розділі видалено')
     },
     onError: (error: unknown) => {
-      const msg = error instanceof ApiError ? error.message : 'Помилка видалення проекції'
+      const msg = apiErrorMessage(error, 'Помилка видалення проекції')
       toast.error(msg)
     },
   })

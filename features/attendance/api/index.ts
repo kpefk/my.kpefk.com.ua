@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
 import { apiDelete, apiGet, apiPatch, apiPost, apiPut } from '@/lib/api/client'
-import { ApiError } from '@/types/api'
+import { apiErrorMessage } from '@/types/api'
 import { ENDPOINTS } from '@/lib/api/endpoints'
 
 import type {
@@ -108,7 +108,7 @@ export function useOpenSession() {
       apiPost<LessonSessionDto>(ENDPOINTS.ATTENDANCE.SESSIONS, payload),
     onSuccess: (session) => cacheSession(queryClient, session),
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Не вдалося відкрити заняття'
+      const msg = apiErrorMessage(err, 'Не вдалося відкрити заняття')
       toast.error(msg)
     },
   })
@@ -124,7 +124,7 @@ export function useUpdateSession() {
       toast.success('Збережено')
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Не вдалося оновити заняття'
+      const msg = apiErrorMessage(err, 'Не вдалося оновити заняття')
       toast.error(msg)
     },
   })
@@ -146,7 +146,7 @@ export function useSaveRecords() {
       toast.success('Відвідуваність збережено')
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Не вдалося зберегти'
+      const msg = apiErrorMessage(err, 'Не вдалося зберегти')
       toast.error(msg)
     },
   })
@@ -162,7 +162,7 @@ export function useCarryOver() {
       toast.success('Відвідуваність перенесено')
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Не вдалося перенести'
+      const msg = apiErrorMessage(err, 'Не вдалося перенести')
       toast.error(msg)
     },
   })
@@ -261,7 +261,7 @@ export function useSaveGridCells() {
       toast.success('Журнал збережено')
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Не вдалося зберегти журнал'
+      const msg = apiErrorMessage(err, 'Не вдалося зберегти журнал')
       toast.error(msg)
     },
   })
@@ -271,10 +271,6 @@ export function useSaveGridCells() {
 
 function invalidateGrids(queryClient: ReturnType<typeof useQueryClient>) {
   queryClient.invalidateQueries({ queryKey: [...attendanceKeys.all, 'grid'] })
-}
-
-function apiErrorMessage(err: unknown, fallback: string): string {
-  return err instanceof ApiError ? err.message : fallback
 }
 
 export function useCreateJournalColumn() {

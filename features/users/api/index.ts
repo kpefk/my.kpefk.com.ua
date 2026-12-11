@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiGet, apiPatch } from '@/lib/api/client'
 import { ENDPOINTS } from '@/lib/api/endpoints'
 
-import type { ChangePasswordDto, ProfileDto, UpdateProfileDto } from '../types'
+import type { ProfileDto, UpdateProfileDto } from '../types'
 
 export const userKeys = {
   all: () => ['users'] as const,
@@ -36,12 +36,5 @@ export function useUpdateProfile() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: userKeys.profile() })
     },
-  })
-}
-
-export function useChangePassword() {
-  return useMutation({
-    mutationFn: (data: ChangePasswordDto) =>
-      apiPatch(ENDPOINTS.USERS.CHANGE_PASSWORD, data),
   })
 }

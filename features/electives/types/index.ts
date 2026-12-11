@@ -12,6 +12,11 @@ export const CONTROL_FORM_LABELS: Record<TermControlForm, string> = {
   GRADED_CREDIT: 'Диф. залік',
 }
 
+/** Підпис форми контролю або `null`, якщо її не задано. */
+export function controlFormLabel(cf: TermControlForm | null | undefined): string | null {
+  return cf ? CONTROL_FORM_LABELS[cf] : null
+}
+
 export interface CurriculumTermDto {
   id: string
   semesterNumber: number

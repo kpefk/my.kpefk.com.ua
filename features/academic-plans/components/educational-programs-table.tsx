@@ -1,8 +1,9 @@
 'use client'
 
-import { useState } from 'react'
-import { BookMarked, ChevronDown, ChevronUp } from 'lucide-react'
+import { BookMarked } from 'lucide-react'
 
+import { SortIcon } from '@/components/common/sort-icon'
+import { useTableSort } from '@/hooks/use-table-sort'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
@@ -22,15 +23,6 @@ import { type EducationalProgramDto } from '../types'
 type SortColumn = 'name' | 'specialty' | 'qualificationLevel'
 
 type SortState = TableSortState<SortColumn>
-
-function SortIcon({ column, sort }: { column: SortColumn; sort: SortState }) {
-  if (sort.column !== column) return null
-  return sort.direction === 'asc' ? (
-    <ChevronUp size={14} className="inline ml-1" />
-  ) : (
-    <ChevronDown size={14} className="inline ml-1" />
-  )
-}
 
 function sortPrograms(
   programs: EducationalProgramDto[],
@@ -75,15 +67,7 @@ export function EducationalProgramsTable({
   programs,
   isLoading,
 }: EducationalProgramsTableProps) {
-  const [sort, setSort] = useState<SortState>({ column: 'name', direction: 'asc' })
-
-  const handleSort = (column: SortColumn) => {
-    setSort((prev) =>
-      prev.column === column
-        ? { column, direction: prev.direction === 'asc' ? 'desc' : 'asc' }
-        : { column, direction: 'asc' },
-    )
-  }
+  const [sort, handleSort] = useTableSort<SortColumn>({ column: 'name', direction: 'asc' })
 
   const sorted = sortPrograms(programs, sort)
 
