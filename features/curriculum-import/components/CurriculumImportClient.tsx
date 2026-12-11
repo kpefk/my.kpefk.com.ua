@@ -31,6 +31,12 @@ import { cn } from '@/lib/utils'
 import { useEducationalPrograms } from '@/features/academic-plans/api'
 
 import { useCommitImport, usePreviewImport } from '../api'
+import {
+  computeOppVolume,
+  ElectiveBlockRules,
+  summarizeElectiveBlocks,
+  toBlockRules,
+} from './ElectiveBlockRules'
 import type {
   AdmissionBasisValue,
   EducationFormValue,
@@ -54,6 +60,8 @@ function formatSpecialtyCode(code: string): string {
 function controlLabel(c: ParsedComponent): string {
   const parts: string[] = []
   if (c.examSemesters.length) parts.push(`екз ${c.examSemesters.join(',')}`)
+  if (c.gradedCreditSemesters?.length)
+    parts.push(`диф ${c.gradedCreditSemesters.join(',')}`)
   if (c.creditSemesters.length) parts.push(`зал ${c.creditSemesters.join(',')}`)
   if (c.courseWorkSemesters.length) parts.push(`КР ${c.courseWorkSemesters.join(',')}`)
   return parts.join(' · ')
@@ -94,6 +102,18 @@ export function CurriculumImportClient() {
   const [admissionBasis, setAdmissionBasis] = useState<AdmissionBasisValue>('AFTER_9TH_GRADE')
   const [entryYear, setEntryYear] = useState('')
   const [studyDurationMonths, setStudyDurationMonths] = useState('46')
+
+  // ── Обсяг ОПП і правила вибору у вибіркових блоках ──
+  const [blockRules, setBlockRules] = useState<Record<string, number>>({})
+  const [declaredVolume, setDeclaredVolume] = useState('')
+  const electiveBlocks = useMemo(
+    () => (parsed ? summarizeElectiveBlocks(parsed) : []),
+    [parsed],
+  )
+  const computedVolume = useMemo(
+    () => (parsed ? computeOppVolume(parsed, electiveBlocks, blockRules) : 0),
+    [parsed, electiveBlocks, blockRules],
+  )
 
   const stats = useMemo(() => {
     if (!parsed) return null
@@ -137,7 +157,8 @@ export function CurriculumImportClient() {
         admissionBasis,
         entryYear: Number(entryYear),
         studyDurationMonths: Number(studyDurationMonths),
-        parsed,
+        declaredTotalEcts: declaredVolume ? Number(declaredVolume) : undefined,
+        parsed: { ...parsed, electiveBlocks: toBlockRules(electiveBlocks, blockRules) },
       })
       router.push(
         `/academic-plans/${result.curriculumId}/versions/${result.versionId}/structure`,
@@ -150,6 +171,8 @@ export function CurriculumImportClient() {
   function reset() {
     setParsed(null)
     setFileName(null)
+    setBlockRules({})
+    setDeclaredVolume('')
     if (fileInputRef.current) fileInputRef.current.value = ''
   }
 
@@ -341,6 +364,17 @@ export function CurriculumImportClient() {
           )
         })}
       </div>
+
+      <ElectiveBlockRules
+        blocks={electiveBlocks}
+        rules={blockRules}
+        onRuleChange={(groupCode, value) =>
+          setBlockRules((prev) => ({ ...prev, [groupCode]: value }))
+        }
+        computedVolume={computedVolume}
+        declaredVolume={declaredVolume}
+        onDeclaredVolumeChange={setDeclaredVolume}
+      />
 
       {/* Форма метаданих + запис */}
       <Card className="p-6 space-y-4">

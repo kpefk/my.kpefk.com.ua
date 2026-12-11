@@ -25,6 +25,8 @@ export interface ParsedComponent {
   electiveGroupCode: string | null
   examSemesters: number[]
   creditSemesters: number[]
+  /** Семестри з диф. заліком; немає у відповідях старих версій парсера. */
+  gradedCreditSemesters?: number[]
   courseWorkSemesters: number[]
   rawExam: string | null
   totalHours: number | null
@@ -74,7 +76,16 @@ export interface ParsedCurriculum {
   semesters: ParsedSemester[]
   sections: ParsedSection[]
   timeBudget: ParsedTimeBudgetRow[]
+  /** Правила вибору вибіркових блоків; блок без правила — «обрати 1». */
+  electiveBlocks?: ParsedElectiveBlockRule[]
   warnings: string[]
+}
+
+/** Скільки дисциплін здобувач обирає у вибірковому блоці (ВКn). */
+export interface ParsedElectiveBlockRule {
+  groupCode: string
+  minSelections: number
+  maxSelections: number
 }
 
 export type EducationFormValue = 'FULL_TIME' | 'PART_TIME' | 'DUAL'
@@ -86,6 +97,8 @@ export interface ImportCommitPayload {
   admissionBasis: AdmissionBasisValue
   entryYear: number
   studyDurationMonths: number
+  /** Обсяг ОПП з тексту програми; якщо не задано — бекенд обчислює сам. */
+  declaredTotalEcts?: number
   parsed: ParsedCurriculum
 }
 
