@@ -1,5 +1,9 @@
 // ─── Diploma DTOs (mirror backend src/diploma) ────────────────────────────────
 
+import type { TermControlForm } from '@/types/academic'
+
+export type { TermControlForm }
+
 export type DiplomaVariant = 'EXAM' | 'EDKI' | 'DIPLOMA_WORK' | 'DIPLOMA_PROJECT'
 export type DiplomaComponentType =
   | 'REGULAR'
@@ -10,22 +14,19 @@ export type DiplomaComponentType =
 export type DiplomaGrade = 'EXCELLENT' | 'GOOD' | 'SATISFACTORY' | 'PASSED'
 export type DiplomaStatus = 'DRAFT' | 'READY'
 
-/** Форма контролю → визначає шкалу оцінювання у зведеній відомості. */
-export type DiplomaControlForm = 'EXAM' | 'CREDIT' | 'GRADED_CREDIT'
-
-export const CONTROL_FORM_LABELS: Record<DiplomaControlForm, string> = {
+export const CONTROL_FORM_LABELS: Record<TermControlForm, string> = {
   EXAM: 'Екзамен',
   GRADED_CREDIT: 'Диф. залік',
   CREDIT: 'Залік',
 }
 
 /** CREDIT → шкала «зараховано/не зараховано»; решта (включно з null) → диференційована. */
-export function isCreditScale(cf: DiplomaControlForm | null | undefined): boolean {
+export function isCreditScale(cf: TermControlForm | null | undefined): boolean {
   return cf === 'CREDIT'
 }
 
 /** Допустимі оцінки для шкали ОК (порожнє = не атестовано). */
-export function allowedGrades(cf: DiplomaControlForm | null | undefined): DiplomaGrade[] {
+export function allowedGrades(cf: TermControlForm | null | undefined): DiplomaGrade[] {
   return isCreditScale(cf) ? ['PASSED'] : ['EXCELLENT', 'GOOD', 'SATISFACTORY']
 }
 
@@ -60,7 +61,7 @@ export interface TemplateComponent {
   nameEn: string | null
   ects: number | null
   type: DiplomaComponentType
-  controlForm: DiplomaControlForm | null
+  controlForm: TermControlForm | null
   orderIndex: number
 }
 
@@ -144,7 +145,7 @@ export interface GradeSheetColumn {
   nameEn: string | null
   ects: number | null
   type: DiplomaComponentType
-  controlForm: DiplomaControlForm | null
+  controlForm: TermControlForm | null
 }
 
 export interface GradeSheetRow {

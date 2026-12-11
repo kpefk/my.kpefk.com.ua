@@ -13,17 +13,15 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import type { SortState as TableSortState } from '@/types/table'
 
 import { type EducationalProgramDto } from '../types'
 
 // ─── Sort ─────────────────────────────────────────────────────────────────────
 
-type SortColumn = 'name' | 'specialty' | 'qualificationLevel' | null
+type SortColumn = 'name' | 'specialty' | 'qualificationLevel'
 
-interface SortState {
-  column: SortColumn
-  direction: 'asc' | 'desc'
-}
+type SortState = TableSortState<SortColumn>
 
 function SortIcon({ column, sort }: { column: SortColumn; sort: SortState }) {
   if (sort.column !== column) return null

@@ -1,5 +1,3 @@
-export type UserRole = "student" | "teacher" | "admin";
-
 export type ClassType = "lecture" | "practice" | "lab" | "seminar";
 
 export type AnnouncementCategory =
@@ -7,16 +5,6 @@ export type AnnouncementCategory =
   | "general"
   | "event"
   | "important";
-
-export interface User {
-  id: string;
-  name: string;
-  email: string;
-  role: UserRole;
-  group?: string;
-  department?: string;
-  avatarUrl: string | null;
-}
 
 export interface ScheduleEvent {
   id: string;

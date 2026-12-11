@@ -88,6 +88,7 @@ import {
   type PlacementOptionDto,
   type PracticePeriodDto,
   type ScheduleDto,
+  type CrossScheduleEntryDto,
   type ScheduleEntryDto,
   type ScheduleProgressDto,
 } from '../types'
@@ -1432,10 +1433,7 @@ function WarningBanner({ text }: { text: string }) {
 // ─── All Groups View ──────────────────────────────────────────────────────────
 
 /** Заняття зведеної сітки: DTO + прив'язка до групи. */
-interface FlatEntry extends ScheduleEntryDto {
-  groupId: string
-  groupName: string
-}
+type FlatEntry = CrossScheduleEntryDto
 
 function AllGroupsView({
   groups,

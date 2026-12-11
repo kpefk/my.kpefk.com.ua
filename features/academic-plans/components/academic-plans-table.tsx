@@ -14,6 +14,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
+import type { SortState as TableSortState } from '@/types/table'
 
 import {
   ADMISSION_BASIS_LABELS,
@@ -24,10 +25,7 @@ import {
   type CurriculumListItemDto,
 } from '../types'
 
-interface SortState {
-  column: 'specialty' | 'program' | 'year' | null
-  direction: 'asc' | 'desc'
-}
+type SortState = TableSortState<'specialty' | 'program' | 'year'>
 
 function SortIcon({ column, sort }: { column: SortState['column']; sort: SortState }) {
   const cls = 'ml-1 inline shrink-0 align-[-3px]'

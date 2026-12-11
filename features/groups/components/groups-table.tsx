@@ -14,14 +14,12 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { compareGroups } from '@/lib/group-order'
+import type { SortState as TableSortState } from '@/types/table'
 
 import { getGroupCuratorName, isGroupArchived, type GroupDto } from '../types'
 import { GroupSyncButton } from './sync-button'
 
-interface SortState {
-  column: 'name' | 'course' | null
-  direction: 'asc' | 'desc'
-}
+type SortState = TableSortState<'name' | 'course'>
 
 interface GroupsTableProps {
   groups: GroupDto[]

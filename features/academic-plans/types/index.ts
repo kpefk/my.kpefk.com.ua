@@ -1,5 +1,9 @@
 // ─── Enums ────────────────────────────────────────────────────────────────────
 
+import type { PracticeType, TermControlForm } from '@/types/academic'
+
+export type { PracticeType, TermControlForm }
+
 export type EducationForm =
   | 'FULL_TIME'
   | 'PART_TIME'
@@ -44,10 +48,7 @@ export type CurriculumComponentKind =
   | 'ATTESTATION'
   | 'ELECTIVE_GROUP'
 
-export type TermControlForm = 'EXAM' | 'CREDIT' | 'GRADED_CREDIT'
-
 export type ExamFormat = 'ORAL' | 'WRITTEN'
-export type PracticeType = 'EDUCATIONAL' | 'TECHNOLOGICAL' | 'PRE_GRADUATION'
 export type CalendarWeekType =
   | 'INSTRUCTION'
   | 'EXAM_SESSION'

@@ -13,13 +13,11 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import type { SortState as TableSortState } from '@/types/table'
 
 import { formatStage, getFullName, type TeacherDto } from '../types'
 
-interface SortState {
-  column: 'name' | 'chair' | 'isActive' | null
-  direction: 'asc' | 'desc'
-}
+type SortState = TableSortState<'name' | 'chair' | 'isActive'>
 
 interface TeachersTableProps {
   teachers: TeacherDto[]

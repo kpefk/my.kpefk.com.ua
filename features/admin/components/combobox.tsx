@@ -3,26 +3,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, ChevronsUpDown, Loader2, X } from 'lucide-react'
 
+import type { ComboboxOption, ComboboxProps } from '@/components/ui/combobox'
 import { cn } from '@/lib/utils'
 
 import type { UnlinkedStudentDto, UnlinkedTeacherDto } from '../types'
-
-export interface ComboboxOption {
-  id: string
-  label: string
-  sublabel?: string
-}
-
-interface ComboboxProps {
-  options: ComboboxOption[]
-  value: string
-  onChange: (id: string) => void
-  placeholder?: string
-  emptyText?: string
-  loading?: boolean
-  required?: boolean
-  clearable?: boolean
-}
 
 /** Пошуковий випадний список (використовується при створенні акаунту та прив'язці викладача). */
 export function Combobox({

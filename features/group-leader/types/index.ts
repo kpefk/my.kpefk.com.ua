@@ -1,4 +1,7 @@
+import type { AttendanceStatus } from '@/features/attendance/types'
 import type { LessonType } from '@/features/schedule/types'
+
+export type { AttendanceStatus }
 
 export interface ParentInfoDto {
   id: string
@@ -59,8 +62,6 @@ export interface GroupAttendanceDto {
   /** Ключ — YYYY-MM. */
   months: (AttendanceCounts & { month: string })[]
 }
-
-export type AttendanceStatus = 'PRESENT' | 'LATE' | 'ABSENT'
 
 export interface StudentAttendanceMissDto {
   date: string

@@ -13,14 +13,12 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import type { SortState as TableSortState } from '@/types/table'
 
 import type { AdmissionApplicationRowDto } from '../types'
 
 type SortColumn = 'personalCode' | 'fio' | 'speciality' | 'status' | 'konkurs' | 'priority'
-interface SortState {
-  column: SortColumn | null
-  direction: 'asc' | 'desc'
-}
+type SortState = TableSortState<SortColumn>
 
 interface ApplicationsTableProps {
   applications: AdmissionApplicationRowDto[]

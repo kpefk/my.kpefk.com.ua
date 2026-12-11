@@ -16,7 +16,7 @@ import {
   type JournalGridFinalsDto,
   type JournalGridSheetDto,
   type JournalGridStudentFinalDto,
-  type JournalNationalGrade,
+  type NationalGrade,
   SHEET_KIND_LABEL,
   SHEET_KIND_SHORT,
 } from '../types'
@@ -148,7 +148,7 @@ export function ResultEntryMark({
 }: {
   value: EntryValue | null
   passMark: number
-  suggestion: { finalGrade: number | null; nationalGrade: JournalNationalGrade | null } | null
+  suggestion: { finalGrade: number | null; nationalGrade: NationalGrade | null } | null
 }) {
   const mark = resultMark(value)
   if (mark !== '') {

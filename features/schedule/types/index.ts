@@ -1,5 +1,14 @@
 // ─── Schedule DTOs (mirror of backend src/schedule/dto/schedule.dto.ts) ───────
 
+import {
+  CLASSROOM_TYPE_LABELS,
+  type ClassroomType,
+  type PracticeType,
+} from '@/types/academic'
+
+export { CLASSROOM_TYPE_LABELS }
+export type { ClassroomType, PracticeType }
+
 export type WeekParity = 'ODD' | 'EVEN' | 'EVERY'
 export type ScheduleStatus = 'DRAFT' | 'PUBLISHED'
 export type LessonType =
@@ -9,14 +18,6 @@ export type LessonType =
   | 'SEMINAR'
   | 'CONSULTATION'
   | 'SPRS'
-
-export type ClassroomType =
-  | 'LECTURE'
-  | 'PRACTICE'
-  | 'LAB'
-  | 'COMPUTER'
-  | 'SPORTS'
-  | 'OTHER'
 
 export type SubstitutionType =
   | 'CANCELLED'
@@ -535,15 +536,6 @@ export const WEEK_PARITY_LABELS: Record<WeekParity, string> = {
   EVEN: 'Знаменник (парний)',
 }
 
-export const CLASSROOM_TYPE_LABELS: Record<ClassroomType, string> = {
-  LECTURE: 'Лекційна',
-  PRACTICE: 'Практична',
-  LAB: 'Лабораторна',
-  COMPUTER: "Комп'ютерний клас",
-  SPORTS: 'Спортивна зала',
-  OTHER: 'Універсальна',
-}
-
 export const SUBSTITUTION_TYPE_LABELS: Record<SubstitutionType, string> = {
   CANCELLED: 'Скасовано',
   TEACHER_CHANGE: 'Заміна викладача',
@@ -594,8 +586,6 @@ export function isVisibleOnParity(
 
 /** Як практика співвідноситься з парами групи (наказ МОН № 510, п. 2.3). */
 export type PracticeScheduleMode = 'FULL_TIME' | 'WEEKDAYS' | 'PARTIAL_DAY'
-
-export type PracticeType = 'EDUCATIONAL' | 'TECHNOLOGICAL' | 'PRE_GRADUATION'
 
 export const PRACTICE_MODE_LABELS: Record<PracticeScheduleMode, string> = {
   FULL_TIME: 'Суцільно',

@@ -16,13 +16,11 @@ import {
 
 import { USER_ROLE_LABELS } from '@/lib/types/user-role.types'
 import { cn } from '@/lib/utils'
+import type { SortState as TableSortState } from '@/types/table'
 
 import { getUserDisplayName, type AdminUserDto } from '../types'
 
-interface SortState {
-  column: 'email' | 'role' | 'isActive' | 'createdAt' | null
-  direction: 'asc' | 'desc'
-}
+type SortState = TableSortState<'email' | 'role' | 'isActive' | 'createdAt'>
 
 interface UsersTableProps {
   users: AdminUserDto[]

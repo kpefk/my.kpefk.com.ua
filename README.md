@@ -192,6 +192,11 @@ lib/
 
 store/
 └── auth.store.ts           # Zustand store автентифікації (user → sessionStorage)
+
+types/
+├── api.ts                  # ApiError, PaginatedResponse, SortOrder
+├── academic.ts             # Спільні енуми бекенду (NationalGrade, GradeScale, TermControlForm, PracticeType, RecognitionStatus, ClassroomType) + підписи
+└── table.ts                # SortState<TColumn> — стан сортування таблиць
 ```
 
 ---
@@ -336,7 +341,7 @@ bun run typecheck
 - **ENDPOINTS для всіх шляхів.** Нові ендпоінти додавати до `lib/api/endpoints.ts`.
 - **Колокація функціональності.** API-хуки, компоненти та типи функціональності знаходяться в `features/{feature}/`. Спільні UI-примітиви — в `components/ui/`.
 - **Не дублювати `components/ui/` примітиви.** Використовувати наявні shadcn-компоненти.
-- **Типи фронтенду повинні відповідати DTO бекенду.**
+- **Типи фронтенду повинні відповідати DTO бекенду.** Енум, який повертають кілька модулів бекенду, описується один раз у `types/academic.ts`, а фічі реекспортують його зі свого `types/index.ts` — без локальних копій.
 - **Не перетворювати серверні компоненти на клієнтські** без необхідності. `page.tsx` — без `'use client'`; інтерактив — у `features/{feature}/components/{Feature}Client.tsx`.
 - **`metadata.title` — коротка назва без `| MyKPEFK`**: суфікс додає шаблон кореневого `layout.tsx`.
 - **Серверний `fetch()` — лише через `serverGet()`** і лише для анонімних публічних сторінок.

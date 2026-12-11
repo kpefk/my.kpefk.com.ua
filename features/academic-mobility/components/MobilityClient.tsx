@@ -25,7 +25,7 @@ import {
 import {
   type AcademicMobilityDto,
   MOBILITY_DIRECTION_LABELS,
-  MOBILITY_STATUS_LABELS,
+  RECOGNITION_STATUS_LABELS,
 } from '../types'
 
 import { MobilityDialog } from './mobility-dialog'
@@ -159,7 +159,7 @@ function MobilityRow({
       </TableCell>
       <TableCell className="text-center tabular-nums">{row.items.length}</TableCell>
       <TableCell className="text-center">
-        <Badge variant={isDraft ? 'outline' : 'default'}>{MOBILITY_STATUS_LABELS[row.status]}</Badge>
+        <Badge variant={isDraft ? 'outline' : 'default'}>{RECOGNITION_STATUS_LABELS[row.status]}</Badge>
       </TableCell>
       <TableCell>
         <div className="flex items-center justify-end gap-0.5">

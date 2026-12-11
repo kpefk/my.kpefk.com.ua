@@ -1,24 +1,12 @@
+import { CLASSROOM_TYPE_LABELS, type ClassroomType } from '@/types/academic'
+
+export { CLASSROOM_TYPE_LABELS }
+export type { ClassroomType }
+
 export interface ClassroomPhoto {
   url: string
   googleFileId: string
   order: number
-}
-
-export type ClassroomType =
-  | 'LECTURE'
-  | 'PRACTICE'
-  | 'LAB'
-  | 'COMPUTER'
-  | 'SPORTS'
-  | 'OTHER'
-
-export const CLASSROOM_TYPE_LABELS: Record<ClassroomType, string> = {
-  LECTURE: 'Лекційна',
-  PRACTICE: 'Практична',
-  LAB: 'Лабораторна',
-  COMPUTER: "Комп'ютерний клас",
-  SPORTS: 'Спортивна зала',
-  OTHER: 'Універсальна',
 }
 
 export interface ClassroomTeacher {
