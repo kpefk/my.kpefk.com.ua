@@ -25,15 +25,15 @@ export function GroupSyncButton() {
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
-        <Button variant="outline" disabled={sync.isPending} className="gap-2 shrink-0">
+        <Button size="sm" variant="outline" disabled={sync.isPending} className="shrink-0">
           {sync.isPending ? (
             <>
-              <Loader2 size={16} className="animate-spin" />
-              Синхронізація...
+              <Loader2 size={16} strokeWidth={1.5} className="animate-spin" />
+              Синхронізація
             </>
           ) : (
             <>
-              <RefreshCw size={16} />
+              <RefreshCw size={16} strokeWidth={1.5} />
               Синхронізувати з ЄДЕБО
             </>
           )}

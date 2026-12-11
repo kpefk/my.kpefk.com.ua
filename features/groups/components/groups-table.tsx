@@ -1,9 +1,10 @@
 'use client'
 
 import { useState } from 'react'
-import { ChevronDown, ChevronUp, Users } from 'lucide-react'
+import { ChevronDown, ChevronUp, ChevronsUpDown } from 'lucide-react'
 
-import { Badge } from '@/components/ui/badge'
+import { EmptyState } from '@/components/common/empty-state'
+import { StatusMark } from '@/components/common/status-mark'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
   Table,
@@ -14,6 +15,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { compareGroups } from '@/lib/group-order'
+import { cn } from '@/lib/utils'
 
 import { getGroupCuratorName, isGroupArchived, type GroupDto } from '../types'
 import { GroupSyncButton } from './sync-button'
@@ -31,12 +33,20 @@ interface GroupsTableProps {
 }
 
 function SortIcon({ column, sort }: { column: SortState['column']; sort: SortState }) {
-  if (sort.column !== column) return null
+  const cls = 'ml-1 inline shrink-0 align-[-3px]'
+  if (sort.column !== column) {
+    return <ChevronsUpDown size={14} strokeWidth={1.5} className={cn(cls, 'text-muted-foreground/60')} />
+  }
   return sort.direction === 'asc' ? (
-    <ChevronUp size={14} className="inline ml-1" />
+    <ChevronUp size={14} strokeWidth={1.5} className={cls} />
   ) : (
-    <ChevronDown size={14} className="inline ml-1" />
+    <ChevronDown size={14} strokeWidth={1.5} className={cls} />
   )
+}
+
+function ariaSort(column: SortState['column'], sort: SortState) {
+  if (sort.column !== column) return 'none' as const
+  return sort.direction === 'asc' ? ('ascending' as const) : ('descending' as const)
 }
 
 function sortGroups(groups: GroupDto[], sort: SortState): GroupDto[] {
@@ -79,71 +89,59 @@ export function GroupsTable({
           <TableRow className="bg-muted/40 hover:bg-muted/40">
             <TableHead
               className="cursor-pointer select-none whitespace-nowrap"
+              aria-sort={ariaSort('name', sort)}
               onClick={() => handleSort('name')}
             >
               Група <SortIcon column="name" sort={sort} />
             </TableHead>
             <TableHead
-              className="cursor-pointer select-none whitespace-nowrap hidden sm:table-cell"
+              className="hidden cursor-pointer select-none whitespace-nowrap text-right sm:table-cell"
+              aria-sort={ariaSort('course', sort)}
               onClick={() => handleSort('course')}
             >
               Курс <SortIcon column="course" sort={sort} />
             </TableHead>
             <TableHead className="hidden md:table-cell">Спеціальність</TableHead>
             <TableHead className="hidden lg:table-cell">Форма</TableHead>
-            <TableHead className="text-center hidden sm:table-cell">Студентів</TableHead>
+            <TableHead className="hidden whitespace-nowrap text-right sm:table-cell">Студентів</TableHead>
             <TableHead className="hidden md:table-cell">Куратор</TableHead>
           </TableRow>
         </TableHeader>
 
         <TableBody>
-          {/* Loading skeleton */}
           {isLoading &&
             Array.from({ length: SKELETON_ROWS }).map((_, i) => (
               <TableRow key={i}>
                 <TableCell><Skeleton className="h-4 w-20" /></TableCell>
-                <TableCell className="hidden sm:table-cell"><Skeleton className="h-4 w-8" /></TableCell>
+                <TableCell className="hidden sm:table-cell"><Skeleton className="ml-auto h-4 w-6" /></TableCell>
                 <TableCell className="hidden md:table-cell"><Skeleton className="h-4 w-40" /></TableCell>
-                <TableCell className="hidden lg:table-cell"><Skeleton className="h-5 w-16 rounded-full" /></TableCell>
-                <TableCell className="hidden sm:table-cell"><Skeleton className="h-4 w-8 mx-auto" /></TableCell>
+                <TableCell className="hidden lg:table-cell"><Skeleton className="h-4 w-16" /></TableCell>
+                <TableCell className="hidden sm:table-cell"><Skeleton className="ml-auto h-4 w-8" /></TableCell>
                 <TableCell className="hidden md:table-cell"><Skeleton className="h-4 w-32" /></TableCell>
               </TableRow>
             ))}
 
-          {/* Empty — no groups at all */}
           {!isLoading && totalCount === 0 && (
             <TableRow>
               <TableCell colSpan={6}>
-                <div className="flex flex-col items-center justify-center py-16 gap-4 text-center">
-                  <Users size={48} className="text-muted-foreground/40" />
-                  <div>
-                    <p className="font-semibold text-foreground">Групи відсутні</p>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      Запустіть синхронізацію з ЄДЕБО, щоб завантажити групи
-                    </p>
-                  </div>
-                  <GroupSyncButton />
-                </div>
+                <EmptyState
+                  title="Груп ще немає"
+                  text="Групи з'являться після синхронізації з ЄДЕБО"
+                  action={<GroupSyncButton />}
+                />
               </TableCell>
             </TableRow>
           )}
 
-          {/* Empty — filtered */}
           {!isLoading && totalCount > 0 && sorted.length === 0 && (
             <TableRow>
               <TableCell colSpan={6}>
-                <div className="flex flex-col items-center justify-center py-16 gap-3 text-center">
-                  <Users size={48} className="text-muted-foreground/40" />
-                  <p className="font-semibold text-foreground">Групи не знайдено</p>
-                  <p className="text-sm text-muted-foreground">
-                    Спробуйте змінити параметри фільтрації
-                  </p>
-                </div>
+                <EmptyState title="Груп не знайдено" text="Спробуйте змінити фільтри" />
               </TableCell>
             </TableRow>
           )}
 
-          {/* Data rows */}
+
           {!isLoading &&
             sorted.map((group) => (
               <TableRow
@@ -151,36 +149,28 @@ export function GroupsTable({
                 className="cursor-pointer hover:bg-muted/50 transition-colors"
                 onClick={() => onRowClick(group)}
               >
-                <TableCell className="font-medium">
-                  <span className="inline-flex items-center gap-2">
-                    {group.name}
+                <TableCell>
+                  <span className="inline-flex items-baseline gap-2 whitespace-nowrap">
+                    <span className="font-medium">{group.name}</span>
                     {isGroupArchived(group) && (
-                      <Badge variant="secondary" className="whitespace-nowrap font-normal">
-                        Архів
-                      </Badge>
+                      <span className="text-xs text-muted-foreground">архів</span>
                     )}
                   </span>
                 </TableCell>
 
-                <TableCell className="hidden sm:table-cell text-muted-foreground text-sm">
+                <TableCell className="hidden text-right text-sm tabular-nums text-muted-foreground sm:table-cell">
                   {group.course ?? '—'}
                 </TableCell>
 
-                <TableCell className="hidden md:table-cell text-muted-foreground text-sm max-w-[200px]">
-                  <span className="truncate block">{group.fullSpecialityName ?? '—'}</span>
+                <TableCell className="hidden md:table-cell max-w-64 text-sm text-muted-foreground">
+                  <span className="block truncate" title={group.fullSpecialityName ?? undefined}>{group.fullSpecialityName ?? '—'}</span>
                 </TableCell>
 
-                <TableCell className="hidden lg:table-cell">
-                  {group.educationFormName ? (
-                    <Badge variant="outline" className="whitespace-nowrap font-normal">
-                      {group.educationFormName}
-                    </Badge>
-                  ) : (
-                    <span className="text-muted-foreground text-sm">—</span>
-                  )}
+                <TableCell className="hidden whitespace-nowrap text-sm text-muted-foreground lg:table-cell">
+                  {group.educationFormName ?? '—'}
                 </TableCell>
 
-                <TableCell className="text-center hidden sm:table-cell text-sm text-muted-foreground">
+                <TableCell className="hidden text-right text-sm tabular-nums sm:table-cell">
                   {group.studentsCount ?? '—'}
                 </TableCell>
 
@@ -188,7 +178,7 @@ export function GroupsTable({
                   {group.curator ? (
                     <span className="text-sm">{getGroupCuratorName(group.curator)}</span>
                   ) : (
-                    <span className="text-sm text-muted-foreground italic">Не призначено</span>
+                    <StatusMark tone="hollow">Не призначено</StatusMark>
                   )}
                 </TableCell>
               </TableRow>

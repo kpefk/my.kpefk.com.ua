@@ -18,7 +18,7 @@ import { DEFAULT_GROUP_FILTERS, type GroupFilters } from '../types'
 const COURSE_OPTIONS = [1, 2, 3, 4, 5, 6]
 
 const CURATOR_OPTIONS = [
-  { value: 'all', label: 'Всі групи' },
+  { value: 'all', label: 'Усі куратори' },
   { value: 'with', label: 'З куратором' },
   { value: 'without', label: 'Без куратора' },
 ] as const
@@ -38,7 +38,7 @@ function filterToCuratorValue(value: boolean | null): string {
 const ARCHIVED_OPTIONS = [
   { value: 'active', label: 'Активні' },
   { value: 'archived', label: 'Архів' },
-  { value: 'all', label: 'Активні + архів' },
+  { value: 'all', label: 'Активні й архів' },
 ] as const
 
 function archivedValueToFilter(value: string): boolean | null {
@@ -93,26 +93,25 @@ export function GroupsFilters({ filters, onChange, faculties, educationForms }: 
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      {/* Search */}
-      <div className="relative flex-1 min-w-[220px]">
+      <div className="relative w-full sm:w-64">
         <Search
-          size={15}
-          className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
+          size={16}
+          strokeWidth={1.5}
+          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
         />
         <Input
           value={searchValue}
           onChange={(e) => setSearchValue(e.target.value)}
-          placeholder="Пошук за назвою групи або спеціальністю..."
+          placeholder="Група або спеціальність"
           className="pl-9 bg-background"
         />
       </div>
 
-      {/* Course */}
       <Select
         value={filters.course !== null ? String(filters.course) : 'all'}
         onValueChange={(v) => onChange({ ...filters, course: v === 'all' ? null : Number(v) })}
       >
-        <SelectTrigger className="w-[140px] bg-background">
+        <SelectTrigger className="w-36 bg-background">
           <SelectValue placeholder="Всі курси" />
         </SelectTrigger>
         <SelectContent>
@@ -125,13 +124,12 @@ export function GroupsFilters({ filters, onChange, faculties, educationForms }: 
         </SelectContent>
       </Select>
 
-      {/* Faculty */}
       {faculties.length > 0 && (
         <Select
           value={filters.facultyName ?? 'all'}
           onValueChange={(v) => onChange({ ...filters, facultyName: v === 'all' ? null : v })}
         >
-          <SelectTrigger className="w-[200px] bg-background">
+          <SelectTrigger className="w-44 bg-background">
             <SelectValue placeholder="Всі відділення" />
           </SelectTrigger>
           <SelectContent>
@@ -145,7 +143,6 @@ export function GroupsFilters({ filters, onChange, faculties, educationForms }: 
         </Select>
       )}
 
-      {/* Education form */}
       {educationForms.length > 0 && (
         <Select
           value={filters.educationFormName ?? 'all'}
@@ -153,7 +150,7 @@ export function GroupsFilters({ filters, onChange, faculties, educationForms }: 
             onChange({ ...filters, educationFormName: v === 'all' ? null : v })
           }
         >
-          <SelectTrigger className="w-[160px] bg-background">
+          <SelectTrigger className="w-40 bg-background">
             <SelectValue placeholder="Всі форми" />
           </SelectTrigger>
           <SelectContent>
@@ -167,13 +164,12 @@ export function GroupsFilters({ filters, onChange, faculties, educationForms }: 
         </Select>
       )}
 
-      {/* Curator */}
       <Select
         value={filterToCuratorValue(filters.hasCurator)}
         onValueChange={(v) => onChange({ ...filters, hasCurator: curatorValueToFilter(v) })}
       >
-        <SelectTrigger className="w-[160px] bg-background">
-          <SelectValue placeholder="Всі групи" />
+        <SelectTrigger className="w-36 bg-background">
+          <SelectValue placeholder="Усі куратори" />
         </SelectTrigger>
         <SelectContent>
           {CURATOR_OPTIONS.map((opt) => (
@@ -184,12 +180,11 @@ export function GroupsFilters({ filters, onChange, faculties, educationForms }: 
         </SelectContent>
       </Select>
 
-      {/* Archived */}
       <Select
         value={filterToArchivedValue(filters.archived)}
         onValueChange={(v) => onChange({ ...filters, archived: archivedValueToFilter(v) })}
       >
-        <SelectTrigger className="w-[160px] bg-background">
+        <SelectTrigger className="w-36 bg-background">
           <SelectValue placeholder="Активні" />
         </SelectTrigger>
         <SelectContent>
@@ -201,15 +196,14 @@ export function GroupsFilters({ filters, onChange, faculties, educationForms }: 
         </SelectContent>
       </Select>
 
-      {/* Reset */}
       {!isDefault(filters, searchValue) && (
         <Button
           variant="ghost"
           size="sm"
           onClick={handleReset}
-          className="gap-1.5 text-muted-foreground"
+          className="text-muted-foreground"
         >
-          <X size={14} />
+          <X size={16} strokeWidth={1.5} />
           Скинути
         </Button>
       )}

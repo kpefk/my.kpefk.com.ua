@@ -70,7 +70,7 @@ export function AssignCuratorDialog({ group, open, onClose, teachers }: AssignCu
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="sm:max-w-[480px] flex flex-col gap-0 p-0 overflow-hidden">
+      <DialogContent className="flex flex-col gap-0 overflow-hidden p-0 sm:max-w-md">
         <DialogHeader className="px-6 pt-6 pb-4 border-b border-border">
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription className="mt-1">
@@ -81,8 +81,7 @@ export function AssignCuratorDialog({ group, open, onClose, teachers }: AssignCu
           </DialogDescription>
         </DialogHeader>
 
-        <div className="px-6 py-4 flex flex-col gap-4">
-          {/* Current curator card */}
+        <div className="flex flex-col gap-4 px-6 py-4">
           {hasCurator && group.curator && (
             <div className="space-y-3">
               <div className="rounded-lg border border-border p-3 flex items-center justify-between gap-3">
@@ -101,35 +100,34 @@ export function AssignCuratorDialog({ group, open, onClose, teachers }: AssignCu
                   size="sm"
                   onClick={handleRemoveCurator}
                   disabled={isPending}
-                  className="shrink-0 gap-1.5 text-muted-foreground hover:text-destructive"
+                  className="shrink-0 text-muted-foreground hover:text-destructive"
                 >
                   {isPending ? (
-                    <Loader2 size={14} className="animate-spin" />
+                    <Loader2 size={16} strokeWidth={1.5} className="animate-spin" />
                   ) : (
-                    <X size={14} />
+                    <X size={16} strokeWidth={1.5} />
                   )}
                   Зняти куратора
                 </Button>
               </div>
-              <p className="text-xs text-muted-foreground text-center">або призначте іншого:</p>
+              <p className="text-xs text-muted-foreground">Або оберіть іншого викладача</p>
             </div>
           )}
 
-          {/* Search */}
           <div className="relative">
             <Search
-              size={15}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
+              size={16}
+              strokeWidth={1.5}
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
             />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Пошук за прізвищем або посадою..."
+              placeholder="Прізвище або посада"
               className="pl-9 bg-background"
             />
           </div>
 
-          {/* Teachers list */}
           <div className="max-h-64 overflow-y-auto -mx-2 px-2 space-y-0.5">
             {filteredTeachers.length === 0 ? (
               <p className="text-sm text-muted-foreground text-center py-6">
@@ -144,8 +142,8 @@ export function AssignCuratorDialog({ group, open, onClose, teachers }: AssignCu
                   className={cn(
                     'w-full text-left px-3 py-2 rounded-md transition-colors flex items-center gap-3',
                     selectedTeacherId === t.id
-                      ? 'bg-primary/10 border border-primary/30'
-                      : 'hover:bg-muted border border-transparent'
+                      ? 'border border-primary/30 bg-accent'
+                      : 'border border-transparent hover:bg-muted'
                   )}
                 >
                   <div className="flex-1 min-w-0">
@@ -155,7 +153,7 @@ export function AssignCuratorDialog({ group, open, onClose, teachers }: AssignCu
                     </p>
                   </div>
                   {selectedTeacherId === t.id && (
-                    <Check size={16} className="text-primary shrink-0" />
+                    <Check size={16} strokeWidth={1.5} className="shrink-0 text-primary" />
                   )}
                 </button>
               ))
@@ -172,7 +170,7 @@ export function AssignCuratorDialog({ group, open, onClose, teachers }: AssignCu
             disabled={!selectedTeacherId || isPending}
           >
             {isPending ? (
-              <Loader2 size={16} className="animate-spin" />
+              <Loader2 size={16} strokeWidth={1.5} className="animate-spin" />
             ) : (
               'Призначити'
             )}

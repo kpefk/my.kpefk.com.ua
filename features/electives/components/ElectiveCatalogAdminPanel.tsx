@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import { Copy, ExternalLink, Loader2, Pencil, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 
+import { EmptyState } from '@/components/common/empty-state'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -169,16 +170,15 @@ export function ElectiveCatalogAdminPanel({ academicYear }: { academicYear: stri
 
   return (
     <div className="space-y-4">
-      {/* Controls */}
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex flex-col gap-1">
           <Label className="text-xs text-muted-foreground">Спеціальність</Label>
           {specsLoading ? (
-            <Skeleton className="h-9 w-[320px]" />
+            <Skeleton className="h-8 w-80" />
           ) : (
             <Select value={specialtyId || undefined} onValueChange={setSpecialtyId}>
-              <SelectTrigger className="h-9 min-w-[320px]">
-                <SelectValue placeholder="— Оберіть спеціальність —" />
+              <SelectTrigger className="min-w-80 bg-background">
+                <SelectValue placeholder="Оберіть спеціальність" />
               </SelectTrigger>
               <SelectContent>
                 {specialties.map(s => (
@@ -191,52 +191,63 @@ export function ElectiveCatalogAdminPanel({ academicYear }: { academicYear: stri
           )}
         </div>
         <div className="ml-auto flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={cloneFromPrevYear} disabled={cloneMut.isPending}>
-            {cloneMut.isPending ? <Loader2 size={14} className="mr-1.5 animate-spin" /> : <Copy size={14} className="mr-1.5" />}
+          <Button variant="outline" onClick={cloneFromPrevYear} disabled={cloneMut.isPending}>
+            {cloneMut.isPending ? <Loader2 size={16} strokeWidth={1.5} className="animate-spin" /> : <Copy size={16} strokeWidth={1.5} />}
             Клонувати з року
           </Button>
-          <Button size="sm" onClick={openCreate} disabled={!specialty}>
-            <Plus size={14} className="mr-1.5" /> Додати ВК
+          <Button onClick={openCreate} disabled={!specialty}>
+            <Plus size={16} strokeWidth={1.5} />
+            Додати ВК
           </Button>
         </div>
       </div>
 
       {!specialty ? (
-        <div className="rounded-lg border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
-          Оберіть спеціальність, щоб переглянути та редагувати каталог ВК ({academicYear}).
+        <div className="rounded-xl border border-dashed border-border">
+          <EmptyState
+            title="Оберіть спеціальність"
+            text={`Тут буде каталог ВК спеціальності на ${academicYear} навчальний рік`}
+          />
         </div>
       ) : catalogLoading ? (
-        <Skeleton className="h-[300px] w-full" />
+        <Skeleton className="h-72 w-full rounded-xl" />
       ) : items.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
-          У каталозі {specialty.code} ще немає ВК на {academicYear}. Натисніть «Додати ВК».
+        <div className="rounded-xl border border-dashed border-border">
+          <EmptyState
+            title="Каталог порожній"
+            text={`У каталозі ${specialty.code} ще немає ВК на ${academicYear}. Натисніть «Додати ВК»`}
+          />
         </div>
       ) : (
-        <div className="rounded-lg border border-border overflow-x-auto">
+        <div className="overflow-x-auto rounded-xl border border-border">
           <Table>
             <TableHeader>
-              <TableRow>
-                <TableHead className="w-12 text-center">Сем.</TableHead>
+              <TableRow className="bg-muted/40 hover:bg-muted/40">
+                <TableHead className="w-20 text-right">Семестр</TableHead>
                 <TableHead>Назва ВК</TableHead>
-                <TableHead className="w-16 text-center">Кред.</TableHead>
-                <TableHead className="w-40">Статус</TableHead>
-                <TableHead className="w-24 text-right">Дії</TableHead>
+                <TableHead className="w-20 text-right">ЄКТС</TableHead>
+                <TableHead className="w-44">Статус</TableHead>
+                <TableHead className="w-24">
+                  <span className="sr-only">Дії</span>
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {items.map(c => (
                 <TableRow key={c.id}>
-                  <TableCell className="text-center tabular-nums">{c.semester}</TableCell>
+                  <TableCell className="text-right text-sm tabular-nums text-muted-foreground">{c.semester}</TableCell>
                   <TableCell>
                     <span className="font-medium">{c.name}</span>
                     {c.syllabusUrl && (
                       <a href={c.syllabusUrl} target="_blank" rel="noopener noreferrer"
-                        className="ml-1.5 inline-flex text-muted-foreground hover:text-primary align-middle">
-                        <ExternalLink size={12} />
+                        aria-label="Силабус"
+                        title="Силабус"
+                        className="ml-2 inline-flex align-middle text-muted-foreground hover:text-primary">
+                        <ExternalLink size={14} strokeWidth={1.5} />
                       </a>
                     )}
                   </TableCell>
-                  <TableCell className="text-center tabular-nums">{c.ectsCredits}</TableCell>
+                  <TableCell className="text-right text-sm tabular-nums">{c.ectsCredits}</TableCell>
                   <TableCell>
                     <Select
                       value={c.catalogStatus}
@@ -247,7 +258,7 @@ export function ElectiveCatalogAdminPanel({ academicYear }: { academicYear: stri
                         )
                       }
                     >
-                      <SelectTrigger className="h-8 text-xs">
+                      <SelectTrigger size="sm" className="w-40 bg-background">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -257,14 +268,18 @@ export function ElectiveCatalogAdminPanel({ academicYear }: { academicYear: stri
                       </SelectContent>
                     </Select>
                   </TableCell>
-                  <TableCell className="text-right">
-                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(c)}>
-                      <Pencil size={14} />
-                    </Button>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                      onClick={() => remove(c)} disabled={deleteMut.isPending}>
-                      <Trash2 size={14} />
-                    </Button>
+                  <TableCell>
+                    <div className="flex items-center justify-end gap-1">
+                      <Button variant="ghost" size="icon" className="size-8 text-muted-foreground"
+                        aria-label="Редагувати" title="Редагувати" onClick={() => openEdit(c)}>
+                        <Pencil size={16} strokeWidth={1.5} />
+                      </Button>
+                      <Button variant="ghost" size="icon" className="size-8 text-muted-foreground hover:text-destructive"
+                        aria-label="Видалити" title="Видалити"
+                        onClick={() => remove(c)} disabled={deleteMut.isPending}>
+                        <Trash2 size={16} strokeWidth={1.5} />
+                      </Button>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}
@@ -307,13 +322,13 @@ export function ElectiveCatalogAdminPanel({ academicYear }: { academicYear: stri
             <div className="space-y-1">
               <Label>Силабус (URL, опц.)</Label>
               <Input value={form.syllabusUrl} onChange={e => setForm(f => ({ ...f, syllabusUrl: e.target.value }))}
-                placeholder="https://..." />
+                placeholder="https://" />
             </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)}>Скасувати</Button>
             <Button onClick={save} disabled={saving}>
-              {saving && <Loader2 size={14} className="mr-1.5 animate-spin" />}
+              {saving && <Loader2 size={16} strokeWidth={1.5} className="animate-spin" />}
               {editId ? 'Зберегти' : 'Додати'}
             </Button>
           </DialogFooter>

@@ -2,19 +2,18 @@
 
 import { Fragment, useMemo, useState } from 'react'
 import {
-  CalendarRange,
-  CheckCircle2,
+  ArrowRight,
   ChevronDown,
   ChevronRight,
+  Layers,
   Loader2,
   Plus,
   RefreshCw,
-  Sparkles,
   Trash2,
 } from 'lucide-react'
 import { toast } from 'sonner'
 
-import { Badge } from '@/components/ui/badge'
+import { StatusMark, type StatusMarkTone } from '@/components/common/status-mark'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Combobox } from '@/components/ui/combobox'
@@ -92,18 +91,12 @@ const WC_PROPAGATION_LABELS: Record<ConfirmGroupSelectionResult['workingCurricul
   SEMESTER_NOT_COVERED: 'семестр не охоплений робочим планом',
 }
 
-function StatusBadge({ status }: { status: CatalogStatus }) {
-  const styles: Record<CatalogStatus, string> = {
-    DRAFT: 'bg-muted text-muted-foreground',
-    OPEN: 'bg-success-soft text-success',
-    LATE: 'bg-warning-soft text-warning',
-    CLOSED: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400',
-  }
-  return (
-    <Badge className={cn('text-[10px] font-medium h-5 px-1.5 hover:opacity-100', styles[status])}>
-      {CATALOG_STATUS_LABELS[status]}
-    </Badge>
-  )
+/** Чернетка — порожнє кільце, відкрито/пізній вибір — акцент (триває), закрито — суцільна. */
+const STATUS_TONES: Record<CatalogStatus, StatusMarkTone> = {
+  DRAFT: 'hollow',
+  OPEN: 'accent',
+  LATE: 'accent',
+  CLOSED: 'solid',
 }
 
 // ── Create campaign dialog ────────────────────────────────────────────────────
@@ -142,13 +135,13 @@ function CreateCampaignDialog({ open, onClose }: { open: boolean; onClose: () =>
           </div>
           <p className="text-xs text-muted-foreground">
             §2.4 Положення: каталог ВК затверджується педрадою та вводиться наказом директора
-            кожного навчального року. Реквізити можна додати після створення.
+            кожного навчального року. Реквізити можна додати після створення
           </p>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Скасувати</Button>
           <Button onClick={submit} disabled={create.isPending || !/^\d{4}-\d{4}$/.test(academicYear)}>
-            {create.isPending && <Loader2 size={14} className="animate-spin mr-1.5" />}
+            {create.isPending && <Loader2 size={16} strokeWidth={1.5} className="animate-spin" />}
             Створити
           </Button>
         </DialogFooter>
@@ -214,11 +207,11 @@ function AddOfferingDialog({
               value={componentId}
               onChange={setComponentId}
               loading={isLoading}
-              placeholder={available.length === 0 && !isLoading ? 'Усі дисципліни вже додані' : 'Оберіть дисципліну…'}
+              placeholder={available.length === 0 && !isLoading ? 'Усі дисципліни вже додані' : 'Оберіть дисципліну'}
               emptyText="Нічого не знайдено"
             />
             <p className="text-xs text-muted-foreground">
-              Лише навчальні дисципліни, заплановані на {season.block.semesterNumber} семестр.
+              Лише навчальні дисципліни, заплановані на {season.block.semesterNumber} семестр
             </p>
           </div>
           <div className="space-y-1.5">
@@ -227,7 +220,7 @@ function AddOfferingDialog({
               id="syllabus-url"
               value={syllabusUrl}
               onChange={e => setSyllabusUrl(e.target.value)}
-              placeholder="https://..."
+              placeholder="https://"
             />
           </div>
           <div className="flex items-center gap-2">
@@ -244,7 +237,7 @@ function AddOfferingDialog({
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Скасувати</Button>
           <Button onClick={handleAdd} disabled={!componentId || add.isPending || available.length === 0}>
-            {add.isPending && <Loader2 size={14} className="animate-spin mr-2" />}
+            {add.isPending && <Loader2 size={16} strokeWidth={1.5} className="animate-spin" />}
             Додати
           </Button>
         </DialogFooter>
@@ -266,14 +259,14 @@ function OfferingsPanel({ season }: { season: CampaignBlockSeason }) {
   }
 
   return (
-    <div className="border-t border-border bg-muted/20 px-4 py-3 space-y-2">
+    <div className="space-y-2 border-t border-border bg-muted/30 px-4 py-3">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-          Дисципліни ({offerings.length})
+        <p className="text-sm text-muted-foreground">
+          Дисципліни <span className="tabular-nums">{offerings.length}</span>
         </p>
         {season.catalogStatus === 'DRAFT' && (
-          <Button size="sm" variant="outline" className="h-6 text-xs gap-1" onClick={() => setAddOpen(true)}>
-            <Plus size={11} />
+          <Button size="sm" variant="outline" onClick={() => setAddOpen(true)}>
+            <Plus size={16} strokeWidth={1.5} />
             Додати дисципліну
           </Button>
         )}
@@ -286,7 +279,7 @@ function OfferingsPanel({ season }: { season: CampaignBlockSeason }) {
       )}
 
       {!isLoading && offerings.length === 0 && (
-        <p className="text-xs text-muted-foreground italic">Дисциплін ще немає</p>
+        <p className="text-sm text-muted-foreground">Дисциплін ще немає</p>
       )}
 
       {!isLoading && offerings.map(o => {
@@ -296,26 +289,26 @@ function OfferingsPanel({ season }: { season: CampaignBlockSeason }) {
         return (
           <div
             key={o.id}
-            className="flex items-center justify-between gap-2 rounded-md bg-background border border-border px-3 py-2"
+            className="flex items-center justify-between gap-2 rounded-lg border border-border bg-card px-3 py-2"
           >
             <div className="flex flex-col gap-0.5 min-w-0">
               <span className="text-sm font-medium truncate">{o.component.name}</span>
               <div className="flex items-center gap-2 flex-wrap">
                 {term && (
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="text-xs tabular-nums text-muted-foreground">
                     {term.ects} кр. · {term.hours} год.
                     {cfLabel(term.controlForm) && ` · ${cfLabel(term.controlForm)}`}
                   </span>
                 )}
                 {o.isHigherEd && (
-                  <Badge variant="outline" className="text-[10px] h-4 px-1">Вища освіта</Badge>
+                  <span className="text-xs text-muted-foreground">· вища освіта</span>
                 )}
                 {o.syllabusUrl && (
                   <a
                     href={o.syllabusUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[10px] text-primary underline-offset-2 hover:underline"
+                    className="text-xs text-primary underline-offset-2 hover:underline"
                     onClick={e => e.stopPropagation()}
                   >
                     Силабус
@@ -327,12 +320,13 @@ function OfferingsPanel({ season }: { season: CampaignBlockSeason }) {
               <Button
                 size="icon"
                 variant="ghost"
-                className="h-6 w-6 shrink-0 text-destructive hover:text-destructive/90"
+                className="size-8 shrink-0 text-muted-foreground hover:text-destructive"
                 onClick={() => handleRemove(o)}
                 disabled={remove.isPending}
                 title="Видалити дисципліну"
+                aria-label="Видалити дисципліну"
               >
-                <Trash2 size={12} />
+                <Trash2 size={16} strokeWidth={1.5} />
               </Button>
             )}
           </div>
@@ -380,33 +374,35 @@ function BlockSeasonsSection({ campaignId }: { campaignId: string }) {
   if (groups.length === 0) {
     return (
       <p className="text-sm text-muted-foreground py-4">
-        Block-сезонів ще немає — натисніть «Згенерувати сезони за прив’язками груп».
+        Сезонів блоків ще немає. Натисніть «Згенерувати сезони за прив’язками груп»
       </p>
     )
   }
 
   return (
     <div className="space-y-3">
-      <span className="text-sm font-semibold">Каталог дисциплін за блоками</span>
+      <h3 className="text-sm font-medium">Каталог дисциплін за блоками</h3>
       {groups.map(([groupLabel, seasons]) => (
         <div key={groupLabel} className="rounded-xl border border-border overflow-hidden">
-          <div className="px-4 py-2 border-b border-border bg-muted/50 flex items-center gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              {groupLabel}
-            </span>
-            <span className="text-xs text-muted-foreground">
-              ({seasons.length} блок{seasons.length === 1 ? '' : 'ів'})
+          <div className="flex items-baseline gap-2 border-b border-border bg-muted/40 px-4 py-2">
+            <span className="text-sm font-medium">{groupLabel}</span>
+            <span className="text-xs tabular-nums text-muted-foreground">
+              блоків: {seasons.length}
             </span>
           </div>
           <Table>
             <TableHeader>
-              <TableRow className="bg-muted/20 hover:bg-muted/20">
-                <TableHead className="w-8"></TableHead>
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="w-10">
+                  <span className="sr-only">Розгорнути</span>
+                </TableHead>
                 <TableHead>Блок ВК</TableHead>
-                <TableHead className="w-16 text-center hidden sm:table-cell">Сем.</TableHead>
-                <TableHead className="w-24 hidden md:table-cell text-center">Дисципліни</TableHead>
+                <TableHead className="hidden w-20 text-right sm:table-cell">Семестр</TableHead>
+                <TableHead className="hidden w-28 text-right md:table-cell">Дисциплін</TableHead>
                 <TableHead className="w-44">Статус</TableHead>
-                <TableHead className="w-10"></TableHead>
+                <TableHead className="w-12">
+                  <span className="sr-only">Дії</span>
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -416,16 +412,18 @@ function BlockSeasonsSection({ campaignId }: { campaignId: string }) {
                     className="hover:bg-muted/50 transition-colors cursor-pointer"
                     onClick={() => setExpandedId(prev => (prev === season.id ? null : season.id))}
                   >
-                    <TableCell className="text-muted-foreground w-8">
-                      {expandedId === season.id ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+                    <TableCell className="text-muted-foreground">
+                      {expandedId === season.id ? (
+                        <ChevronDown size={16} strokeWidth={1.5} />
+                      ) : (
+                        <ChevronRight size={16} strokeWidth={1.5} />
+                      )}
                     </TableCell>
-                    <TableCell className="font-medium text-sm">{season.block.name}</TableCell>
-                    <TableCell className="text-center hidden sm:table-cell">
-                      <Badge variant="secondary" className="font-mono text-xs">
-                        С{season.block.semesterNumber}
-                      </Badge>
+                    <TableCell className="text-sm font-medium">{season.block.name}</TableCell>
+                    <TableCell className="hidden text-right text-sm tabular-nums text-muted-foreground sm:table-cell">
+                      {season.block.semesterNumber}
                     </TableCell>
-                    <TableCell className="text-center hidden md:table-cell text-sm text-muted-foreground">
+                    <TableCell className="hidden text-right text-sm tabular-nums md:table-cell">
                       {season._count.offerings}
                     </TableCell>
                     <TableCell onClick={e => e.stopPropagation()}>
@@ -438,12 +436,12 @@ function BlockSeasonsSection({ campaignId }: { campaignId: string }) {
                           )
                         }
                       >
-                        <SelectTrigger className="h-7 text-xs w-40 bg-background">
+                        <SelectTrigger size="sm" className="w-40 bg-background">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
                           {(Object.keys(CATALOG_STATUS_LABELS) as CatalogStatus[]).map(s => (
-                            <SelectItem key={s} value={s} className="text-xs">
+                            <SelectItem key={s} value={s}>
                               {CATALOG_STATUS_LABELS[s]}
                             </SelectItem>
                           ))}
@@ -454,18 +452,19 @@ function BlockSeasonsSection({ campaignId }: { campaignId: string }) {
                       <Button
                         size="icon"
                         variant="ghost"
-                        className="h-7 w-7 text-destructive hover:text-destructive/90"
+                        className="size-8 text-muted-foreground hover:text-destructive"
+                        aria-label="Видалити каталог"
                         disabled={season.catalogStatus !== 'DRAFT' || season._count.selections > 0}
                         onClick={() => handleDelete(season)}
                         title={
                           season.catalogStatus !== 'DRAFT'
-                            ? 'Видалити можна лише DRAFT'
+                            ? 'Видалити можна лише чернетку'
                             : season._count.selections > 0
                               ? 'Є вибори студентів'
                               : 'Видалити каталог'
                         }
                       >
-                        <Trash2 size={13} />
+                        <Trash2 size={16} strokeWidth={1.5} />
                       </Button>
                     </TableCell>
                   </TableRow>
@@ -534,30 +533,34 @@ function ConfirmGroupDialog({
         </DialogHeader>
         <div className="space-y-3 text-sm">
           <p>
-            Блок: <span className="font-medium">{row.season.blockName}</span> ({row.season.semesterNumber} сем.)
+            Блок: <span className="font-medium">{row.season.blockName}</span> · {row.season.semesterNumber} сем.
           </p>
           {row.topComponent ? (
-            <p>
-              Лідер вибору: <span className="font-medium">«{row.topComponent.name}»</span> —{' '}
-              {row.topComponent.count} з {row.group.studentCount} студентів
+            <div className="space-y-1">
+              <p>
+                Лідер вибору: <span className="font-medium">«{row.topComponent.name}»</span>,{' '}
+                <span className="tabular-nums">
+                  {row.topComponent.count} з {row.group.studentCount}
+                </span>{' '}
+                студентів
+              </p>
               {row.quorumReached ? (
-                <Badge variant="success" className="ml-2 text-[10px]">
-                  Кворум 75% ✓
-                </Badge>
+                <StatusMark tone="solid">Кворум 75% досягнуто</StatusMark>
               ) : (
-                <Badge variant="warning" className="ml-2 text-[10px]">
+                <span className="inline-flex items-center gap-2 text-sm text-warning">
+                  <span aria-hidden className="size-2 shrink-0 rounded-full bg-warning" />
                   Кворуму немає
-                </Badge>
+                </span>
               )}
-            </p>
+            </div>
           ) : (
-            <p className="text-muted-foreground">Добровільних виборів у групі ще немає.</p>
+            <p className="text-muted-foreground">Добровільних виборів у групі ще немає</p>
           )}
 
           {needsOrder && (
             <div className="rounded-lg border border-warning/30 bg-warning-soft p-3 space-y-2">
               <p className="text-xs text-warning">
-                §3.4 Положення: без кворуму заявами підсумок фіксується наказом — вкажіть реквізити.
+                §3.4 Положення: без кворуму підсумок фіксується наказом. Вкажіть його реквізити
               </p>
               <div className="grid grid-cols-2 gap-2">
                 <Input value={orderNumber} onChange={e => setOrderNumber(e.target.value)} placeholder="№ наказу" />
@@ -578,7 +581,7 @@ function ConfirmGroupDialog({
             onClick={submit}
             disabled={confirm.isPending || !row.topComponent || (needsOrder && !orderNumber.trim())}
           >
-            {confirm.isPending && <Loader2 size={14} className="animate-spin mr-1.5" />}
+            {confirm.isPending && <Loader2 size={16} strokeWidth={1.5} className="animate-spin" />}
             Зафіксувати підсумок
           </Button>
         </DialogFooter>
@@ -606,9 +609,9 @@ function CampaignProgressTable({ campaignId }: { campaignId: string }) {
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-semibold">Прогрес вибору по групах</span>
-        <Button size="sm" variant="ghost" onClick={() => refetch()} disabled={isFetching} className="gap-1.5 h-7 text-xs">
-          <RefreshCw size={12} className={cn(isFetching && 'animate-spin')} />
+        <h3 className="text-sm font-medium">Прогрес вибору по групах</h3>
+        <Button size="sm" variant="ghost" onClick={() => refetch()} disabled={isFetching} className="text-muted-foreground">
+          <RefreshCw size={16} strokeWidth={1.5} className={cn(isFetching && 'animate-spin')} />
           Оновити
         </Button>
       </div>
@@ -616,44 +619,46 @@ function CampaignProgressTable({ campaignId }: { campaignId: string }) {
       <div className="rounded-xl border border-border overflow-hidden">
         <Table>
           <TableHeader>
-            <TableRow className="bg-muted/20 hover:bg-muted/20">
+            <TableRow className="bg-muted/40 hover:bg-muted/40">
               <TableHead>Група</TableHead>
               <TableHead>Блок ВК</TableHead>
-              <TableHead className="text-center w-24">Заяви</TableHead>
+              <TableHead className="w-24 text-right">Заяви</TableHead>
               <TableHead>Лідер вибору</TableHead>
-              <TableHead className="w-40">Підсумок</TableHead>
-              <TableHead className="w-32 text-right">Дія</TableHead>
+              <TableHead className="w-48">Підсумок</TableHead>
+              <TableHead className="w-32">
+                <span className="sr-only">Дії</span>
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {rows.length === 0 && (
               <TableRow>
-                <TableCell colSpan={6} className="text-center text-muted-foreground py-8 text-sm">
+                <TableCell colSpan={6} className="py-12 text-center text-sm text-muted-foreground">
                   Немає груп із релевантними блоками ВК. Перевірте прив’язки груп до навчальних
-                  планів та згенеруйте сезони кампанії.
+                  планів і згенеруйте сезони кампанії
                 </TableCell>
               </TableRow>
             )}
             {rows.map(row => (
               <TableRow key={`${row.season.id}-${row.group.id}`}>
-                <TableCell className="font-medium text-sm">
-                  {row.group.name}
-                  <span className="text-xs text-muted-foreground ml-1.5">({row.group.studentCount})</span>
-                </TableCell>
+                <TableCell className="whitespace-nowrap text-sm font-medium">{row.group.name}</TableCell>
                 <TableCell className="text-sm">
                   {row.season.blockName}
-                  <Badge variant="secondary" className="ml-1.5 text-[10px] font-mono">{row.season.semesterNumber} сем.</Badge>
+                  <span className="ml-2 text-xs tabular-nums text-muted-foreground">
+                    {row.season.semesterNumber} сем.
+                  </span>
                 </TableCell>
-                <TableCell className="text-center text-sm font-mono">
-                  {row.voluntaryCount}/{row.group.studentCount}
+                <TableCell className="text-right text-sm tabular-nums">
+                  {row.voluntaryCount}
+                  <span className="text-muted-foreground"> / {row.group.studentCount}</span>
                 </TableCell>
                 <TableCell className="text-sm">
                   {row.topComponent ? (
                     <span>
                       {row.topComponent.name}
                       <span className={cn(
-                        'ml-1.5 text-xs font-mono',
-                        row.quorumReached ? 'text-success' : 'text-warning',
+                        'ml-2 text-xs tabular-nums',
+                        row.quorumReached ? 'text-muted-foreground' : 'text-warning',
                       )}>
                         {row.group.studentCount > 0
                           ? Math.round((row.topComponent.count / row.group.studentCount) * 100)
@@ -661,27 +666,30 @@ function CampaignProgressTable({ campaignId }: { campaignId: string }) {
                       </span>
                     </span>
                   ) : (
-                    <span className="text-muted-foreground text-xs">—</span>
+                    <span className="text-sm text-muted-foreground">—</span>
                   )}
                 </TableCell>
                 <TableCell>
                   {row.outcome ? (
-                    <span className="flex items-center gap-1 text-xs text-success font-medium">
-                      <CheckCircle2 size={12} className="shrink-0" />
-                      {row.outcome.componentName}
+                    <div className="space-y-0.5">
+                      <StatusMark tone="solid" className="text-foreground">
+                        {row.outcome.componentName}
+                      </StatusMark>
                       {row.outcome.orderNumber && (
-                        <Badge variant="outline" className="text-[10px] ml-1">Наказ №{row.outcome.orderNumber}</Badge>
+                        <p className="pl-4 text-xs text-muted-foreground">
+                          Наказ №{row.outcome.orderNumber}
+                        </p>
                       )}
-                    </span>
+                    </div>
                   ) : (
-                    <span className="text-xs text-muted-foreground">не зафіксовано</span>
+                    <StatusMark tone="hollow">Не зафіксовано</StatusMark>
                   )}
                 </TableCell>
                 <TableCell className="text-right">
                   <Button
                     size="sm"
                     variant={row.outcome ? 'ghost' : row.quorumReached ? 'default' : 'outline'}
-                    className="h-7 text-xs"
+                    className="w-full"
                     onClick={() => setConfirmRow(row)}
                   >
                     {row.outcome ? 'Змінити' : 'Зафіксувати'}
@@ -714,7 +722,6 @@ function CampaignDetail({ campaign }: { campaign: ElectiveCampaignDto }) {
         <Button
           size="sm"
           variant="outline"
-          className="gap-1.5"
           disabled={generate.isPending}
           onClick={() =>
             generate.mutate(campaign.id, {
@@ -724,7 +731,7 @@ function CampaignDetail({ campaign }: { campaign: ElectiveCampaignDto }) {
                     `Сезони згенеровано: створено ${r.created}, прийнято ${r.adopted} (релевантних блоків: ${r.totalRelevantBlocks})`,
                   )
                 } else {
-                  toast.warning('Релевантних блоків ВК не знайдено — див. діагностику нижче.')
+                  toast.warning('Релевантних блоків ВК не знайдено, див. діагностику нижче')
                 }
                 for (const w of (r.warnings ?? []).slice(0, 5)) {
                   toast.warning(w, { duration: 12_000 })
@@ -733,14 +740,17 @@ function CampaignDetail({ campaign }: { campaign: ElectiveCampaignDto }) {
             })
           }
         >
-          {generate.isPending ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}
+          {generate.isPending ? (
+            <Loader2 size={16} strokeWidth={1.5} className="animate-spin" />
+          ) : (
+            <Layers size={16} strokeWidth={1.5} />
+          )}
           Згенерувати сезони за прив’язками груп
         </Button>
 
         {nextStatus && (
           <Button
             size="sm"
-            className="gap-1.5"
             disabled={updateStatus.isPending}
             onClick={() =>
               updateStatus.mutate(
@@ -752,14 +762,21 @@ function CampaignDetail({ campaign }: { campaign: ElectiveCampaignDto }) {
               )
             }
           >
-            {updateStatus.isPending && <Loader2 size={13} className="animate-spin" />}
-            → {CATALOG_STATUS_LABELS[nextStatus]}
+            {updateStatus.isPending ? (
+              <Loader2 size={16} strokeWidth={1.5} className="animate-spin" />
+            ) : (
+              <ArrowRight size={16} strokeWidth={1.5} />
+            )}
+            Перевести в «{CATALOG_STATUS_LABELS[nextStatus]}»
           </Button>
         )}
 
         <span className="text-xs text-muted-foreground">
-          Block-сезонів: {detail?.blockSeasons.length ?? campaign._count?.blockSeasons ?? 0}.
-          Статус кампанії застосовується до всіх її сезонів одночасно.
+          Сезонів блоків:{' '}
+          <span className="tabular-nums">
+            {detail?.blockSeasons.length ?? campaign._count?.blockSeasons ?? 0}
+          </span>
+          . Статус кампанії застосовується до всіх її сезонів одночасно
         </span>
       </div>
 
@@ -788,26 +805,31 @@ export function ElectiveCampaignPanel() {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-2 flex-wrap">
-        <CalendarRange size={16} className="text-muted-foreground" />
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center gap-2">
         {campaigns.length === 0 && (
-          <span className="text-sm text-muted-foreground">Кампаній ще немає.</span>
+          <span className="text-sm text-muted-foreground">Кампаній ще немає</span>
         )}
-        {campaigns.map(c => (
-          <Button
-            key={c.id}
-            size="sm"
-            variant={selected?.id === c.id ? 'default' : 'outline'}
-            className="gap-1.5 h-8"
-            onClick={() => setSelectedId(c.id)}
-          >
-            {c.academicYear}
-            <StatusBadge status={c.status} />
-          </Button>
-        ))}
-        <Button size="sm" variant="ghost" className="gap-1.5" onClick={() => setCreateOpen(true)}>
-          <Plus size={14} />
+        {campaigns.map(c => {
+          const active = selected?.id === c.id
+          return (
+            <Button
+              key={c.id}
+              size="sm"
+              variant="outline"
+              aria-pressed={active}
+              className={cn('gap-2', active && 'border-primary/40 bg-accent hover:bg-accent')}
+              onClick={() => setSelectedId(c.id)}
+            >
+              <span className="tabular-nums">{c.academicYear}</span>
+              <StatusMark tone={STATUS_TONES[c.status]} className="text-xs">
+                {CATALOG_STATUS_LABELS[c.status]}
+              </StatusMark>
+            </Button>
+          )
+        })}
+        <Button size="sm" variant="ghost" className="text-muted-foreground" onClick={() => setCreateOpen(true)}>
+          <Plus size={16} strokeWidth={1.5} />
           Нова кампанія
         </Button>
       </div>

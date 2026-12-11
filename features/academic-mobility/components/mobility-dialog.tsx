@@ -192,7 +192,7 @@ export function MobilityDialog({ open, onClose }: MobilityDialogProps) {
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-2xl max-h-[88vh] overflow-y-auto">
+      <DialogContent className="max-h-[88vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Новий запис академічної мобільності</DialogTitle>
           <DialogDescription>
@@ -221,7 +221,7 @@ export function MobilityDialog({ open, onClose }: MobilityDialogProps) {
                 <Input
                   value={studentSearch}
                   onChange={(e) => setStudentSearch(e.target.value)}
-                  placeholder="Почніть вводити ПІБ..."
+                  placeholder="ПІБ здобувача"
                 />
                 {filteredStudents.length > 0 && (
                   <div className="rounded-lg border divide-y max-h-52 overflow-y-auto">
@@ -325,16 +325,16 @@ export function MobilityDialog({ open, onClose }: MobilityDialogProps) {
                 onClick={() => setItems((prev) => [...prev, emptyItem()])}
                 disabled={!groupId}
               >
-                <Plus className="w-3.5 h-3.5 mr-1" />
+                <Plus size={16} strokeWidth={1.5} />
                 Додати
               </Button>
             </div>
             {!studentId && (
-              <p className="text-xs text-muted-foreground">Спершу оберіть здобувача.</p>
+              <p className="text-xs text-muted-foreground">Спершу оберіть здобувача</p>
             )}
             {studentId && !groupId && (
               <p className="text-xs text-warning">
-                Групу студента не знайдено — неможливо підтягнути навчальний план.
+                Групу здобувача не знайдено, тому навчальний план не підтягнеться
               </p>
             )}
 
@@ -356,11 +356,12 @@ export function MobilityDialog({ open, onClose }: MobilityDialogProps) {
                     </Select>
                     <Button
                       type="button" size="icon" variant="ghost"
-                      className="h-9 w-8 text-destructive shrink-0"
+                      className="size-9 shrink-0 text-muted-foreground hover:text-destructive"
+                      aria-label="Прибрати компонент"
                       onClick={() => setItems((prev) => prev.filter((_, i) => i !== idx))}
                       disabled={items.length <= 1}
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 size={16} strokeWidth={1.5} />
                     </Button>
                   </div>
                   <Input
@@ -432,9 +433,9 @@ export function MobilityDialog({ open, onClose }: MobilityDialogProps) {
           </Button>
           <Button onClick={handleSave} disabled={!canSave || createMut.isPending}>
             {createMut.isPending ? (
-              <Loader2 className="w-4 h-4 animate-spin mr-1.5" />
+              <Loader2 size={16} strokeWidth={1.5} className="animate-spin" />
             ) : (
-              <Check className="w-4 h-4 mr-1.5" />
+              <Check size={16} strokeWidth={1.5} />
             )}
             Зберегти чернетку
           </Button>

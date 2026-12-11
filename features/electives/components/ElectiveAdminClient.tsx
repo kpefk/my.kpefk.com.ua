@@ -1,19 +1,19 @@
 'use client'
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
-  AlertTriangle,
-  CheckCircle2,
+  CheckCheck,
+  CircleHelp,
   Download,
-  HelpCircle,
   Loader2,
   Printer,
-  Search,
+  TriangleAlert,
   Users,
 } from 'lucide-react'
 import { toast } from 'sonner'
 
-import { Badge } from '@/components/ui/badge'
+import { EmptyState } from '@/components/common/empty-state'
+import { StatusMark } from '@/components/common/status-mark'
 import { Button } from '@/components/ui/button'
 import {
   Drawer,
@@ -49,7 +49,10 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { useGroups } from '@/features/groups/api'
+import { DEFAULT_GROUP_FILTERS } from '@/features/groups/types'
 import { getCurrentAcademicYear } from '@/lib/academic-year'
+import { compareGroups } from '@/lib/group-order'
 import { cn } from '@/lib/utils'
 
 import {
@@ -76,7 +79,73 @@ import { ElectiveCatalogAdminPanel } from './ElectiveCatalogAdminPanel'
 
 const CURRENT_ACADEMIC_YEAR = getCurrentAcademicYear()
 
-// ── Tab 2: Group stats (new architecture) ────────────────────────────────────
+/** Вибір академічної групи замість ручного введення її ID. */
+function GroupSelect({
+  value,
+  onChange,
+  className,
+}: {
+  value: string
+  onChange: (id: string) => void
+  className?: string
+}) {
+  const { data: groups = [], isLoading } = useGroups(DEFAULT_GROUP_FILTERS)
+  const sorted = useMemo(() => [...groups].sort(compareGroups), [groups])
+
+  if (isLoading) return <Skeleton className={cn('h-8 w-48', className)} />
+
+  return (
+    <Select value={value} onValueChange={onChange}>
+      <SelectTrigger className={cn('w-48 bg-background', className)} aria-label="Академічна група">
+        <SelectValue placeholder="Оберіть групу" />
+      </SelectTrigger>
+      <SelectContent>
+        {sorted.map(g => (
+          <SelectItem key={g.id} value={g.id}>
+            {g.name}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
+}
+
+function SeasonSelect({
+  value,
+  onChange,
+  seasons,
+}: {
+  value: string
+  onChange: (id: string) => void
+  seasons: ElectiveBlockSeasonDto[]
+}) {
+  return (
+    <Select value={value} onValueChange={onChange}>
+      <SelectTrigger className="w-64 bg-background" aria-label="Каталог ВК">
+        <SelectValue placeholder="Оберіть каталог" />
+      </SelectTrigger>
+      <SelectContent>
+        {seasons.map(s => (
+          <SelectItem key={s.id} value={s.id}>
+            {s.block.name} · {s.block.semesterNumber} сем.
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
+}
+
+function EmptyRow({ colSpan, title, text }: { colSpan: number; title: string; text?: string }) {
+  return (
+    <TableRow className="hover:bg-transparent">
+      <TableCell colSpan={colSpan}>
+        <EmptyState className="py-12" title={title} text={text} />
+      </TableCell>
+    </TableRow>
+  )
+}
+
+// ── Вибір по групах ──────────────────────────────────────────────────────────
 
 function GroupStatsTab({ academicYear }: { academicYear: string }) {
   const [groupId, setGroupId] = useState('')
@@ -85,21 +154,14 @@ function GroupStatsTab({ academicYear }: { academicYear: string }) {
 
   return (
     <div className="space-y-4">
-      <div className="relative min-w-[200px] max-w-[320px]">
-        <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          value={groupId}
-          onChange={e => setGroupId(e.target.value)}
-          placeholder="ID групи..."
-          className="pl-9 bg-background"
-        />
-      </div>
+      <GroupSelect value={groupId} onChange={setGroupId} />
 
       {belowQuorum.length > 0 && (
         <div className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning-soft px-4 py-3 text-sm text-warning">
-          <AlertTriangle size={15} className="shrink-0 mt-0.5" />
+          <TriangleAlert size={16} strokeWidth={1.5} className="mt-0.5 shrink-0" />
           <span>
-            {belowQuorum.length} ВК не досягли кворуму (≥75%). Потрібна консультація зі студентами.
+            Без кворуму 75%: <span className="tabular-nums">{belowQuorum.length}</span> ВК. Потрібна
+            консультація зі студентами
           </span>
         </div>
       )}
@@ -108,54 +170,57 @@ function GroupStatsTab({ academicYear }: { academicYear: string }) {
         <Table>
           <TableHeader>
             <TableRow className="bg-muted/40 hover:bg-muted/40">
-              <TableHead>Назва дисципліни</TableHead>
-              <TableHead className="w-16 text-center hidden sm:table-cell">Сем.</TableHead>
-              <TableHead className="w-36">Вибрали</TableHead>
-              <TableHead className="w-24 text-right">Кворум</TableHead>
+              <TableHead>Дисципліна</TableHead>
+              <TableHead className="hidden w-20 text-right sm:table-cell">Семестр</TableHead>
+              <TableHead className="w-48">Обрали</TableHead>
+              <TableHead className="w-28">Кворум</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {isLoading && groupId && Array.from({ length: 4 }).map((_, i) => (
               <TableRow key={i}>
                 <TableCell><Skeleton className="h-4 w-40" /></TableCell>
-                <TableCell className="hidden sm:table-cell"><Skeleton className="h-4 w-6 mx-auto" /></TableCell>
-                <TableCell><Skeleton className="h-3 w-full rounded-full" /></TableCell>
-                <TableCell><Skeleton className="h-4 w-12 ml-auto" /></TableCell>
+                <TableCell className="hidden sm:table-cell"><Skeleton className="ml-auto h-4 w-6" /></TableCell>
+                <TableCell><Skeleton className="h-2 w-full rounded-full" /></TableCell>
+                <TableCell><Skeleton className="h-4 w-16" /></TableCell>
               </TableRow>
             ))}
             {!isLoading && stats.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={4} className="text-center text-muted-foreground py-10">
-                  {groupId ? 'Немає даних для цієї групи' : 'Введіть ID групи'}
-                </TableCell>
-              </TableRow>
+              <EmptyRow
+                colSpan={4}
+                title={groupId ? 'Даних ще немає' : 'Оберіть групу'}
+                text={
+                  groupId
+                    ? 'Студенти цієї групи ще не подавали заяв'
+                    : 'Тут буде прогрес вибору ВК по кожній дисципліні'
+                }
+              />
             )}
             {!isLoading && (stats as GroupSelectionStatV2Dto[]).map(s => (
               <TableRow key={s.component.id} className="hover:bg-muted/50 transition-colors">
-                <TableCell className="font-medium text-sm">{s.component.name}</TableCell>
-                <TableCell className="text-center hidden sm:table-cell text-sm font-mono text-muted-foreground">
+                <TableCell className="text-sm font-medium">{s.component.name}</TableCell>
+                <TableCell className="hidden text-right text-sm tabular-nums text-muted-foreground sm:table-cell">
                   {s.semesterNumber}
                 </TableCell>
                 <TableCell>
                   <div className="space-y-1">
                     <Progress
                       value={s.percentage}
-                      className={cn('h-2', s.hasQuorum ? '[&>div]:bg-success' : '[&>div]:bg-warning')}
+                      className={cn('h-1.5', s.hasQuorum ? '[&>div]:bg-primary' : '[&>div]:bg-warning')}
                     />
-                    <p className="text-xs text-muted-foreground">
-                      {s.count} з {s.total} ({s.percentage}%)
+                    <p className="text-xs tabular-nums text-muted-foreground">
+                      {s.count} з {s.total} · {s.percentage}%
                     </p>
                   </div>
                 </TableCell>
-                <TableCell className="text-right">
+                <TableCell>
                   {s.hasQuorum ? (
-                    <div className="flex items-center justify-end gap-1 text-xs text-success font-medium">
-                      <CheckCircle2 size={13} />Кворум
-                    </div>
+                    <StatusMark tone="solid">Є</StatusMark>
                   ) : (
-                    <div className="flex items-center justify-end gap-1 text-xs text-warning font-medium">
-                      <AlertTriangle size={13} />Мало
-                    </div>
+                    <span className="inline-flex items-center gap-2 whitespace-nowrap text-sm text-warning">
+                      <span aria-hidden className="size-2 shrink-0 rounded-full bg-warning" />
+                      Немає
+                    </span>
                   )}
                 </TableCell>
               </TableRow>
@@ -219,12 +284,12 @@ function AssignDialog({
             <Label>Блок ВК та навчальний рік</Label>
             <Select value={seasonId} onValueChange={handleSeasonChange}>
               <SelectTrigger className="bg-background">
-                <SelectValue placeholder="Оберіть каталог..." />
+                <SelectValue placeholder="Оберіть каталог" />
               </SelectTrigger>
               <SelectContent>
                 {seasons.map(s => (
-                  <SelectItem key={s.id} value={s.id} className="text-xs">
-                    {s.block.name} — {s.block.semesterNumber} сем. [{s.academicYear}]
+                  <SelectItem key={s.id} value={s.id}>
+                    {s.block.name} · {s.block.semesterNumber} сем. · {s.academicYear}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -235,11 +300,11 @@ function AssignDialog({
               <Label>Навчальна дисципліна</Label>
               <Select value={componentId} onValueChange={setComponentId} disabled={offeringsLoading}>
                 <SelectTrigger className="bg-background">
-                  <SelectValue placeholder={offeringsLoading ? 'Завантаження...' : 'Оберіть дисципліну...'} />
+                  <SelectValue placeholder={offeringsLoading ? 'Завантаження' : 'Оберіть дисципліну'} />
                 </SelectTrigger>
                 <SelectContent>
                   {offerings.map(o => (
-                    <SelectItem key={o.componentId} value={o.componentId} className="text-xs">
+                    <SelectItem key={o.componentId} value={o.componentId}>
                       {o.component.name}
                     </SelectItem>
                   ))}
@@ -253,14 +318,14 @@ function AssignDialog({
               id="override-reason"
               value={overrideReason}
               onChange={e => setOverrideReason(e.target.value)}
-              placeholder="Номер наказу, протокол..."
+              placeholder="Номер наказу або протоколу"
             />
           </div>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Скасувати</Button>
           <Button onClick={handleAssign} disabled={!seasonId || !componentId || assign.isPending}>
-            {assign.isPending && <Loader2 size={14} className="animate-spin mr-2" />}
+            {assign.isPending && <Loader2 size={16} strokeWidth={1.5} className="animate-spin" />}
             Призначити
           </Button>
         </DialogFooter>
@@ -270,6 +335,9 @@ function AssignDialog({
 }
 
 // ── Auto-assign bulk dialog ───────────────────────────────────────────────────
+
+/** Radix Select не приймає порожнє значення — окремий маркер для «автоматично». */
+const AUTO_COMPONENT = 'auto'
 
 function AutoAssignBulkDialog({
   seasonId,
@@ -286,22 +354,23 @@ function AutoAssignBulkDialog({
   open: boolean
   onClose: () => void
 }) {
-  const [componentId, setComponentId] = useState('')
+  const [componentId, setComponentId] = useState(AUTO_COMPONENT)
   const [overrideReason, setOverrideReason] = useState('')
   const autoAssign = useAutoAssignBulk(seasonId)
+  const manualComponent = componentId !== AUTO_COMPONENT
 
   const handleAutoAssign = () => {
     const payload: AutoAssignBulkPayload = {
       groupId,
-      componentId: componentId || undefined,
+      componentId: manualComponent ? componentId : undefined,
       overrideReason: overrideReason.trim() || undefined,
     }
     autoAssign.mutate(payload, {
       onSuccess: (result: AutoAssignBulkResult) => {
         if (result.assigned === 0) {
-          toast.info('Усі студенти вже мають вибір — призначень не зроблено')
+          toast.info('Усі студенти вже мають вибір, призначень не зроблено')
         } else {
-          toast.success(`Наказом призначено: ${result.assigned} студент(ів) → «${result.componentName}»`)
+          toast.success(`Призначено наказом на «${result.componentName}»: ${result.assigned}`)
         }
         onClose()
       },
@@ -317,37 +386,37 @@ function AutoAssignBulkDialog({
         <div className="space-y-4 py-2">
           <div className="rounded-lg bg-warning-soft border border-warning/30 px-4 py-3">
             <p className="text-sm font-medium text-warning">
-              {unselectedCount} студент(ів) без вибору
+              Без вибору: <span className="tabular-nums">{unselectedCount}</span>
             </p>
-            <p className="text-xs text-warning mt-0.5">
-              §3.6 Положення: студенти, що не подали заяву до дедлайну, отримують призначення наказом.
+            <p className="mt-0.5 text-xs text-warning">
+              §3.6 Положення: студенти, що не подали заяву до дедлайну, отримують призначення наказом
             </p>
           </div>
           <div className="space-y-1.5">
             <Label>Дисципліна для призначення</Label>
             <Select value={componentId} onValueChange={setComponentId}>
               <SelectTrigger className="bg-background">
-                <SelectValue placeholder="Автоматично (найпопулярніша)" />
+                <SelectValue placeholder="Автоматично" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="" className="text-xs italic text-muted-foreground">
-                  Автоматично (найпопулярніша серед групи)
+                <SelectItem value={AUTO_COMPONENT} className="text-muted-foreground">
+                  Автоматично: найпопулярніша в групі
                 </SelectItem>
                 {offerings.map(o => (
-                  <SelectItem key={o.componentId} value={o.componentId} className="text-xs">
+                  <SelectItem key={o.componentId} value={o.componentId}>
                     {o.component.name}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
             <p className="text-xs text-muted-foreground">
-              Якщо не обрано — призначається дисципліна з найбільшою кількістю заяв від групи.
+              Без ручного вибору призначається дисципліна з найбільшою кількістю заяв від групи
             </p>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="bulk-reason">
               Підстава
-              {componentId ? (
+              {manualComponent ? (
                 <span className="text-destructive ml-1">*</span>
               ) : (
                 <span className="text-muted-foreground ml-1">(необов&apos;язково)</span>
@@ -357,11 +426,11 @@ function AutoAssignBulkDialog({
               id="bulk-reason"
               value={overrideReason}
               onChange={e => setOverrideReason(e.target.value)}
-              placeholder="Номер наказу, дата, протокол..."
+              placeholder="Номер і дата наказу або протоколу"
             />
-            {componentId && !overrideReason.trim() && (
+            {manualComponent && !overrideReason.trim() && (
               <p className="text-xs text-destructive">
-                При ручному виборі дисципліни підстава є обов&apos;язковою.
+                Для ручного вибору дисципліни підстава обов&apos;язкова
               </p>
             )}
           </div>
@@ -370,11 +439,10 @@ function AutoAssignBulkDialog({
           <Button variant="outline" onClick={onClose}>Скасувати</Button>
           <Button
             onClick={handleAutoAssign}
-            disabled={autoAssign.isPending || (!!componentId && !overrideReason.trim())}
-            className="bg-warning text-background hover:bg-warning/90"
+            disabled={autoAssign.isPending || (manualComponent && !overrideReason.trim())}
           >
-            {autoAssign.isPending && <Loader2 size={14} className="animate-spin mr-2" />}
-            Призначити наказом ({unselectedCount})
+            {autoAssign.isPending && <Loader2 size={16} strokeWidth={1.5} className="animate-spin" />}
+            Призначити наказом <span className="tabular-nums">{unselectedCount}</span>
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -399,36 +467,13 @@ function AssignTab({ academicYear }: { academicYear: string }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
-        <div className="relative min-w-[200px] max-w-[300px]">
-          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={groupId}
-            onChange={e => setGroupId(e.target.value)}
-            placeholder="ID групи..."
-            className="pl-9 bg-background"
-          />
-        </div>
-        <Select value={seasonId} onValueChange={setSeasonId}>
-          <SelectTrigger className="w-[260px] bg-background">
-            <SelectValue placeholder="Оберіть каталог..." />
-          </SelectTrigger>
-          <SelectContent>
-            {seasons.map(s => (
-              <SelectItem key={s.id} value={s.id} className="text-xs">
-                {s.block.name} — {s.block.semesterNumber} сем.
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <GroupSelect value={groupId} onChange={setGroupId} />
+        <SeasonSelect value={seasonId} onChange={setSeasonId} seasons={seasons} />
         {canBulkAssign && (
-          <Button
-            size="sm"
-            variant="outline"
-            className="h-9 text-xs border-warning/30 text-warning hover:bg-warning-soft"
-            onClick={() => setShowBulkDialog(true)}
-          >
-            <AlertTriangle size={13} className="mr-1.5" />
-            Призначити всім незаповненим ({unselected.length})
+          <Button variant="outline" onClick={() => setShowBulkDialog(true)}>
+            <Users size={16} strokeWidth={1.5} />
+            Призначити всім без вибору
+            <span className="tabular-nums text-muted-foreground">{unselected.length}</span>
           </Button>
         )}
       </div>
@@ -437,8 +482,10 @@ function AssignTab({ academicYear }: { academicYear: string }) {
         <Table>
           <TableHeader>
             <TableRow className="bg-muted/40 hover:bg-muted/40">
-              <TableHead>ПІБ студента</TableHead>
-              <TableHead className="w-40 text-right"></TableHead>
+              <TableHead>Студент</TableHead>
+              <TableHead className="w-40">
+                <span className="sr-only">Дії</span>
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -449,24 +496,21 @@ function AssignTab({ academicYear }: { academicYear: string }) {
               </TableRow>
             ))}
             {!isLoading && unselected.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={2} className="text-center text-muted-foreground py-10">
-                  {groupId && seasonId
-                    ? 'Усі студенти вже мають вибір для цього каталогу'
-                    : 'Введіть ID групи та оберіть каталог'}
-                </TableCell>
-              </TableRow>
+              <EmptyRow
+                colSpan={2}
+                title={groupId && seasonId ? 'Усі студенти вже обрали ВК' : 'Оберіть групу й каталог'}
+                text={
+                  groupId && seasonId
+                    ? 'Для цього каталогу призначення не потрібні'
+                    : 'Тут з’являться студенти, які не подали заяву'
+                }
+              />
             )}
             {!isLoading && unselected.map(s => (
               <TableRow key={s.id} className="hover:bg-muted/50 transition-colors">
                 <TableCell className="text-sm">{s.personFIO}</TableCell>
                 <TableCell className="text-right">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-7 text-xs"
-                    onClick={() => setAssignTarget(s)}
-                  >
+                  <Button size="sm" variant="outline" onClick={() => setAssignTarget(s)}>
                     Призначити ВК
                   </Button>
                 </TableCell>
@@ -541,27 +585,16 @@ function EnrollmentListTab({ academicYear }: { academicYear: string }) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-3">
-        <Select value={seasonId} onValueChange={handleSeasonChange}>
-          <SelectTrigger className="w-[240px] bg-background">
-            <SelectValue placeholder="Оберіть каталог..." />
-          </SelectTrigger>
-          <SelectContent>
-            {seasons.map(s => (
-              <SelectItem key={s.id} value={s.id} className="text-xs">
-                {s.block.name} — {s.block.semesterNumber} сем.
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <SeasonSelect value={seasonId} onChange={handleSeasonChange} seasons={seasons} />
 
         {seasonId && !showAppendix3 && (
           <Select value={componentId} onValueChange={setComponentId}>
-            <SelectTrigger className="w-[260px] bg-background">
-              <SelectValue placeholder="Оберіть дисципліну..." />
+            <SelectTrigger className="w-64 bg-background" aria-label="Дисципліна">
+              <SelectValue placeholder="Оберіть дисципліну" />
             </SelectTrigger>
             <SelectContent>
               {offerings.map(o => (
-                <SelectItem key={o.componentId} value={o.componentId} className="text-xs">
+                <SelectItem key={o.componentId} value={o.componentId}>
                   {o.component.name}
                 </SelectItem>
               ))}
@@ -569,32 +602,21 @@ function EnrollmentListTab({ academicYear }: { academicYear: string }) {
           </Select>
         )}
 
-        {seasonId && showAppendix3 && (
-          <div className="relative min-w-[200px] max-w-[260px]">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={groupId}
-              onChange={e => setGroupId(e.target.value)}
-              placeholder="ID групи..."
-              className="pl-9 bg-background"
-            />
-          </div>
-        )}
+        {seasonId && showAppendix3 && <GroupSelect value={groupId} onChange={setGroupId} />}
 
         {rows.length > 0 && !showAppendix3 && (
-          <Button size="sm" variant="outline" onClick={handleExport} className="gap-1.5">
-            <Download size={14} />Завантажити CSV
+          <Button variant="outline" onClick={handleExport}>
+            <Download size={16} strokeWidth={1.5} />
+            Завантажити CSV
           </Button>
         )}
 
         {seasonId && (
           <Button
-            size="sm"
             variant={showAppendix3 ? 'default' : 'outline'}
             onClick={() => setShowAppendix3(!showAppendix3)}
-            className="gap-1.5"
           >
-            <Printer size={14} />
+            <Printer size={16} strokeWidth={1.5} />
             {showAppendix3 ? 'Таблиця зарахувань' : 'Друк Додатку 3'}
           </Button>
         )}
@@ -607,8 +629,8 @@ function EnrollmentListTab({ academicYear }: { academicYear: string }) {
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/40 hover:bg-muted/40">
-                <TableHead className="w-10">№</TableHead>
-                <TableHead>ПІБ</TableHead>
+                <TableHead className="w-12 text-right">№</TableHead>
+                <TableHead>Студент</TableHead>
                 <TableHead className="w-20 text-center">Заява</TableHead>
                 <TableHead className="w-20 text-center">Наказ</TableHead>
               </TableRow>
@@ -616,25 +638,25 @@ function EnrollmentListTab({ academicYear }: { academicYear: string }) {
             <TableBody>
               {isLoading && Array.from({ length: 6 }).map((_, i) => (
                 <TableRow key={i}>
-                  <TableCell><Skeleton className="h-4 w-6" /></TableCell>
+                  <TableCell><Skeleton className="ml-auto h-4 w-6" /></TableCell>
                   <TableCell><Skeleton className="h-4 w-48" /></TableCell>
                   <TableCell><Skeleton className="h-4 w-4 mx-auto" /></TableCell>
                   <TableCell><Skeleton className="h-4 w-4 mx-auto" /></TableCell>
                 </TableRow>
               ))}
               {!isLoading && rows.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={4} className="text-center text-muted-foreground py-10">
-                    {seasonId && componentId ? 'Немає записів' : 'Оберіть каталог та дисципліну ВК'}
-                  </TableCell>
-                </TableRow>
+                <EmptyRow
+                  colSpan={4}
+                  title={seasonId && componentId ? 'Зарахованих ще немає' : 'Оберіть каталог і дисципліну'}
+                  text={seasonId && componentId ? undefined : 'Тут буде список зарахованих на ВК і спосіб вибору'}
+                />
               )}
               {!isLoading && rows.map(r => (
                 <TableRow key={r.studentId} className="hover:bg-muted/50 transition-colors">
-                  <TableCell className="text-sm text-muted-foreground font-mono">{r.no}</TableCell>
+                  <TableCell className="text-right text-sm tabular-nums text-muted-foreground">{r.no}</TableCell>
                   <TableCell className="text-sm">{r.fullName}</TableCell>
-                  <TableCell className="text-center text-success font-medium">{r.voluntary}</TableCell>
-                  <TableCell className="text-center text-warning font-medium">{r.assigned}</TableCell>
+                  <TableCell className="text-center text-sm">{r.voluntary}</TableCell>
+                  <TableCell className="text-center text-sm">{r.assigned}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -648,8 +670,8 @@ function EnrollmentListTab({ academicYear }: { academicYear: string }) {
 function Appendix3PrintViewInline({ data }: { data: Appendix3Data }) {
   return (
     <div className="space-y-3">
-      <div className="text-center">
-        <p className="text-lg font-bold">Додаток 3</p>
+      <div className="space-y-1 text-center">
+        <p className="text-lg font-medium">Додаток 3</p>
         <p className="text-sm text-muted-foreground">
           Список студентів групи {data.group}, зарахованих на ВК «{data.block}»
           ({data.semester} семестр, {data.academicYear} н.р.)
@@ -659,38 +681,32 @@ function Appendix3PrintViewInline({ data }: { data: Appendix3Data }) {
         <Table>
           <TableHeader>
             <TableRow className="bg-muted/40 hover:bg-muted/40">
-              <TableHead className="w-10">№</TableHead>
-              <TableHead>ПІБ</TableHead>
+              <TableHead className="w-12 text-right">№</TableHead>
+              <TableHead>Студент</TableHead>
               <TableHead>Назва ВК</TableHead>
-              <TableHead className="w-36 text-center">Спосіб вибору ВК</TableHead>
+              <TableHead className="w-40">Спосіб вибору</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {data.rows.map(r => (
               <TableRow key={r.no} className="hover:bg-muted/50 transition-colors">
-                <TableCell className="text-sm text-muted-foreground font-mono">{r.no}</TableCell>
+                <TableCell className="text-right text-sm tabular-nums text-muted-foreground">{r.no}</TableCell>
                 <TableCell className="text-sm">{r.fullName}</TableCell>
                 <TableCell className="text-sm">{r.componentName}</TableCell>
-                <TableCell className="text-center text-sm font-medium">
-                  {r.methodLabel}
-                </TableCell>
+                <TableCell className="text-sm text-muted-foreground">{r.methodLabel}</TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
       </div>
-      <div className="flex gap-6 text-sm text-muted-foreground">
-        <span>Всього: {data.totalStudents}</span>
+      <div className="flex gap-6 text-sm tabular-nums text-muted-foreground">
+        <span>Усього: {data.totalStudents}</span>
         <span>За заявою: {data.voluntaryCount}</span>
         <span>За наказом: {data.assignedCount}</span>
       </div>
-      <Button
-        size="sm"
-        variant="outline"
-        onClick={() => window.print()}
-        className="gap-1.5"
-      >
-        <Printer size={14} />Друк
+      <Button size="sm" variant="outline" onClick={() => window.print()}>
+        <Printer size={16} strokeWidth={1.5} />
+        Друк
       </Button>
     </div>
   )
@@ -800,7 +816,7 @@ function FaqDrawer({ open, onOpenChange }: { open: boolean; onOpenChange: (v: bo
           <ol className="space-y-4">
             {FAQ_STEPS.map((step, i) => (
               <li key={i} className="flex gap-3 text-sm">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+                <span className="w-5 shrink-0 pt-px text-right font-mono text-xs tabular-nums text-muted-foreground">
                   {i + 1}
                 </span>
                 <div>
@@ -833,34 +849,34 @@ export function ElectiveAdminClient({ academicYear = CURRENT_ACADEMIC_YEAR }: Ad
   const [faqOpen, setFaqOpen] = useState(false)
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Вибіркові компоненти</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">{academicYear}</p>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-medium tracking-tight">Вибіркові компоненти</h1>
+          <p className="text-sm text-muted-foreground">
+            Навчальний рік <span className="tabular-nums">{academicYear}</span>
+          </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button
-            size="icon"
-            variant="ghost"
-            onClick={() => setFaqOpen(true)}
-            title="Порядок роботи з ВК"
-            className="h-8 w-8 text-muted-foreground"
-          >
-            <HelpCircle size={18} />
+          <Button size="sm" variant="ghost" onClick={() => setFaqOpen(true)} className="text-muted-foreground">
+            <CircleHelp size={16} strokeWidth={1.5} />
+            Порядок роботи
           </Button>
           <Button
             size="sm"
             variant="outline"
             onClick={() =>
               confirm.mutate(academicYear, {
-                onSuccess: r => toast.success(`Підтверджено: ${r.confirmed} вибор(ів)`),
+                onSuccess: r => toast.success(`Підтверджено виборів: ${r.confirmed}`),
               })
             }
             disabled={confirm.isPending}
-            className="gap-1.5"
           >
-            {confirm.isPending ? <Loader2 size={14} className="animate-spin" /> : <Users size={14} />}
+            {confirm.isPending ? (
+              <Loader2 size={16} strokeWidth={1.5} className="animate-spin" />
+            ) : (
+              <CheckCheck size={16} strokeWidth={1.5} />
+            )}
             Підтвердити всі вибори
           </Button>
         </div>
@@ -874,10 +890,7 @@ export function ElectiveAdminClient({ academicYear = CURRENT_ACADEMIC_YEAR }: Ad
           <TabsTrigger value="campaign">Кампанія</TabsTrigger>
           <TabsTrigger value="stats">Вибір по групах</TabsTrigger>
           <TabsTrigger value="assign">Призначення</TabsTrigger>
-          <TabsTrigger value="list">
-            Списки
-            <Badge variant="secondary" className="ml-1.5 text-[10px] px-1.5">Дод. 3</Badge>
-          </TabsTrigger>
+          <TabsTrigger value="list">Списки (Дод. 3)</TabsTrigger>
         </TabsList>
 
         <TabsContent value="catalog" className="mt-4">

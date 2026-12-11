@@ -1,6 +1,6 @@
 'use client'
 
-import { UserMinus, UserPlus } from 'lucide-react'
+import { UserPen, UserPlus } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -12,20 +12,14 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 
-import { Badge } from '@/components/ui/badge'
-
 import { formatDate, getGroupCuratorName, isGroupArchived, type GroupDto } from '../types'
-
-// ── Reusable primitives ───────────────────────────────────────────
 
 function InfoSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="space-y-2">
-      <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-        {title}
-      </h3>
+    <section className="space-y-3">
+      <h3 className="text-sm font-medium text-foreground">{title}</h3>
       <div className="grid grid-cols-2 gap-x-4 gap-y-3">{children}</div>
-    </div>
+    </section>
   )
 }
 
@@ -33,12 +27,10 @@ function InfoField({ label, value, span }: { label: string; value: React.ReactNo
   return (
     <div className={span ? 'col-span-2 min-w-0' : 'min-w-0'}>
       <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="text-sm font-medium break-words">{value ?? '—'}</p>
+      <p className="mt-0.5 break-words text-sm">{value ?? '—'}</p>
     </div>
   )
 }
-
-// ── Component ─────────────────────────────────────────────────────
 
 interface GroupDetailSheetProps {
   group: GroupDto | null
@@ -54,23 +46,16 @@ export function GroupDetailSheet({ group, open, onClose, onAssignCurator }: Grou
     <Sheet open={open} onOpenChange={(v) => !v && onClose()}>
       <SheetContent
         side="right"
-        className="w-full sm:w-[560px] sm:max-w-[560px] overflow-y-auto flex flex-col gap-0 p-0"
+        className="flex flex-col gap-0 overflow-y-auto p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-xl"
       >
-        {/* Header */}
         <SheetHeader className="px-6 pt-6 pb-4 border-b border-border">
           <div className="min-w-0">
-            <SheetTitle className="text-lg leading-snug inline-flex items-center gap-2">
-              {group.name}
-              {isGroupArchived(group) && (
-                <Badge variant="secondary" className="whitespace-nowrap font-normal">
-                  Архів
-                </Badge>
-              )}
-            </SheetTitle>
-            <SheetDescription className="mt-0.5">
+            <SheetTitle className="text-lg font-medium leading-snug">{group.name}</SheetTitle>
+            <SheetDescription className="mt-1">
               {[
                 group.course ? `${group.course} курс` : null,
                 group.educationFormName,
+                isGroupArchived(group) ? 'архів' : null,
               ]
                 .filter(Boolean)
                 .join(' · ') || 'Академічна група'}
@@ -78,9 +63,7 @@ export function GroupDetailSheet({ group, open, onClose, onAssignCurator }: Grou
           </div>
         </SheetHeader>
 
-        {/* Body */}
-        <div className="flex-1 px-6 py-5 space-y-6 overflow-y-auto">
-
+        <div className="flex-1 space-y-8 overflow-y-auto px-6 py-6">
           <InfoSection title="Загальна інформація">
             <InfoField label="Назва групи" value={group.name} />
             <InfoField label="Курс" value={group.course} />
@@ -91,15 +74,12 @@ export function GroupDetailSheet({ group, open, onClose, onAssignCurator }: Grou
             <InfoField label="Відділення" value={group.facultyName} span />
           </InfoSection>
 
-          {/* Curator */}
-          <div className="space-y-2">
-            <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-              Куратор
-            </h3>
+          <section className="space-y-3">
+            <h3 className="text-sm font-medium text-foreground">Куратор</h3>
             {group.curator ? (
-              <div className="flex items-start justify-between gap-3 rounded-lg border border-border p-3">
+              <div className="flex items-center justify-between gap-3 rounded-lg border border-border p-3">
                 <div className="min-w-0">
-                  <p className="text-sm font-medium truncate">
+                  <p className="truncate text-sm font-medium">
                     {getGroupCuratorName(group.curator)}
                   </p>
                   {group.curator.positionName && (
@@ -111,49 +91,45 @@ export function GroupDetailSheet({ group, open, onClose, onAssignCurator }: Grou
                 <Button
                   variant="outline"
                   size="sm"
-                  className="shrink-0 gap-1.5"
+                  className="shrink-0"
                   onClick={onAssignCurator}
                 >
-                  <UserMinus size={14} />
+                  <UserPen size={16} strokeWidth={1.5} />
                   Змінити
                 </Button>
               </div>
             ) : (
               <div className="flex items-center justify-between gap-3 rounded-lg border border-dashed border-border p-3">
-                <p className="text-sm text-muted-foreground italic">Куратора не призначено</p>
+                <p className="text-sm text-muted-foreground">Куратора не призначено</p>
                 <Button
                   variant="outline"
                   size="sm"
-                  className="shrink-0 gap-1.5"
+                  className="shrink-0"
                   onClick={onAssignCurator}
                 >
-                  <UserPlus size={14} />
+                  <UserPlus size={16} strokeWidth={1.5} />
                   Призначити
                 </Button>
               </div>
             )}
-          </div>
+          </section>
 
-          {/* Students */}
           <InfoSection title="Студенти">
-            <InfoField label="Кількість студентів" value={group.studentsCount ?? '—'} />
-            <div className="col-span-2">
-              <p className="text-xs text-muted-foreground">
-                Перегляд списку студентів — на сторінці{' '}
-                <span className="font-medium text-foreground">Студенти</span>
-              </p>
-            </div>
+            <InfoField
+              label="Кількість студентів"
+              value={<span className="tabular-nums">{group.studentsCount ?? '—'}</span>}
+            />
+            <p className="col-span-2 text-xs text-muted-foreground">
+              Список студентів — на сторінці «Студенти»
+            </p>
           </InfoSection>
 
-          {/* Service */}
           <InfoSection title="Службові дані">
             <InfoField label="Остання синхронізація" value={formatDate(group.modifyDate)} />
             <InfoField label="Додано" value={formatDate(group.createdAt)} />
           </InfoSection>
-
         </div>
 
-        {/* Footer */}
         <SheetFooter className="px-6 py-4 border-t border-border">
           <Button variant="outline" onClick={onClose} className="w-full sm:w-auto">
             Закрити

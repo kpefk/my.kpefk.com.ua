@@ -26,11 +26,6 @@ export function AcademicGroupsClient() {
   const [dialogGroup, setDialogGroup] = useState<GroupDto | null>(null)
   const [dialogOpen, setDialogOpen] = useState(false)
 
-  const handleOpenAssignDialog = (group: GroupDto) => {
-    setDialogGroup(group)
-    setDialogOpen(true)
-  }
-
   const { data: groups = [], isLoading } = useGroups(filters)
   const { data: teachers = [] } = useTeachers(DEFAULT_TEACHER_FILTERS)
 
@@ -100,11 +95,18 @@ export function AcademicGroupsClient() {
 
   return (
     <div className="flex flex-col gap-6 p-4 sm:p-6">
-      <div className="flex items-center justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Академічні групи</h1>
-          <p className="text-muted-foreground text-sm mt-0.5">
-            {isLoading ? 'Завантаження...' : `${filtered.length} з ${groups.length} груп`}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-medium tracking-tight">Академічні групи</h1>
+          <p className="text-sm text-muted-foreground">
+            {isLoading ? (
+              'Завантаження'
+            ) : (
+              <>
+                <span className="tabular-nums">{filtered.length}</span> з{' '}
+                <span className="tabular-nums">{groups.length}</span> груп
+              </>
+            )}
           </p>
         </div>
         <GroupSyncButton />
