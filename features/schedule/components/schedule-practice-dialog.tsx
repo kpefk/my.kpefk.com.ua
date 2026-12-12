@@ -192,7 +192,7 @@ export function SchedulePracticeDialog({
               <SelectContent>
                 {practices.map((p) => (
                   <SelectItem key={p.curriculumComponentTermId} value={p.curriculumComponentTermId}>
-                    {p.practiceName} · сем. {p.semesterNumber}
+                    {p.practiceName} · {p.planSemesterNumber}-й сем. навчання
                   </SelectItem>
                 ))}
               </SelectContent>

@@ -136,7 +136,8 @@ export interface DayScheduleGroupDto {
   groupName: string
   scheduleId: string
   status: ScheduleStatus
-  semesterNumber: number
+  /** Наскрізний семестр групи (3, 4, 5…). */
+  planSemesterNumber: number
   shift: number
   entries: ScheduleEntryDto[]
 }
@@ -257,7 +258,10 @@ export interface ScheduleDto {
   groupName: string
   workingCurriculumId: string
   academicYear: string
+  /** Семестр навчального року: 1 = осінній, 2 = весняний. */
   semesterNumber: number
+  /** Наскрізний семестр групи (3, 4, 5…). */
+  planSemesterNumber: number
   status: ScheduleStatus
   generatedAt: string | null
   /** Зміна навчання групи: 1 = ранкова, 2 = післяобідня. */
@@ -296,8 +300,8 @@ export interface GenerateScheduleResultDto {
 export interface GenerateAllGroupResultDto {
   groupId: string
   groupName: string
-  /** Рільний номер семестру для цієї групи. */
-  semesterNumber: number
+  /** Наскрізний семестр групи (3, 4, 5…); 0 — РНП без цього семестру. */
+  planSemesterNumber: number
   entries: number
   warnings: string[]
 }
@@ -316,7 +320,8 @@ export interface EligibleGroupDto {
   groupName: string
   hasWorkingCurriculum: boolean
   workingCurriculumId: string | null
-  semesterNumbers: number[]
+  /** Наскрізні семестри РНП групи на рік (3, 4…). */
+  planSemesterNumbers: number[]
   /** Зміна навчання групи: 1 = ранкова, 2 = післяобідня. */
   shift: number
   /** Курс (паралель): з ЄДЕБО, за відсутності — з назви групи. */
@@ -332,7 +337,8 @@ export interface AvailableSubjectDto {
   curriculumComponentTermId: string
   componentCode: string | null
   componentName: string
-  semesterNumber: number
+  /** Наскрізний семестр (3, 4, 5…). */
+  planSemesterNumber: number
   subgroupCount: number
   lessonOptions: AvailableLessonOptionDto[]
 }
@@ -604,7 +610,8 @@ export interface PracticePeriodDto {
   groupId: string
   groupName: string
   academicYear: string
-  semesterNumber: number
+  /** Наскрізний семестр (3, 4, 5…). */
+  planSemesterNumber: number
   curriculumComponentTermId: string
   componentCode: string | null
   practiceName: string
@@ -627,7 +634,8 @@ export interface PracticeOptionDto {
   componentCode: string | null
   practiceName: string
   practiceType: PracticeType | null
-  semesterNumber: number
+  /** Наскрізний семестр (3, 4, 5…). */
+  planSemesterNumber: number
   durationWeeks: number | null
 }
 

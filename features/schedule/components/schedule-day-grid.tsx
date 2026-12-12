@@ -85,8 +85,8 @@ function GroupRow({
           {group.groupName}
         </div>
         <div className="text-[11px] text-muted-foreground">
-          {group.shift === 2 ? '2-га зміна' : '1-ша зміна'} · сем.{' '}
-          {group.semesterNumber}
+          {group.shift === 2 ? '2-га зміна' : '1-ша зміна'} · {group.planSemesterNumber}-й сем.
+          навчання
         </div>
         {group.status === 'PUBLISHED' && (
           <div className="text-[11px] text-primary">Опубліковано</div>

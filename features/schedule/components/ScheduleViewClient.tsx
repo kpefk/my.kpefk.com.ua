@@ -154,12 +154,11 @@ export function ScheduleViewClient() {
       ''
   const selectedGroup = groups.find((g) => g.groupId === effectiveGroupId)
 
-  // Семестр від місяця: вересень–січень — перший у списку, інакше другий.
+  // Семестр навчального року від місяця: вересень–січень — 1-й, інакше 2-й.
   // У режимі «Усі групи» це стала сітка — сезон беремо від сьогодні.
-  const sems = selectedGroup?.semesterNumbers ?? []
   const seasonDate = isAllGroups ? today : displayedMonday
   const isAutumn = seasonDate.getMonth() >= 8 || seasonDate.getMonth() <= 0
-  const semester = (isAutumn ? sems[0] : sems[1]) ?? sems[0] ?? 1
+  const semester = isAutumn ? 1 : 2
 
   const { data: response, isLoading } = useSchedule(
     effectiveGroupId,
@@ -196,11 +195,9 @@ export function ScheduleViewClient() {
   const allGroupsForSeason = useMemo(
     () =>
       allSchedules
-        .filter((s) =>
-          isAutumn ? s.semesterNumber % 2 === 1 : s.semesterNumber % 2 === 0,
-        )
+        .filter((s) => s.semesterNumber === semester)
         .filter((s) => s.entries.length > 0),
-    [allSchedules, isAutumn],
+    [allSchedules, semester],
   )
 
   const cellIndex = useMemo(() => {
