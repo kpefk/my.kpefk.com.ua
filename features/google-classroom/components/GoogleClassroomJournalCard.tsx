@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Download, GraduationCap, Loader2, Plus, RefreshCw } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
+import type { JournalGridKey } from '@/features/attendance/types'
 import { cn } from '@/lib/utils'
 
 import { useClassroomCourses, useCreateClassroomCourses, useSyncClassroomCourse } from '../api'
@@ -11,12 +12,8 @@ import type { ClassroomCourseRowDto } from '../types'
 import { CourseStatusBadge, OpenCourseButton, formatSyncedAt } from './course-status'
 import { GradeImportDialog } from './grade-import-dialog'
 
-interface GoogleClassroomJournalCardProps {
-  groupId: string
-  componentTermId: string
-  academicYear: string
-  semesterNumber: number
-}
+/** Картка прив'язана до тієї самої клітинки журналу, що й сітка. */
+type GoogleClassroomJournalCardProps = JournalGridKey
 
 /**
  * Курс(и) Google Classroom обраної в журналі дисципліни: посилання, стан

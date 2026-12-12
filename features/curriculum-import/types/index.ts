@@ -1,6 +1,8 @@
 // Дзеркало backend ParsedCurriculum (src/curriculum/import/curriculum-import.types.ts).
 // Тримати синхронно з бекендом.
 
+import type { AdmissionBasis, EducationForm } from '@/features/academic-plans/types'
+
 export type CurriculumPart = 'SECONDARY' | 'PROFESSIONAL'
 
 export interface ParsedSemester {
@@ -21,10 +23,14 @@ export interface ParsedComponent {
   displayMarker: string | null
   integratedWithCode: string | null
   isElectivePlaceholder: boolean
+  isRecognizedAtPlanLevel?: boolean
+  recognitionNote?: string | null
   isElective: boolean
   electiveGroupCode: string | null
   examSemesters: number[]
   creditSemesters: number[]
+  /** Семестри з диф. заліком; немає у відповідях старих версій парсера. */
+  gradedCreditSemesters?: number[]
   courseWorkSemesters: number[]
   rawExam: string | null
   totalHours: number | null
@@ -74,11 +80,23 @@ export interface ParsedCurriculum {
   semesters: ParsedSemester[]
   sections: ParsedSection[]
   timeBudget: ParsedTimeBudgetRow[]
+  /** Правила вибору вибіркових блоків; блок без правила — «обрати 1». */
+  electiveBlocks?: ParsedElectiveBlockRule[]
   warnings: string[]
 }
 
-export type EducationFormValue = 'FULL_TIME' | 'PART_TIME' | 'DUAL'
-export type AdmissionBasisValue = 'AFTER_9TH_GRADE' | 'AFTER_11TH_GRADE'
+/** Скільки дисциплін здобувач обирає у вибірковому блоці (ВКn). */
+export interface ParsedElectiveBlockRule {
+  groupCode: string
+  minSelections: number
+  maxSelections: number
+  /** Обсяг вибору в кредитах, якщо ОПП задає вибір кредитами. */
+  selectionEcts?: number | null
+  chosenBy?: 'STUDENT' | 'INSTITUTION'
+}
+
+export type EducationFormValue = EducationForm
+export type AdmissionBasisValue = AdmissionBasis
 
 export interface ImportCommitPayload {
   programId: string
@@ -86,6 +104,8 @@ export interface ImportCommitPayload {
   admissionBasis: AdmissionBasisValue
   entryYear: number
   studyDurationMonths: number
+  /** Обсяг ОПП з тексту програми; якщо не задано — бекенд обчислює сам. */
+  declaredTotalEcts?: number
   parsed: ParsedCurriculum
 }
 

@@ -68,17 +68,11 @@ import type {
   ElectiveCampaignDetailDto,
   ElectiveCampaignDto,
   ElectiveOfferingDto,
-  TermControlForm,
 } from '../types'
-import { CATALOG_STATUS_LABELS, CONTROL_FORM_LABELS } from '../types'
+import { CATALOG_STATUS_LABELS, controlFormLabel } from '../types'
 
 /** Мінімальна форма block-сезону, з якою працюють панелі каталогу кампанії */
 type CampaignBlockSeason = ElectiveCampaignDetailDto['blockSeasons'][number]
-
-function cfLabel(cf: TermControlForm | null | undefined): string | null {
-  if (!cf) return null
-  return CONTROL_FORM_LABELS[cf]
-}
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 
@@ -207,7 +201,7 @@ function AddOfferingDialog({
               options={available.map(c => {
                 const term = c.terms.find(t => t.semesterNumber === season.block.semesterNumber)
                 const sublabel = term
-                  ? `${term.ects} кр., ${term.hours} год.${cfLabel(term.controlForm) ? ` · ${cfLabel(term.controlForm)}` : ''}`
+                  ? `${term.ects} кр., ${term.hours} год.${controlFormLabel(term.controlForm) ? ` · ${controlFormLabel(term.controlForm)}` : ''}`
                   : undefined
                 return { id: c.id, label: c.name, sublabel }
               })}
@@ -304,7 +298,7 @@ function OfferingsPanel({ season }: { season: CampaignBlockSeason }) {
                 {term && (
                   <span className="text-[10px] text-muted-foreground">
                     {term.ects} кр. · {term.hours} год.
-                    {cfLabel(term.controlForm) && ` · ${cfLabel(term.controlForm)}`}
+                    {controlFormLabel(term.controlForm) && ` · ${controlFormLabel(term.controlForm)}`}
                   </span>
                 )}
                 {o.isHigherEd && (

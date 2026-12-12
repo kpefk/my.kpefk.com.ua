@@ -94,6 +94,8 @@ interface ComponentDialogProps {
     isMandatory: boolean
     practiceType?: PracticeType
     orderIndex: number
+    isRecognizedAtPlanLevel: boolean
+    recognitionNote: string
     // Hours breakdown
     auditoryHours?: number
     lectureHours?: number
@@ -143,6 +145,8 @@ export function ComponentDialog({
     initialData ? String(initialData.totalHours) : '',
   )
   const [isMandatory, setIsMandatory] = useState(initialData?.isMandatory ?? true)
+  const [isRecognized, setIsRecognized] = useState(initialData?.isRecognizedAtPlanLevel ?? false)
+  const [recognitionNote, setRecognitionNote] = useState(initialData?.recognitionNote ?? '')
   const [practiceType, setPracticeType] = useState<PracticeType | ''>(
     initialData?.practiceType ?? '',
   )
@@ -185,6 +189,8 @@ export function ComponentDialog({
           : '',
       )
       setIsMandatory(initialData?.isMandatory ?? true)
+      setIsRecognized(initialData?.isRecognizedAtPlanLevel ?? false)
+      setRecognitionNote(initialData?.recognitionNote ?? '')
       setPracticeType(initialData?.practiceType ?? '')
       setGroupCode(initialData?.groupCode ?? '')
       setElectiveBlockId(initialData?.electiveBlockId ?? '')
@@ -242,6 +248,8 @@ export function ComponentDialog({
       practiceType:
         componentType === 'PRACTICE' && practiceType ? (practiceType as PracticeType) : undefined,
       orderIndex: initialData?.orderIndex ?? defaultOrderIndex,
+      isRecognizedAtPlanLevel: isRecognized,
+      recognitionNote: isRecognized ? recognitionNote.trim() : '',
       // Hours breakdown
       auditoryHours: toOptInt(auditoryHours),
       lectureHours: toOptInt(lectureHours),
@@ -490,6 +498,28 @@ export function ComponentDialog({
                 <Label htmlFor="comp-mandatory" className="cursor-pointer font-normal">
                   Обов&#39;язковий компонент
                 </Label>
+              </div>
+            )}
+
+            {!isSecondaryEdu && (
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center gap-2">
+                  <Checkbox
+                    id="comp-recognized"
+                    checked={isRecognized}
+                    onCheckedChange={(v) => setIsRecognized(!!v)}
+                  />
+                  <Label htmlFor="comp-recognized" className="cursor-pointer font-normal">
+                    Перезараховано на рівні плану для всієї когорти
+                  </Label>
+                </div>
+                {isRecognized && (
+                  <Input
+                    value={recognitionNote}
+                    onChange={(e) => setRecognitionNote(e.target.value)}
+                    placeholder="Напр.: перезараховано за дипломом кваліфікованого робітника"
+                  />
+                )}
               </div>
             )}
           </div>

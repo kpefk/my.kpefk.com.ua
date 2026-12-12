@@ -1,12 +1,17 @@
 /**
- * Returns the current Ukrainian academic year string (e.g. '2025-2026').
+ * Calendar year in which the academic year containing `date` began.
  * The academic year starts in September.
  */
-export function getCurrentAcademicYear(): string {
-  const now = new Date()
-  const year = now.getFullYear()
-  const month = now.getMonth() + 1 // 1-based
-  const startYear = month >= 9 ? year : year - 1
+export function getAcademicYearStart(date: Date = new Date()): number {
+  return date.getMonth() >= 8 ? date.getFullYear() : date.getFullYear() - 1
+}
+
+/**
+ * Returns the Ukrainian academic year string (e.g. '2025-2026') for `date`,
+ * the current one by default. The academic year starts in September.
+ */
+export function getCurrentAcademicYear(date: Date = new Date()): string {
+  const startYear = getAcademicYearStart(date)
   return `${startYear}-${startYear + 1}`
 }
 

@@ -1,6 +1,9 @@
 // ─── Attendance DTOs (mirror backend src/attendance/dto/attendance.dto.ts) ────
 
 import type { LessonType } from '@/features/schedule/types'
+import type { GradeScale, NationalGrade } from '@/types/academic'
+
+export type { GradeScale, NationalGrade }
 
 /** EXCUSED — відсутній з поважної причини («нп»), Положення про оцінювання п.3.7. */
 export type AttendanceStatus = 'ABSENT' | 'PRESENT' | 'LATE' | 'EXCUSED'
@@ -174,7 +177,6 @@ export interface StudentSemesterSummaryDto {
 
 // ─── Journal grid DTOs (mirror backend dto/journal-grid.dto.ts) ──────────────
 
-export type GradeScale = 'TWELVE_POINT' | 'FIVE_POINT'
 
 /** Звідки користувач має доступ до журналу дисципліни групи. */
 export type JournalGridAccess = 'TEACHER' | 'CURATOR' | 'DEPARTMENT' | 'FULL'
@@ -255,13 +257,6 @@ export type SheetMode = 'EXAM' | 'CREDIT' | 'GRADED'
 export type GradeSheetKind = 'REGULAR' | 'RETAKE' | 'COMMISSION'
 export type GradeSheetStatus = 'OPEN' | 'CLOSED'
 export type GradeSheetOutcome = 'GRADED' | 'ABSENT' | 'ABSENT_EXCUSED'
-export type JournalNationalGrade =
-  | 'EXCELLENT'
-  | 'GOOD'
-  | 'SATISFACTORY'
-  | 'UNSATISFACTORY'
-  | 'PASSED'
-  | 'NOT_PASSED'
 
 export interface JournalGridSheetDto {
   /** null — основна відомість ще не створена (з'явиться з першою оцінкою). */
@@ -294,19 +289,19 @@ export interface JournalGridEntryDto {
   admitted: boolean
   outcome: GradeSheetOutcome | null
   finalGrade: number | null
-  nationalGrade: JournalNationalGrade | null
+  nationalGrade: NationalGrade | null
 }
 
 export interface JournalGridStudentFinalDto {
   currentGrade: number | null
   currentSuggestion: { value: number | null; incomplete: boolean }
   admissionSuggestion: boolean
-  finalSuggestion: { finalGrade: number | null; nationalGrade: JournalNationalGrade | null }
+  finalSuggestion: { finalGrade: number | null; nationalGrade: NationalGrade | null }
   /** Вирівняно з finals.sheets; null — студента немає у відомості. */
   entries: (JournalGridEntryDto | null)[]
   result: {
     finalGrade: number | null
-    nationalGrade: JournalNationalGrade
+    nationalGrade: NationalGrade
     attempt: number
     isAdjusted: boolean
     origin: 'REGULAR' | 'RECOGNIZED' | 'MOBILITY'
@@ -375,7 +370,7 @@ export interface FinalsUpdate {
   admitted?: boolean
   outcome?: GradeSheetOutcome | null
   finalGrade?: number | null
-  nationalGrade?: JournalNationalGrade | null
+  nationalGrade?: NationalGrade | null
 }
 
 export interface AnnualUpdate {
@@ -451,7 +446,7 @@ export interface MyJournalSheetDto {
   admitted: boolean
   outcome: GradeSheetOutcome | null
   finalGrade: number | null
-  nationalGrade: JournalNationalGrade | null
+  nationalGrade: NationalGrade | null
   controlDate: string | null
 }
 
@@ -477,7 +472,7 @@ export interface MyJournalDisciplineDto {
   sheets: MyJournalSheetDto[]
   result: {
     finalGrade: number | null
-    nationalGrade: JournalNationalGrade
+    nationalGrade: NationalGrade
     attempt: number
     isAdjusted: boolean
   } | null

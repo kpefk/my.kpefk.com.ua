@@ -48,7 +48,7 @@ import {
   VARIANT_LABELS,
   isCreditScale,
   type DiplomaComponentType,
-  type DiplomaControlForm,
+  type TermControlForm,
   type DiplomaGrade,
   type GradeSheetColumn,
   type GradeSheetData,
@@ -262,7 +262,7 @@ type OkRow = {
   nameEn: string
   ects: string
   type: DiplomaComponentType
-  controlForm: DiplomaControlForm
+  controlForm: TermControlForm
 }
 
 function toOkRows(components: TemplateComponent[]): OkRow[] {

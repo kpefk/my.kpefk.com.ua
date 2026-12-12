@@ -1,4 +1,8 @@
+import { addDays, mondayOf, toDateOnly } from '@/lib/date'
+
 import type { SchedulePeriodDto } from '../types'
+
+export { toDateOnly }
 
 /**
  * Календарні тижні періоду дії розкладу — для навігації конструктора.
@@ -31,15 +35,6 @@ export function parseDateOnly(value: string): Date {
   return new Date(y, m - 1, d)
 }
 
-function addDays(date: Date, days: number): Date {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days)
-}
-
-function mondayOf(date: Date): Date {
-  const wd = date.getDay() // 0=Нд..6=Сб
-  return addDays(date, wd === 0 ? -6 : 1 - wd)
-}
-
 export function buildPeriodWeeks(period: SchedulePeriodDto): PeriodWeek[] {
   const from = parseDateOnly(period.validFrom)
   const to = parseDateOnly(period.validTo)
@@ -61,13 +56,6 @@ export function buildPeriodWeeks(period: SchedulePeriodDto): PeriodWeek[] {
       })(),
     }
   })
-}
-
-/** Локальна дата → `YYYY-MM-DD` (без зсуву часового поясу). */
-export function toDateOnly(date: Date): string {
-  const m = String(date.getMonth() + 1).padStart(2, '0')
-  const d = String(date.getDate()).padStart(2, '0')
-  return `${date.getFullYear()}-${m}-${d}`
 }
 
 /** Суботи періоду, на які можна поставити пару: `YYYY-MM-DD`. */

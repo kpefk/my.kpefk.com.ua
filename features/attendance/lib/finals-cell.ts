@@ -1,7 +1,6 @@
 import type {
-  GradeSheetOutcome,
   JournalGridEntryDto,
-  JournalNationalGrade,
+  NationalGrade,
   SheetMode,
 } from '../types'
 
@@ -16,12 +15,8 @@ import type {
  * Латиниця на клавішах ЙЦУКЕН приймається (y→н, p→з, l→д, z→я, g→п).
  */
 
-export interface EntryValue {
-  admitted: boolean
-  outcome: GradeSheetOutcome | null
-  finalGrade: number | null
-  nationalGrade: JournalNationalGrade | null
-}
+/** Розібране введення клітинки — та сама форма, що й запис відомості з бекенду. */
+export type EntryValue = JournalGridEntryDto
 
 export type Parsed<T> = { ok: true; value: T } | { ok: false; error: string }
 
@@ -81,7 +76,7 @@ export function parseGradeInput(raw: string, min: number, max: number): Parsed<n
   return { ok: false, error: `Оцінка — від ${min} до ${max}` }
 }
 
-const NATIONAL_SHORT: Record<JournalNationalGrade, string> = {
+const NATIONAL_SHORT: Record<NationalGrade, string> = {
   EXCELLENT: 'відм.',
   GOOD: 'добре',
   SATISFACTORY: 'задов.',
@@ -91,7 +86,7 @@ const NATIONAL_SHORT: Record<JournalNationalGrade, string> = {
 }
 
 /** Позначка результату у клітинці. */
-export function resultMark(e: EntryValue | JournalGridEntryDto | null): string {
+export function resultMark(e: EntryValue | null): string {
   if (!e) return ''
   if (!e.admitted) return 'н/д'
   if (e.outcome === 'ABSENT') return 'н/я'
@@ -102,7 +97,7 @@ export function resultMark(e: EntryValue | JournalGridEntryDto | null): string {
 }
 
 /** Текст для редагування (обернений до parseResultInput). */
-export function resultToInput(e: EntryValue | JournalGridEntryDto | null): string {
+export function resultToInput(e: EntryValue | null): string {
   if (!e) return ''
   if (!e.admitted) return 'нд'
   if (e.outcome === 'ABSENT') return 'ня'
@@ -114,12 +109,12 @@ export function resultToInput(e: EntryValue | JournalGridEntryDto | null): strin
   return ''
 }
 
-export function nationalShort(g: JournalNationalGrade): string {
+export function nationalShort(g: NationalGrade): string {
   return NATIONAL_SHORT[g]
 }
 
 /** Чи результат незадовільний / заборгованість. */
-export function isFailing(e: EntryValue | JournalGridEntryDto | null, passMark: number): boolean {
+export function isFailing(e: EntryValue | null, passMark: number): boolean {
   if (!e) return false
   if (!e.admitted) return true
   if (e.outcome === 'ABSENT' || e.outcome === 'ABSENT_EXCUSED') return true

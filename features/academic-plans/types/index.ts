@@ -1,7 +1,25 @@
 // ─── Enums ────────────────────────────────────────────────────────────────────
 
-export type EducationForm = 'FULL_TIME' | 'PART_TIME' | 'DUAL'
-export type AdmissionBasis = 'AFTER_9TH_GRADE' | 'AFTER_11TH_GRADE'
+import type { ComboboxOption } from '@/components/ui/combobox'
+import type { PracticeType, TermControlForm } from '@/types/academic'
+
+export type { PracticeType, TermControlForm }
+
+export type EducationForm =
+  | 'FULL_TIME'
+  | 'PART_TIME'
+  | 'DUAL'
+  | 'EVENING'
+  | 'DISTANCE'
+  | 'NETWORK'
+export type AdmissionBasis =
+  | 'AFTER_9TH_GRADE'
+  | 'AFTER_11TH_GRADE'
+  | 'QUALIFIED_WORKER'
+  | 'JUNIOR_BACHELOR'
+  | 'HIGHER_EDUCATION'
+/** Хто обирає у вибірковому блоці: здобувач (вільний вибір) чи заклад. */
+export type ElectiveChooser = 'STUDENT' | 'INSTITUTION'
 export type CurriculumSectionType =
   // Профільна середня освіта
   | 'SECONDARY_EDUCATION'
@@ -31,10 +49,7 @@ export type CurriculumComponentKind =
   | 'ATTESTATION'
   | 'ELECTIVE_GROUP'
 
-export type TermControlForm = 'EXAM' | 'CREDIT' | 'GRADED_CREDIT'
-
 export type ExamFormat = 'ORAL' | 'WRITTEN'
-export type PracticeType = 'EDUCATIONAL' | 'TECHNOLOGICAL' | 'PRE_GRADUATION'
 export type CalendarWeekType =
   | 'INSTRUCTION'
   | 'EXAM_SESSION'
@@ -156,6 +171,20 @@ export interface ElectiveBlockDto {
   semesterNumber: number
   minSelections: number
   maxSelections: number
+  /** Обсяг вибору в кредитах (Decimal рядком), якщо ОПП задає вибір кредитами. */
+  selectionEcts: string | null
+  chosenBy: ElectiveChooser
+  orderIndex: number
+}
+
+/** Тіло створення/оновлення блоку ВК. */
+export interface ElectiveBlockPayload {
+  name: string
+  semesterNumber: number
+  minSelections: number
+  maxSelections: number
+  selectionEcts: number | null
+  chosenBy: ElectiveChooser
   orderIndex: number
 }
 
@@ -175,6 +204,9 @@ export interface CurriculumComponentDto {
   courseWorkCount: number
   courseProjectCount: number
   notes: string | null
+  /** Перезараховано на рівні плану для всієї когорти (може мати 0 ЄКТС). */
+  isRecognizedAtPlanLevel: boolean
+  recognitionNote: string | null
   // Hours breakdown
   auditoryHours: number | null
   lectureHours: number | null
@@ -378,11 +410,22 @@ export const EDUCATION_FORM_LABELS: Record<EducationForm, string> = {
   FULL_TIME: 'Денна',
   PART_TIME: 'Заочна',
   DUAL: 'Дуальна',
+  EVENING: 'Вечірня',
+  DISTANCE: 'Дистанційна',
+  NETWORK: 'Мережева',
 }
 
 export const ADMISSION_BASIS_LABELS: Record<AdmissionBasis, string> = {
   AFTER_9TH_GRADE: 'На основі 9 класів',
   AFTER_11TH_GRADE: 'На основі 11 класів',
+  QUALIFIED_WORKER: 'На основі кваліфікованого робітника',
+  JUNIOR_BACHELOR: 'На основі ФМБ / молодшого спеціаліста',
+  HIGHER_EDUCATION: 'На основі вищої освіти',
+}
+
+export const ELECTIVE_CHOOSER_LABELS: Record<ElectiveChooser, string> = {
+  STUDENT: 'Здобувач (вільний вибір)',
+  INSTITUTION: 'Заклад освіти',
 }
 
 export const TERM_CONTROL_FORM_LABELS: Record<TermControlForm, string> = {
@@ -443,6 +486,27 @@ export const PRACTICE_TYPE_LABELS: Record<PracticeType, string> = {
   PRE_GRADUATION: 'Переддипломна',
 }
 
+/**
+ * `specialty.code` — або академічний код («F3», «121»), або технічний
+ * запасний код ЄДЕБО («EDEBO-2550»), який в UI не показуємо.
+ */
+export function formatSpecialtyCode(code: string): string {
+  return code.startsWith('EDEBO-') ? '' : code
+}
+
+/** Опції вибору ОПП: код і назва спеціальності + ОПП, освітній рівень — у підрядку. */
+export function toProgramOptions(programs: EducationalProgramDto[]): ComboboxOption[] {
+  return programs
+    .filter((p) => p.isActive)
+    .map((p) => {
+      const code = formatSpecialtyCode(p.specialty.code)
+      const label = code
+        ? `${code} ${p.specialty.name} (ОПП: ${p.name})`
+        : `${p.specialty.name} (ОПП: ${p.name})`
+      return { id: p.id, label, sublabel: p.qualificationLevel ?? undefined }
+    })
+}
+
 export function formatDuration(months: number): string {
   const years = Math.floor(months / 12)
   const rem = months % 12
@@ -450,14 +514,7 @@ export function formatDuration(months: number): string {
   return `${years} ${years === 1 ? 'рік' : 'роки'} ${rem} міс.`
 }
 
-export const formatDate = (date: string | null | undefined): string =>
-  date
-    ? new Intl.DateTimeFormat('uk-UA', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-      }).format(new Date(date))
-    : '—'
+export { formatDate } from '@/lib/format'
 
 export function getLatestActiveVersion(
   versions: CurriculumVersionSummaryDto[],

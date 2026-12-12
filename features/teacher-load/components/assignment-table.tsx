@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useState } from 'react'
 import {
   CheckCircle2,
   ChevronDown,
@@ -37,32 +37,10 @@ import {
   type TeacherRefDto,
 } from '../types'
 import { useUser } from '@/store/auth.store'
+import { useDismissable } from '@/hooks/use-dismissable'
 
 import { ConfirmOrderDialog } from './confirm-order-dialog'
 import { RevokeOrderDialog } from './revoke-order-dialog'
-
-// ─── Dropdown dismiss hook ────────────────────────────────────────────────────
-
-/** Закриває дропдаун при кліку поза ним або натисканні Esc. */
-function useDismissable(open: boolean, onClose: () => void) {
-  const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (!open) return
-    function onDocPointer(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) onClose()
-    }
-    function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') onClose()
-    }
-    document.addEventListener('mousedown', onDocPointer)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('mousedown', onDocPointer)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [open, onClose])
-  return ref
-}
 
 // ─── Sticky column layout ─────────────────────────────────────────────────────
 
@@ -954,7 +932,8 @@ export function AssignmentTable({
   function toggleExpand(key: string) {
     setExpandedKeys((prev) => {
       const next = new Set(prev)
-      next.has(key) ? next.delete(key) : next.add(key)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
       return next
     })
   }

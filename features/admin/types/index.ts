@@ -98,11 +98,4 @@ export function getUserDisplayName(u: AdminUserDto): string {
 }
 
 
-export const formatDate = (date: string | null | undefined): string =>
-  date
-    ? new Intl.DateTimeFormat('uk-UA', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-      }).format(new Date(date))
-    : '—'
+export { formatDate } from '@/lib/format'

@@ -23,6 +23,8 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import { useUser } from '@/store/auth.store'
+import { getAcademicYearStart, getCurrentAcademicYear } from '@/lib/academic-year'
+import { addDays, mondayOf, toDateOnly } from '@/lib/date'
 
 import { useAllSchedules, useEligibleGroups, usePracticePeriods, useSchedule } from '../api'
 import { PracticeDayBadge } from './schedule-practice-marks'
@@ -44,7 +46,6 @@ import {
   type PracticePeriodDto,
   type LessonType,
   type ScheduleEntryDto,
-  type WeekParity,
 } from '../types'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -57,7 +58,7 @@ function practiceOn(
   date: Date,
   slot: number | null,
 ): PracticePeriodDto | undefined {
-  return findPractice(practices, toIsoDate(date), slot)
+  return findPractice(practices, toDateOnly(date), slot)
 }
 
 /** На місці пари, яку цього дня забирає практика, — позначка замість заняття. */
@@ -85,26 +86,6 @@ const SUBGROUP_PILL = [
   'bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-400',
 ]
 
-function mondayOf(d: Date): Date {
-  const date = new Date(d)
-  const dow = date.getDay() // 0 = Sun
-  const diff = dow === 0 ? -6 : 1 - dow
-  date.setDate(date.getDate() + diff)
-  date.setHours(0, 0, 0, 0)
-  return date
-}
-
-function addDays(d: Date, n: number): Date {
-  const date = new Date(d)
-  date.setDate(date.getDate() + n)
-  return date
-}
-
-/** Локальна дата → `YYYY-MM-DD`. */
-function toIsoDate(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-
 function sameDay(a: Date, b: Date): boolean {
   return (
     a.getFullYear() === b.getFullYear() &&
@@ -115,16 +96,9 @@ function sameDay(a: Date, b: Date): boolean {
 
 const fmtShort = new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'short' })
 
-/** Навчальний рік для дати: з вересня — новий. */
-function academicYearOf(d: Date): string {
-  const y = d.getFullYear()
-  return d.getMonth() >= 8 ? `${y}-${y + 1}` : `${y - 1}-${y}`
-}
-
 /** Парність навчального тижня: 1-й тиждень від 1 вересня — непарний (чисельник). */
 function academicParity(monday: Date): 'ODD' | 'EVEN' {
-  const startYear =
-    monday.getMonth() >= 8 ? monday.getFullYear() : monday.getFullYear() - 1
+  const startYear = getAcademicYearStart(monday)
   const startMonday = mondayOf(new Date(startYear, 8, 1))
   const weeks = Math.round(
     (monday.getTime() - startMonday.getTime()) / (7 * 24 * 3600 * 1000),
@@ -151,9 +125,9 @@ export function ScheduleViewClient() {
     [today, weekOffset],
   )
   // Субота відображуваного тижня: суботні пари прив'язані до дат.
-  const saturdayIso = toIsoDate(addDays(displayedMonday, 5))
+  const saturdayIso = toDateOnly(addDays(displayedMonday, 5))
 
-  const academicYear = academicYearOf(displayedMonday)
+  const academicYear = getCurrentAcademicYear(displayedMonday)
   const parity = academicParity(displayedMonday)
 
   const todayWeekday = today.getDay() === 0 ? 7 : today.getDay()

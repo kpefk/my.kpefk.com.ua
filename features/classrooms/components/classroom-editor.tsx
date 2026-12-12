@@ -81,6 +81,7 @@ function SortablePhotoCard({
       }}
       className="relative group rounded-xl overflow-hidden border border-border aspect-video bg-muted"
     >
+      {/* eslint-disable-next-line @next/next/no-img-element -- проксі бекенду, next/image тут нічого не дає */}
       <img
         src={photo.url}
         alt="Фото кабінету"

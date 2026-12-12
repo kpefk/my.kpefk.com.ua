@@ -6,7 +6,7 @@ import { toast } from 'sonner'
 import { apiGet, apiPatch, apiPost } from '@/lib/api/client'
 import { ENDPOINTS } from '@/lib/api/endpoints'
 import { sortGroups } from '@/lib/group-order'
-import { ApiError, type PaginatedResponse } from '@/types/api'
+import { type PaginatedResponse, apiErrorMessage } from '@/types/api'
 
 import type { GroupDto, GroupFilters } from '../types'
 
@@ -54,7 +54,7 @@ export function useAssignCurator() {
       toast.success(variables.teacherId ? 'Куратора призначено' : 'Куратора знято')
     },
     onError: (error: unknown) => {
-      const message = error instanceof ApiError ? error.message : 'Помилка збереження'
+      const message = apiErrorMessage(error, 'Помилка збереження')
       toast.error(message)
     },
   })
@@ -69,7 +69,7 @@ export function useSyncGroups() {
       toast.success('Синхронізацію з ЄДЕБО завершено')
     },
     onError: (error: unknown) => {
-      const message = error instanceof ApiError ? error.message : 'Помилка синхронізації'
+      const message = apiErrorMessage(error, 'Помилка синхронізації')
       toast.error(message)
     },
   })

@@ -28,3 +28,8 @@ export interface PaginatedResponse<T> {
 }
 
 export type SortOrder = 'asc' | 'desc'
+
+/** Повідомлення бекенду з ApiError, інакше — запасний текст. */
+export function apiErrorMessage(err: unknown, fallback: string): string {
+  return err instanceof ApiError ? err.message : fallback
+}

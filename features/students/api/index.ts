@@ -5,7 +5,9 @@ import { toast } from 'sonner'
 
 import { apiGet, apiPost } from '@/lib/api/client'
 import { ENDPOINTS } from '@/lib/api/endpoints'
-import { ApiError, type PaginatedResponse } from '@/types/api'
+import { type PaginatedResponse, apiErrorMessage } from '@/types/api'
+import { downloadBlob } from '@/lib/download'
+import { toActiveFilterValue, type ActiveFilterValue } from '@/lib/active-filter'
 
 import type { StudentDto, StudentFilters } from '../types'
 
@@ -27,7 +29,7 @@ export interface BulkProvisionResult {
 }
 
 /** Стан навчання — єдиний фільтр, що застосовується на сервері. */
-export type StudentListStatus = 'all' | 'active' | 'inactive'
+export type StudentListStatus = ActiveFilterValue
 
 export const studentKeys = {
 	all: ['students'] as const,
@@ -35,16 +37,10 @@ export const studentKeys = {
 	detail: (id: string) => [...studentKeys.all, 'detail', id] as const
 }
 
-function toStatus(isActive: boolean | null | undefined): StudentListStatus {
-	if (isActive === true) return 'active'
-	if (isActive === false) return 'inactive'
-	return 'all'
-}
-
 export function useStudents(filters: StudentFilters) {
 	// Ключ залежить лише від серверного фільтра: пошук/курс/група фільтруються на клієнті,
 	// тож набір рядків не перезапитується на кожне натискання клавіші.
-	const status = toStatus(filters.isActive)
+	const status = toActiveFilterValue(filters.isActive)
 	return useQuery({
 		queryKey: studentKeys.list(status),
 		queryFn: () =>
@@ -65,7 +61,7 @@ export function useSyncStudents() {
 			toast.success('Синхронізацію студентів з ЄДЕБО завершено')
 		},
 		onError: (error: unknown) => {
-			const message = error instanceof ApiError ? error.message : 'Помилка синхронізації'
+			const message = apiErrorMessage(error, 'Помилка синхронізації')
 			toast.error(message)
 		}
 	})
@@ -97,14 +93,7 @@ export function useProvisionAllStudentEmails() {
 				const blob = new Blob([`\uFEFF${lines.join('\r\n')}`], {
 					type: 'text/plain;charset=utf-8'
 				})
-				const url = URL.createObjectURL(blob)
-				const link = document.createElement('a')
-				link.href = url
-				link.download = `student-accounts-${new Date().toISOString().slice(0, 10)}.txt`
-				document.body.appendChild(link)
-				link.click()
-				link.remove()
-				setTimeout(() => URL.revokeObjectURL(url), 0)
+				downloadBlob(blob, `student-accounts-${new Date().toISOString().slice(0, 10)}.txt`)
 			}
 
 			if (result.failed > 0) {
@@ -124,9 +113,7 @@ export function useProvisionAllStudentEmails() {
 		},
 		onError: (error: unknown) => {
 			const message =
-				error instanceof ApiError
-					? error.message
-					: 'Не вдалося масово створити корпоративну пошту'
+				apiErrorMessage(error, 'Не вдалося масово створити корпоративну пошту')
 			toast.error(message)
 		}
 	})

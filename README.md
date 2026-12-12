@@ -143,6 +143,7 @@ app/
 │   ├── admissions/         # applications/, settings/
 │   ├── academic-groups/
 │   ├── students/
+│   ├── academic-certificates/  # [id]/ — друк академічної довідки
 │   ├── teachers/           # + [id]/edit/
 │   ├── attestation/
 │   ├── classrooms/
@@ -168,7 +169,7 @@ features/                   # Модулі функціональності: api
 ├── auth/  setup/  users/  admin/  notifications/  dashboard/
 ├── schedule/  attendance/  grades/  google-classroom/  group-leader/  subgroups/
 ├── surveys/  electives/  rating/  credit-recognition/  academic-mobility/
-├── academic-plans/  curriculum-import/  individual-plans/  teacher-load/
+├── academic-plans/  curriculum-import/  individual-plans/  academic-certificates/  teacher-load/
 ├── diplomas/  admissions/  entrance/  institution/
 └── students/  teachers/  groups/  classrooms/
 
@@ -184,13 +185,29 @@ lib/
 │   ├── client.ts           # Єдиний HTTP-клієнт: Axios + apiGet/apiPost/… + 401-обробка + reCAPTCHA
 │   ├── endpoints.ts        # Константа ENDPOINTS — усі рядки API-шляхів
 │   └── server.ts           # serverGet() — анонімні серверні запити для SEO-сторінок
+├── academic-year.ts        # Поточний/наступний навчальний рік, рік початку навчального року
+├── active-filter.ts        # Селект «усі / активні / неактивні» ↔ isActive фільтра
+├── date.ts                 # toDateOnly (YYYY-MM-DD без зсуву поясу), addDays, mondayOf
+├── download.ts             # downloadBlob() — збереження файлу з Blob
+├── format.ts               # formatDate (ДД.ММ.РРРР), pluralUk (відмінювання за числом)
 ├── recaptcha.ts
 ├── site.ts                 # SITE_URL для canonical, Open Graph, sitemap
 ├── mock-data.ts            # Тестові дані для /grades і /assignments
 └── utils.ts                # cn() — clsx + tailwind-merge
 
+hooks/
+├── use-dismissable.ts      # Закриття дропдауна кліком поза ним / Esc
+├── use-mounted.ts
+├── use-require-auth.ts
+└── use-table-sort.ts       # Клієнтське сортування таблиць (разом із components/common/sort-icon)
+
 store/
 └── auth.store.ts           # Zustand store автентифікації (user → sessionStorage)
+
+types/
+├── api.ts                  # ApiError, apiErrorMessage(), PaginatedResponse, SortOrder
+├── academic.ts             # Спільні енуми бекенду (NationalGrade, GradeScale, TermControlForm, PracticeType, RecognitionStatus, ClassroomType) + підписи
+└── table.ts                # SortState<TColumn> — стан сортування таблиць
 ```
 
 ---
@@ -304,7 +321,8 @@ bun run typecheck
 | `SURVEYS` | `/surveys/` | Опитування та результати |
 | `RATING` | `/rating/` | Рейтинг |
 | `ELECTIVES` | `/electives/` | Каталог, вибори, адміністративне керування, кампанії |
-| `INDIVIDUAL_PLANS` | `/individual-plans/` | Індивідуальні плани |
+| `INDIVIDUAL_PLANS` | `/individual-plans/` | Індивідуальні плани (на кожен навчальний рік) |
+| `ACADEMIC_CERTIFICATES` | `/academic-certificates/` | Академічні довідки (видача, друк) |
 | `CREDIT_RECOGNITION` | `/credit-recognitions/` | Перезарахування кредитів |
 | `ACADEMIC_MOBILITY` | `/academic-mobility/` | Академічна мобільність |
 | `CURRICULUM` | `/curricula/`, `/curriculum-versions/`, `/curriculum-sections/`, `/curriculum-components/`, `/working-curricula/` тощо | Повний домен навчальних планів, імпорт |
@@ -334,7 +352,7 @@ bun run typecheck
 - **ENDPOINTS для всіх шляхів.** Нові ендпоінти додавати до `lib/api/endpoints.ts`.
 - **Колокація функціональності.** API-хуки, компоненти та типи функціональності знаходяться в `features/{feature}/`. Спільні UI-примітиви — в `components/ui/`.
 - **Не дублювати `components/ui/` примітиви.** Використовувати наявні shadcn-компоненти.
-- **Типи фронтенду повинні відповідати DTO бекенду.**
+- **Типи фронтенду повинні відповідати DTO бекенду.** Енум, який повертають кілька модулів бекенду, описується один раз у `types/academic.ts`, а фічі реекспортують його зі свого `types/index.ts` — без локальних копій.
 - **Не перетворювати серверні компоненти на клієнтські** без необхідності. `page.tsx` — без `'use client'`; інтерактив — у `features/{feature}/components/{Feature}Client.tsx`.
 - **`metadata.title` — коротка назва без `| MyKPEFK`**: суфікс додає шаблон кореневого `layout.tsx`.
 - **Серверний `fetch()` — лише через `serverGet()`** і лише для анонімних публічних сторінок.

@@ -29,8 +29,20 @@ import {
 import { cn } from '@/lib/utils'
 
 import { useEducationalPrograms } from '@/features/academic-plans/api'
+import {
+  ADMISSION_BASIS_LABELS,
+  EDUCATION_FORM_LABELS,
+  toProgramOptions,
+} from '@/features/academic-plans/types'
 
 import { useCommitImport, usePreviewImport } from '../api'
+import {
+  type BlockRuleInput,
+  computeOppVolume,
+  ElectiveBlockRules,
+  summarizeElectiveBlocks,
+  toBlockRules,
+} from './ElectiveBlockRules'
 import type {
   AdmissionBasisValue,
   EducationFormValue,
@@ -46,14 +58,11 @@ function termsLabel(c: ParsedComponent): string {
     .join('  ')
 }
 
-/** Технічний код EDEBO-* не показуємо в UI. */
-function formatSpecialtyCode(code: string): string {
-  return code.startsWith('EDEBO-') ? '' : code
-}
-
 function controlLabel(c: ParsedComponent): string {
   const parts: string[] = []
   if (c.examSemesters.length) parts.push(`екз ${c.examSemesters.join(',')}`)
+  if (c.gradedCreditSemesters?.length)
+    parts.push(`диф ${c.gradedCreditSemesters.join(',')}`)
   if (c.creditSemesters.length) parts.push(`зал ${c.creditSemesters.join(',')}`)
   if (c.courseWorkSemesters.length) parts.push(`КР ${c.courseWorkSemesters.join(',')}`)
   return parts.join(' · ')
@@ -73,18 +82,8 @@ export function CurriculumImportClient() {
   const commit = useCommitImport()
   const { data: programs, isFetching: programsLoading } = useEducationalPrograms()
 
-  // Опції ОПП: назва спеціальності + ОПП, освітній рівень — у підрядку.
   const programOptions: ComboboxOption[] = useMemo(
-    () =>
-      (programs ?? [])
-        .filter((p) => p.isActive)
-        .map((p) => {
-          const code = formatSpecialtyCode(p.specialty.code)
-          const label = code
-            ? `${code} ${p.specialty.name} (ОПП: ${p.name})`
-            : `${p.specialty.name} (ОПП: ${p.name})`
-          return { id: p.id, label, sublabel: p.qualificationLevel ?? undefined }
-        }),
+    () => toProgramOptions(programs ?? []),
     [programs],
   )
 
@@ -94,6 +93,18 @@ export function CurriculumImportClient() {
   const [admissionBasis, setAdmissionBasis] = useState<AdmissionBasisValue>('AFTER_9TH_GRADE')
   const [entryYear, setEntryYear] = useState('')
   const [studyDurationMonths, setStudyDurationMonths] = useState('46')
+
+  // ── Обсяг ОПП і правила вибору у вибіркових блоках ──
+  const [blockRules, setBlockRules] = useState<Record<string, BlockRuleInput>>({})
+  const [declaredVolume, setDeclaredVolume] = useState('')
+  const electiveBlocks = useMemo(
+    () => (parsed ? summarizeElectiveBlocks(parsed) : []),
+    [parsed],
+  )
+  const computedVolume = useMemo(
+    () => (parsed ? computeOppVolume(parsed, electiveBlocks, blockRules) : 0),
+    [parsed, electiveBlocks, blockRules],
+  )
 
   const stats = useMemo(() => {
     if (!parsed) return null
@@ -137,7 +148,8 @@ export function CurriculumImportClient() {
         admissionBasis,
         entryYear: Number(entryYear),
         studyDurationMonths: Number(studyDurationMonths),
-        parsed,
+        declaredTotalEcts: declaredVolume ? Number(declaredVolume) : undefined,
+        parsed: { ...parsed, electiveBlocks: toBlockRules(electiveBlocks, blockRules) },
       })
       router.push(
         `/academic-plans/${result.curriculumId}/versions/${result.versionId}/structure`,
@@ -150,6 +162,8 @@ export function CurriculumImportClient() {
   function reset() {
     setParsed(null)
     setFileName(null)
+    setBlockRules({})
+    setDeclaredVolume('')
     if (fileInputRef.current) fileInputRef.current.value = ''
   }
 
@@ -342,6 +356,17 @@ export function CurriculumImportClient() {
         })}
       </div>
 
+      <ElectiveBlockRules
+        blocks={electiveBlocks}
+        rules={blockRules}
+        onRuleChange={(groupCode, value) =>
+          setBlockRules((prev) => ({ ...prev, [groupCode]: value }))
+        }
+        computedVolume={computedVolume}
+        declaredVolume={declaredVolume}
+        onDeclaredVolumeChange={setDeclaredVolume}
+      />
+
       {/* Форма метаданих + запис */}
       <Card className="p-6 space-y-4">
         <h2 className="font-semibold">Метадані для запису в БД</h2>
@@ -371,9 +396,11 @@ export function CurriculumImportClient() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="FULL_TIME">Денна</SelectItem>
-                <SelectItem value="PART_TIME">Заочна</SelectItem>
-                <SelectItem value="DUAL">Дуальна</SelectItem>
+                {(Object.keys(EDUCATION_FORM_LABELS) as EducationFormValue[]).map((k) => (
+                  <SelectItem key={k} value={k}>
+                    {EDUCATION_FORM_LABELS[k]}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
@@ -388,8 +415,11 @@ export function CurriculumImportClient() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="AFTER_9TH_GRADE">На основі 9 класів</SelectItem>
-                <SelectItem value="AFTER_11TH_GRADE">На основі 11 класів</SelectItem>
+                {(Object.keys(ADMISSION_BASIS_LABELS) as AdmissionBasisValue[]).map((k) => (
+                  <SelectItem key={k} value={k}>
+                    {ADMISSION_BASIS_LABELS[k]}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>

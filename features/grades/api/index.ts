@@ -4,8 +4,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
 import { apiGet, apiPatch, apiPost } from '@/lib/api/client'
-import { ApiError } from '@/types/api'
+import { apiErrorMessage } from '@/types/api'
 import { ENDPOINTS } from '@/lib/api/endpoints'
+import { downloadBlob } from '@/lib/download'
 
 import type {
   BulkGradeEntryPayload,
@@ -118,15 +119,6 @@ export function useGradeWeightSettings() {
 
 // ─── Download ────────────────────────────────────────────────────────────────
 
-function triggerDownload(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  a.click()
-  URL.revokeObjectURL(url)
-}
-
 export async function downloadVidomist(
   componentTermId: string,
   groupId: string,
@@ -140,7 +132,7 @@ export async function downloadVidomist(
     `${ENDPOINTS.GRADES.VIDOMIST(componentTermId)}?${params}`,
     { responseType: 'blob' },
   )
-  triggerDownload(blob, `Відомість_${subjectName}.docx`)
+  downloadBlob(blob, `Відомість_${subjectName}.docx`)
 }
 
 export async function downloadJournal(
@@ -159,7 +151,7 @@ export async function downloadJournal(
     `${ENDPOINTS.ATTENDANCE.JOURNAL(componentTermId)}?${params}`,
     { responseType: 'blob' },
   )
-  triggerDownload(blob, `Журнал_${subjectName}.docx`)
+  downloadBlob(blob, `Журнал_${subjectName}.docx`)
 }
 
 // ─── Mutations ──────────────────────────────────────────────────────────────
@@ -174,7 +166,7 @@ export function useRecordGrade() {
       toast.success('Оцінку збережено')
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Не вдалося зберегти оцінку'
+      const msg = apiErrorMessage(err, 'Не вдалося зберегти оцінку')
       toast.error(msg)
     },
   })
@@ -190,7 +182,7 @@ export function useRecordGradesBulk() {
       toast.success('Оцінки збережено')
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Не вдалося зберегти оцінки'
+      const msg = apiErrorMessage(err, 'Не вдалося зберегти оцінки')
       toast.error(msg)
     },
   })
@@ -207,7 +199,7 @@ export function useUpdateGradeWeightSettings() {
       toast.success('Вагову схему оновлено')
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Не вдалося оновити вагову схему'
+      const msg = apiErrorMessage(err, 'Не вдалося оновити вагову схему')
       toast.error(msg)
     },
   })

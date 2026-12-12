@@ -26,7 +26,7 @@ import { useGroups } from '@/features/groups/api'
 import { DEFAULT_GROUP_FILTERS } from '@/features/groups/types'
 import { useGroupWorkingCurriculum } from '@/features/academic-plans/api'
 import { useStudents } from '@/features/students/api'
-import { cn } from '@/lib/utils'
+import { getCurrentAcademicYear } from '@/lib/academic-year'
 
 import { useCreateCreditRecognition } from '../api'
 import {
@@ -51,18 +51,12 @@ interface ItemDraft {
   nationalGrade: NationalGrade | ''
 }
 
-function defaultAcademicYear(): string {
-  const now = new Date()
-  const y = now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1
-  return `${y}-${y + 1}`
-}
-
 function emptyItem(): ItemDraft {
   return {
     componentTermId: '',
     controlForm: null,
     ects: '',
-    academicYear: defaultAcademicYear(),
+    academicYear: getCurrentAcademicYear(),
     finalGrade: '',
     nationalGrade: '',
   }

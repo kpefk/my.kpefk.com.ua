@@ -4,8 +4,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
 import { apiGet, apiPut } from '@/lib/api/client'
-import { ApiError } from '@/types/api'
+import { apiErrorMessage } from '@/types/api'
 import { ENDPOINTS } from '@/lib/api/endpoints'
+import { downloadBlob } from '@/lib/download'
 
 import type { GroupRatingDto, SetRatingBonusPayload } from '../types'
 
@@ -50,7 +51,7 @@ export function useSetRatingBonus() {
       toast.success('Додатковий бал збережено')
     },
     onError: (err: unknown) => {
-      const msg = err instanceof ApiError ? err.message : 'Не вдалося зберегти додатковий бал'
+      const msg = apiErrorMessage(err, 'Не вдалося зберегти додатковий бал')
       toast.error(msg)
     },
   })
@@ -72,10 +73,5 @@ export async function downloadRatingXlsx(
     `${ENDPOINTS.RATING.GROUP_EXPORT(groupId)}?${params}`,
     { responseType: 'blob' },
   )
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = `Рейтинг_${groupName}_${academicYear}_сем${semesterNumber}.xlsx`
-  a.click()
-  URL.revokeObjectURL(url)
+  downloadBlob(blob, `Рейтинг_${groupName}_${academicYear}_сем${semesterNumber}.xlsx`)
 }

@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Loader2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
-import { Combobox, type ComboboxOption } from '@/components/ui/combobox'
+import { Combobox } from '@/components/ui/combobox'
 import {
   Dialog,
   DialogContent,
@@ -29,34 +29,8 @@ import {
   EDUCATION_FORM_LABELS,
   type AdmissionBasis,
   type EducationForm,
-  type EducationalProgramDto,
+  toProgramOptions,
 } from '../types'
-
-// ─── Helpers ─────────────────────────────────────────────────────────────────
-
-/**
- * `specialty.code` is either a proper academic code ("F3", "121")
- * or a technical EDEBO fallback ("EDEBO-2550") that must not appear in the UI.
- */
-function formatSpecialtyCode(code: string): string {
-  return code.startsWith('EDEBO-') ? '' : code
-}
-
-function toProgramOptions(programs: EducationalProgramDto[]): ComboboxOption[] {
-  return programs
-    .filter((p) => p.isActive)
-    .map((p) => {
-      const code = formatSpecialtyCode(p.specialty.code)
-      const line1 = code
-        ? `${code} ${p.specialty.name} (ОПП: ${p.name})`
-        : `${p.specialty.name} (ОПП: ${p.name})`
-      return {
-        id: p.id,
-        label: line1,
-        sublabel: p.qualificationLevel ?? undefined,
-      }
-    })
-}
 
 // ─── Dialog ───────────────────────────────────────────────────────────────────
 

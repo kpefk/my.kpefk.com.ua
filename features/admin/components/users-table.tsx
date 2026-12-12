@@ -1,8 +1,7 @@
 'use client'
 
-import { useState } from 'react'
-import { ChevronDown, ChevronUp, ChevronsUpDown } from 'lucide-react'
-
+import { SortIcon } from '@/components/common/sort-icon'
+import { useTableSort } from '@/hooks/use-table-sort'
 import { StatusMark } from '@/components/common/status-mark'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
@@ -15,29 +14,17 @@ import {
 } from '@/components/ui/table'
 
 import { USER_ROLE_LABELS } from '@/lib/types/user-role.types'
-import { cn } from '@/lib/utils'
+import type { SortState as TableSortState } from '@/types/table'
 
 import { getUserDisplayName, type AdminUserDto } from '../types'
 
-interface SortState {
-  column: 'email' | 'role' | 'isActive' | 'createdAt' | null
-  direction: 'asc' | 'desc'
-}
+type SortColumn = 'email' | 'role' | 'isActive' | 'createdAt'
+type SortState = TableSortState<SortColumn>
 
 interface UsersTableProps {
   users: AdminUserDto[]
   isLoading: boolean
   onRowClick: (u: AdminUserDto) => void
-}
-
-function SortIcon({ column, sort }: { column: SortState['column']; sort: SortState }) {
-  const cls = 'ml-1 inline align-[-3px]'
-  if (sort.column !== column) {
-    return <ChevronsUpDown size={14} strokeWidth={1.5} className={cn(cls, 'text-muted-foreground/60')} />
-  }
-  return sort.direction === 'asc'
-    ? <ChevronUp size={14} strokeWidth={1.5} className={cls} />
-    : <ChevronDown size={14} strokeWidth={1.5} className={cls} />
 }
 
 const TWO_FACTOR_LABELS: Record<string, string> = {
@@ -67,14 +54,7 @@ function sortUsers(users: AdminUserDto[], sort: SortState): AdminUserDto[] {
 const SKELETON_ROWS = 8
 
 export function UsersTable({ users, isLoading, onRowClick }: UsersTableProps) {
-  const [sort, setSort] = useState<SortState>({ column: 'createdAt', direction: 'desc' })
-
-  const handleSort = (column: SortState['column']) =>
-    setSort((prev) =>
-      prev.column === column
-        ? { column, direction: prev.direction === 'asc' ? 'desc' : 'asc' }
-        : { column, direction: 'asc' }
-    )
+  const [sort, handleSort] = useTableSort<SortColumn>({ column: 'createdAt', direction: 'desc' })
 
   const sorted = sortUsers(users, sort)
 
@@ -84,19 +64,19 @@ export function UsersTable({ users, isLoading, onRowClick }: UsersTableProps) {
         <TableHeader>
           <TableRow className="bg-muted/40 hover:bg-muted/40">
             <TableHead className="cursor-pointer select-none" onClick={() => handleSort('email')}>
-              Email <SortIcon column="email" sort={sort} />
+              Email <SortIcon column="email" sort={sort} showIdle />
             </TableHead>
             <TableHead className="hidden md:table-cell">ПІБ</TableHead>
             <TableHead className="cursor-pointer select-none hidden sm:table-cell" onClick={() => handleSort('role')}>
-              Роль <SortIcon column="role" sort={sort} />
+              Роль <SortIcon column="role" sort={sort} showIdle />
             </TableHead>
             <TableHead className="hidden lg:table-cell">Група / Посада</TableHead>
             <TableHead className="cursor-pointer select-none" onClick={() => handleSort('isActive')}>
-              Статус <SortIcon column="isActive" sort={sort} />
+              Статус <SortIcon column="isActive" sort={sort} showIdle />
             </TableHead>
             <TableHead>2FA</TableHead>
             <TableHead className="cursor-pointer select-none hidden lg:table-cell" onClick={() => handleSort('createdAt')}>
-              Зареєстровано <SortIcon column="createdAt" sort={sort} />
+              Зареєстровано <SortIcon column="createdAt" sort={sort} showIdle />
             </TableHead>
           </TableRow>
         </TableHeader>

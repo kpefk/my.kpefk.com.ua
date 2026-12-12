@@ -1,15 +1,16 @@
 // ─── Credit recognition DTOs (mirror backend src/credit-recognition/dto/*) ──────
 
-export type RecognitionStatus = 'DRAFT' | 'CONFIRMED'
+import {
+  RECOGNITION_STATUS_LABELS,
+  type NationalGrade,
+  type RecognitionStatus,
+} from '@/types/academic'
+
+export { RECOGNITION_STATUS_LABELS }
+export type { NationalGrade, RecognitionStatus }
+
 export type CreditRecognitionType = 'PRIOR_EDUCATION' | 'NON_FORMAL'
 
-export type NationalGrade =
-  | 'EXCELLENT'
-  | 'GOOD'
-  | 'SATISFACTORY'
-  | 'UNSATISFACTORY'
-  | 'PASSED'
-  | 'NOT_PASSED'
 
 export interface CreditRecognitionItemDto {
   id: string
@@ -71,7 +72,3 @@ export const RECOGNITION_TYPE_LABELS: Record<CreditRecognitionType, string> = {
   NON_FORMAL: 'Неформальна освіта',
 }
 
-export const RECOGNITION_STATUS_LABELS: Record<RecognitionStatus, string> = {
-  DRAFT: 'Чернетка',
-  CONFIRMED: 'Підтверджено',
-}

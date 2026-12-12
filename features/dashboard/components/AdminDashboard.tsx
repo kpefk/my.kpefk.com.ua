@@ -4,9 +4,11 @@ import Link from 'next/link'
 
 import { Skeleton } from '@/components/ui/skeleton'
 import { USER_ROLE_LABELS, type UserRole } from '@/lib/types/user-role.types'
+import { getCurrentAcademicYear } from '@/lib/academic-year'
+import { pluralUk } from '@/lib/format'
 
 import { useAdminDashboardStats } from '../api'
-import { currentAcademicYear, currentSemester, formatAcademicYear, ukPlural } from '../types'
+import { currentSemester, formatAcademicYear } from '../types'
 import { DashboardSection, EmptyHint, PageHeading, QuickLinks, StatCard } from './dashboard-ui'
 import { useQuickLinks } from './dashboard-links'
 import { SetupGuide } from './SetupGuide'
@@ -57,7 +59,7 @@ export function AdminDashboard({ teaches }: { teaches: boolean }) {
     <div className="flex flex-col gap-6">
       <PageHeading
         title="Головна"
-        context={`Адміністратор · ${formatAcademicYear(currentAcademicYear())} н. р., ${currentSemester()} семестр`}
+        context={`Адміністратор · ${formatAcademicYear(getCurrentAcademicYear())} н. р., ${currentSemester()} семестр`}
       />
 
       {isError && (
@@ -76,7 +78,7 @@ export function AdminDashboard({ teaches }: { teaches: boolean }) {
           value={stats?.users.total ?? '—'}
           hint={
             stats
-              ? `${stats.users.active} ${ukPlural(stats.users.active, ['активний', 'активні', 'активних'])}`
+              ? `${stats.users.active} ${pluralUk(stats.users.active, ['активний', 'активні', 'активних'])}`
               : undefined
           }
           href="/users"
@@ -94,7 +96,7 @@ export function AdminDashboard({ teaches }: { teaches: boolean }) {
           value={stats?.teachers.active ?? '—'}
           hint={
             stats
-              ? `${stats.teachers.withAccount} ${ukPlural(stats.teachers.withAccount, ['має', 'мають', 'мають'])} акаунт`
+              ? `${stats.teachers.withAccount} ${pluralUk(stats.teachers.withAccount, ['має', 'мають', 'мають'])} акаунт`
               : undefined
           }
           href="/teachers"

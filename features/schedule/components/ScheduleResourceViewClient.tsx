@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils'
 import { useTeachers } from '@/features/teachers/api'
 import { DEFAULT_FILTERS } from '@/features/teachers/types'
 import { useClassrooms } from '@/features/classrooms/api'
+import { getCurrentAcademicYear } from '@/lib/academic-year'
 
 import { useScheduleByClassroom, useScheduleByTeacher } from '../api'
 import {
@@ -24,13 +25,10 @@ import {
   type CrossScheduleEntryDto,
 } from '../types'
 
-type Mode = 'teacher' | 'classroom'
+/** Стабільний порожній масив: `?? []` давав би новий масив на кожному рендері й скидав useMemo. */
+const NO_ENTRIES: CrossScheduleEntryDto[] = []
 
-function currentAcademicYear(): string {
-  const now = new Date()
-  const y = now.getFullYear()
-  return now.getMonth() >= 8 ? `${y}-${y + 1}` : `${y - 1}-${y}`
-}
+type Mode = 'teacher' | 'classroom'
 
 const YEAR_OPTIONS: string[] = (() => {
   const base = new Date().getFullYear()
@@ -43,7 +41,7 @@ const YEAR_OPTIONS: string[] = (() => {
 export function ScheduleResourceViewClient() {
   const [mode, setMode] = useState<Mode>('teacher')
   const [resourceId, setResourceId] = useState('')
-  const [academicYear, setAcademicYear] = useState(currentAcademicYear())
+  const [academicYear, setAcademicYear] = useState(getCurrentAcademicYear())
   const [semester, setSemester] = useState(1)
   const [parityView, setParityView] = useState<'ODD' | 'EVEN'>('ODD')
 
@@ -61,7 +59,7 @@ export function ScheduleResourceViewClient() {
     semester,
   )
   const active = mode === 'teacher' ? teacherView : classroomView
-  const entries = active.data ?? []
+  const entries = active.data ?? NO_ENTRIES
 
   const options: ComboboxOption[] =
     mode === 'teacher'

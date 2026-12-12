@@ -50,6 +50,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import { useUser } from '@/store/auth.store'
 import { ApiError } from '@/types/api'
+import { getCurrentAcademicYear } from '@/lib/academic-year'
 
 import {
   downloadScheduleIcs,
@@ -88,6 +89,7 @@ import {
   type PlacementOptionDto,
   type PracticePeriodDto,
   type ScheduleDto,
+  type CrossScheduleEntryDto,
   type ScheduleEntryDto,
   type ScheduleProgressDto,
 } from '../types'
@@ -132,15 +134,11 @@ const NO_PRACTICES: PracticePeriodDto[] = []
  * Область розкладу з власною прокруткою: отримує фокус (клік або Tab), після
  * чого стрілки клавіатури гортають таблицю, а не всю сторінку.
  */
+/** Стабільний порожній масив: `?? []` давав би новий масив на кожному рендері й скидав useMemo. */
+const NO_ENTRIES: ScheduleEntryDto[] = []
+
 const SCROLL_REGION_CLASS =
   'overflow-auto max-h-[calc(100vh-12rem)] rounded-lg border border-border outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
-
-/** Поточний навчальний рік: з вересня — новий. */
-function currentAcademicYear(): string {
-  const now = new Date()
-  const y = now.getFullYear()
-  return now.getMonth() >= 8 ? `${y}-${y + 1}` : `${y - 1}-${y}`
-}
 
 const YEAR_OPTIONS: string[] = (() => {
   const base = new Date().getFullYear()
@@ -160,7 +158,7 @@ export function ScheduleBuilderClient() {
   const user = useUser()
   const canManage = !!user && DISPATCHER_ROLES.includes(user.role)
 
-  const [academicYear, setAcademicYear] = useState(currentAcademicYear())
+  const [academicYear, setAcademicYear] = useState(getCurrentAcademicYear())
   const [groupId, setGroupId] = useState('')
   const [semester, setSemester] = useState<number | null>(null)
   // Парність, коли тижнів періоду немає (розклад ще не створено, «Всі групи»).
@@ -193,7 +191,7 @@ export function ScheduleBuilderClient() {
     effectiveSemester,
   )
   const schedule = response?.schedule ?? null
-  const entries = schedule?.entries ?? []
+  const entries = schedule?.entries ?? NO_ENTRIES
 
   // Тижні періоду дії: навігація показує сітку тієї парності, до якої належить
   // обраний тиждень, і дати в заголовках днів.
@@ -1432,10 +1430,7 @@ function WarningBanner({ text }: { text: string }) {
 // ─── All Groups View ──────────────────────────────────────────────────────────
 
 /** Заняття зведеної сітки: DTO + прив'язка до групи. */
-interface FlatEntry extends ScheduleEntryDto {
-  groupId: string
-  groupName: string
-}
+type FlatEntry = CrossScheduleEntryDto
 
 function AllGroupsView({
   groups,

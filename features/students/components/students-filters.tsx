@@ -12,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { fromActiveFilterValue, toActiveFilterValue } from '@/lib/active-filter'
 
 import { DEFAULT_STUDENT_FILTERS, type StudentFilters } from '../types'
 
@@ -43,18 +44,6 @@ const STATUS_OPTIONS = [
   { value: 'active', label: 'Навчається' },
   { value: 'inactive', label: 'Не навчається (завершили / відраховано / академ.)' },
 ] as const
-
-function statusToFilter(value: string): boolean | null {
-  if (value === 'active') return true
-  if (value === 'inactive') return false
-  return null
-}
-
-function filterToStatus(value: boolean | null): string {
-  if (value === true) return 'active'
-  if (value === false) return 'inactive'
-  return 'all'
-}
 
 function activeCount(f: StudentFilters, search: string): number {
   let n = 0
@@ -176,8 +165,8 @@ export function StudentsFilters({ filters, onChange, courses, groups, forms }: S
 
       <FilterField label="Статус">
         <Select
-          value={filterToStatus(filters.isActive)}
-          onValueChange={(v) => onChange({ ...filters, isActive: statusToFilter(v) })}
+          value={toActiveFilterValue(filters.isActive)}
+          onValueChange={(v) => onChange({ ...filters, isActive: fromActiveFilterValue(v) })}
         >
           <SelectTrigger>
             <SelectValue placeholder="Всі" />

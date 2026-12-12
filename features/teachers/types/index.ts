@@ -1,3 +1,5 @@
+import { pluralUk } from '@/lib/format'
+
 export interface TeacherDto {
   id: string
   /** Адреса публічного профілю /teachers/<slug> (транслітерація ПІБ). */
@@ -99,11 +101,7 @@ export const HOURS_PER_ECTS_CREDIT = 30
 /** 1 кредит · 2 кредити · 5 кредитів · 1,5 кредиту */
 export function creditsWord(credits: number): string {
   if (!Number.isInteger(credits)) return 'кредиту'
-  const mod10 = credits % 10
-  const mod100 = credits % 100
-  if (mod10 === 1 && mod100 !== 11) return 'кредит'
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'кредити'
-  return 'кредитів'
+  return pluralUk(credits, ['кредит', 'кредити', 'кредитів'])
 }
 
 export function parseCredits(value: string | number | null): number | null {
@@ -243,14 +241,7 @@ export function getFullName(t: TeacherDto): string {
   return `${t.lastName} ${t.firstName} ${t.middleName ?? ''}`.trim()
 }
 
-export const formatDate = (date: string | null | undefined): string =>
-  date
-    ? new Intl.DateTimeFormat('uk-UA', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-      }).format(new Date(date))
-    : '—'
+export { formatDate } from '@/lib/format'
 
 /** stage у ЄДЕБО — кількість повних років стажу. */
 export function formatStage(years: number | null | undefined): string {

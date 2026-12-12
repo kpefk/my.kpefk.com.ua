@@ -1,15 +1,16 @@
 // ─── Academic mobility DTOs (mirror backend src/academic-mobility/dto/*) ────────
 
-export type RecognitionStatus = 'DRAFT' | 'CONFIRMED'
+import {
+  RECOGNITION_STATUS_LABELS,
+  type NationalGrade,
+  type RecognitionStatus,
+} from '@/types/academic'
+
+export { RECOGNITION_STATUS_LABELS }
+export type { NationalGrade, RecognitionStatus }
+
 export type MobilityDirection = 'OUTBOUND' | 'INBOUND'
 
-export type NationalGrade =
-  | 'EXCELLENT'
-  | 'GOOD'
-  | 'SATISFACTORY'
-  | 'UNSATISFACTORY'
-  | 'PASSED'
-  | 'NOT_PASSED'
 
 export interface AcademicMobilityItemDto {
   id: string
@@ -79,7 +80,3 @@ export const MOBILITY_DIRECTION_LABELS: Record<MobilityDirection, string> = {
   INBOUND: 'Вхідна',
 }
 
-export const MOBILITY_STATUS_LABELS: Record<RecognitionStatus, string> = {
-  DRAFT: 'Чернетка',
-  CONFIRMED: 'Підтверджено',
-}

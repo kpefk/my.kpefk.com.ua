@@ -9,15 +9,11 @@ import type { LessonSlotDto } from '@/features/attendance/types'
 import { MyTeacherLoadCard } from '@/features/teacher-load/components/my-teacher-load-card'
 import type { UserRole } from '@/lib/types/user-role.types'
 import { cn } from '@/lib/utils'
+import { pluralUk } from '@/lib/format'
+import { toDateOnly } from '@/lib/date'
 
-import { ukPlural } from '../types'
 import { ATTENDANCE_ROLES } from './dashboard-links'
 import { DashboardSection, EmptyHint } from './dashboard-ui'
-
-function toYMD(d: Date): string {
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
-}
 
 /**
  * Викладацький блок головної: пари на сьогодні й навантаження.
@@ -61,13 +57,13 @@ export function TeacherSection({
 
 /** Власні пари на сьогодні з позначкою, чи заповнено журнал. */
 function TodayLessons() {
-  const today = toYMD(new Date())
+  const today = toDateOnly(new Date())
   const { data: lessons = [], isLoading, isError } = useLessons(today)
 
   const filled = lessons.filter((l) => l.hasSession).length
   const description =
     lessons.length > 0
-      ? `${lessons.length} ${ukPlural(lessons.length, ['пара', 'пари', 'пар'])} · журнал заповнено для ${filled}`
+      ? `${lessons.length} ${pluralUk(lessons.length, ['пара', 'пари', 'пар'])} · журнал заповнено для ${filled}`
       : undefined
 
   return (

@@ -13,6 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { MyJournal } from '@/features/attendance/components/my-journal'
 import { useUser } from '@/store/auth.store'
+import { getCurrentAcademicYear } from '@/lib/academic-year'
 
 import { useMyDisciplines } from '../api'
 import type { TeacherDisciplineDto } from '../types'
@@ -33,12 +34,6 @@ const ELEVATED_ROLES = [
   'DIRECTOR',
   'ADMINISTRATOR',
 ]
-
-function defaultAcademicYear(): string {
-  const now = new Date()
-  const y = now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1
-  return `${y}-${y + 1}`
-}
 
 export function GradesClient() {
   const user = useUser()
@@ -64,7 +59,7 @@ export function GradesClient() {
 }
 
 function StudentGradesView({ studentId }: { studentId: string }) {
-  const [academicYear, setAcademicYear] = useState(defaultAcademicYear)
+  const [academicYear, setAcademicYear] = useState(getCurrentAcademicYear)
 
   return (
     <div className="flex flex-col gap-6 p-4 sm:p-6">
@@ -95,7 +90,7 @@ function StudentGradesView({ studentId }: { studentId: string }) {
 }
 
 function TeacherGradesView() {
-  const [academicYear, setAcademicYear] = useState(defaultAcademicYear)
+  const [academicYear, setAcademicYear] = useState(getCurrentAcademicYear)
   const [selected, setSelected] = useState<TeacherDisciplineDto | null>(null)
 
   const { data: disciplines = [], isLoading } = useMyDisciplines(academicYear)

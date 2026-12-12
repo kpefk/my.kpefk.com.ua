@@ -76,7 +76,12 @@ api.interceptors.response.use(
       if (typeof window !== 'undefined') {
         const { useAuthStore } = await import('@/store/auth.store')
         useAuthStore.getState().logout()
-        if (!originalRequest?.skipAuthRedirect) window.location.href = '/sign-in'
+        if (!originalRequest?.skipAuthRedirect) {
+          // Інтерцептор живе поза React — router недоступний; повне перезавантаження
+          // ще й скидає кеш TanStack Query попередньої сесії.
+          // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+          window.location.href = '/sign-in'
+        }
       }
       return Promise.reject(new ApiError('Сесія завершена', 401))
     }

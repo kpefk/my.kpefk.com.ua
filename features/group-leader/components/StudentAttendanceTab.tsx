@@ -1,10 +1,11 @@
 'use client'
 
 import { Skeleton } from '@/components/ui/skeleton'
-import { StatusMark } from '@/components/common/status-mark'
+import { StatusMark, type StatusMarkTone } from '@/components/common/status-mark'
 import { LESSON_TYPE_LABELS } from '@/features/schedule/types'
 
 import { useStudentAttendance } from '../api'
+import type { AttendanceStatus } from '../types'
 import {
   formatRate,
   isLowRate,
@@ -15,6 +16,21 @@ import {
 } from './attendance-ui'
 
 const MISSES_SHOWN = 30
+
+/** Пропуск у списку: «нп» (EXCUSED) — окремо від неповажної відсутності. */
+const MISS_TONE: Record<AttendanceStatus, StatusMarkTone> = {
+  PRESENT: 'solid',
+  LATE: 'accent',
+  EXCUSED: 'hollow',
+  ABSENT: 'destructive',
+}
+
+const MISS_LABEL: Record<AttendanceStatus, string> = {
+  PRESENT: 'Присутній',
+  LATE: 'Запізнення',
+  EXCUSED: 'З поважної причини',
+  ABSENT: 'Відсутній',
+}
 
 interface StudentAttendanceTabProps {
   groupId: string
@@ -112,11 +128,9 @@ export function StudentAttendanceTab({
                     {m.comment ? ` · ${m.comment}` : ''}
                   </p>
                 </div>
-                {m.status === 'LATE' ? (
-                  <StatusMark tone="accent" className="shrink-0">Запізнення</StatusMark>
-                ) : (
-                  <StatusMark tone="destructive" className="shrink-0">Відсутній</StatusMark>
-                )}
+                <StatusMark tone={MISS_TONE[m.status]} className="shrink-0">
+                  {MISS_LABEL[m.status]}
+                </StatusMark>
               </li>
             ))}
           </ul>

@@ -17,23 +17,16 @@ import { ButtonGroup } from '@/components/ui/button-group'
 import { Skeleton } from '@/components/ui/skeleton'
 import { GoogleClassroomSheetButton } from '@/features/google-classroom/components/GoogleClassroomSheet'
 import { cn } from '@/lib/utils'
+import { toDateOnly } from '@/lib/date'
 
 import { useLessons, useOpenSession, usePracticeNotices } from '../api'
 import type { PracticeNoticeDto } from '../types'
 import { LessonJournal } from './lesson-journal'
 
-function pad(n: number): string {
-  return String(n).padStart(2, '0')
-}
-
-function toYMD(d: Date): string {
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
-}
-
 function shiftDay(ymd: string, delta: number): string {
   const d = new Date(`${ymd}T00:00:00`)
   d.setDate(d.getDate() + delta)
-  return toYMD(d)
+  return toDateOnly(d)
 }
 
 /** «Пʼятниця, 6 листопада» — місяць у родовому відмінку, з малої літери. */
@@ -44,7 +37,7 @@ function formatUaDate(ymd: string): string {
   return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)}, ${dayMonth}`
 }
 
-const TODAY = toYMD(new Date())
+const TODAY = toDateOnly(new Date())
 
 export function AttendanceClient() {
   const [date, setDate] = useState(TODAY)

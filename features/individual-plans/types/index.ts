@@ -26,6 +26,8 @@ export interface IndividualPlanItemDto {
 export interface IndividualPlanDto {
   id: string
   studentId: string
+  /** Навчальний рік ІНП ("2025-2026") — ІНП складається на кожен рік (Наказ 510, п. 5.12). */
+  academicYear: string
   assignmentId: string
   isActive: boolean
   notes: string | null
@@ -47,6 +49,7 @@ export interface IndividualPlanDto {
 export interface CreateIndividualPlanPayload {
   studentId: string
   assignmentId: string
+  academicYear?: string
   notes?: string
 }
 
@@ -63,6 +66,7 @@ export interface UpdatePlanItemPayload {
 }
 
 export interface GenerateForGroupResult {
+  academicYear: string
   created: number
   skipped: number
   total: number

@@ -1,8 +1,9 @@
 'use client'
 
-import { useState } from 'react'
-import { ChevronDown, ChevronUp, GraduationCap, UserCheck, UserX } from 'lucide-react'
+import { GraduationCap, UserCheck, UserX } from 'lucide-react'
 
+import { SortIcon } from '@/components/common/sort-icon'
+import { useTableSort } from '@/hooks/use-table-sort'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
@@ -13,27 +14,17 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import type { SortState as TableSortState } from '@/types/table'
 
 import { isStudentActive, studentStatus, type StudentDto } from '../types'
 
-interface SortState {
-  column: 'personFIO' | 'groupName' | 'courseName' | 'isActive' | null
-  direction: 'asc' | 'desc'
-}
+type SortColumn = 'personFIO' | 'groupName' | 'courseName' | 'isActive'
+type SortState = TableSortState<SortColumn>
 
 interface StudentsTableProps {
   students: StudentDto[]
   isLoading: boolean
   onRowClick: (s: StudentDto) => void
-}
-
-function SortIcon({ column, sort }: { column: SortState['column']; sort: SortState }) {
-  if (sort.column !== column) return null
-  return sort.direction === 'asc' ? (
-    <ChevronUp size={14} className="inline ml-1" />
-  ) : (
-    <ChevronDown size={14} className="inline ml-1" />
-  )
 }
 
 function sortStudents(students: StudentDto[], sort: SortState): StudentDto[] {
@@ -101,15 +92,7 @@ function StudentStatusBadge({ student }: { student: StudentDto }) {
 const SKELETON_ROWS = 10
 
 export function StudentsTable({ students, isLoading, onRowClick }: StudentsTableProps) {
-  const [sort, setSort] = useState<SortState>({ column: null, direction: 'asc' })
-
-  const handleSort = (column: SortState['column']) => {
-    setSort((prev) =>
-      prev.column === column
-        ? { column, direction: prev.direction === 'asc' ? 'desc' : 'asc' }
-        : { column, direction: 'asc' }
-    )
-  }
+  const [sort, handleSort] = useTableSort<SortColumn>({ column: null, direction: 'asc' })
 
   const sorted = sortStudents(students, sort)
 

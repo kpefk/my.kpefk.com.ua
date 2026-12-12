@@ -12,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { fromActiveFilterValue, toActiveFilterValue } from '@/lib/active-filter'
 
 import {
   ADMISSION_BASIS_LABELS,
@@ -118,11 +119,11 @@ export function AcademicPlansFilters({ filters, onChange }: AcademicPlansFilters
 
       {/* Active/inactive */}
       <Select
-        value={filters.isActive === null ? 'all' : filters.isActive ? 'active' : 'inactive'}
+        value={toActiveFilterValue(filters.isActive)}
         onValueChange={(v) =>
           onChange({
             ...filters,
-            isActive: v === 'all' ? null : v === 'active',
+            isActive: fromActiveFilterValue(v),
           })
         }
       >

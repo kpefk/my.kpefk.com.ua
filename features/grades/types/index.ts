@@ -1,21 +1,15 @@
 // ─── Grades DTOs (mirror backend src/grades/dto/*) ──────────────────────────
 
-export type GradeScale = 'TWELVE_POINT' | 'FIVE_POINT'
+import type { GradeScale, NationalGrade, TermControlForm } from '@/types/academic'
+
+export type { GradeScale, NationalGrade, TermControlForm }
 
 /** Джерело оцінки: звичайна / перезарахована / академічна мобільність. */
 export type GradeOrigin = 'REGULAR' | 'RECOGNIZED' | 'MOBILITY'
 
-export type NationalGrade =
-  | 'EXCELLENT'
-  | 'GOOD'
-  | 'SATISFACTORY'
-  | 'UNSATISFACTORY'
-  | 'PASSED'
-  | 'NOT_PASSED'
 
 export type SemesterGradeStatus = 'ACTIVE' | 'SUPERSEDED'
 
-export type TermControlForm = 'EXAM' | 'CREDIT' | 'GRADED_CREDIT'
 
 // ─── Response DTOs ──────────────────────────────────────────────────────────
 

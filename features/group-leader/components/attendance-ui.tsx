@@ -8,6 +8,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
+import { getAcademicYearStart } from '@/lib/academic-year'
 
 import type { AttendanceCounts } from '../types'
 
@@ -160,7 +161,7 @@ export function currentMonthKey(): string {
 /** Місяці поточного навчального року від вересня до поточного, найновіший першим. */
 export function academicYearMonths(): string[] {
   const now = new Date()
-  const startYear = now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1
+  const startYear = getAcademicYearStart(now)
   const result: string[] = []
   for (let d = new Date(startYear, 8, 1); d <= now; d.setMonth(d.getMonth() + 1)) {
     result.push(monthKey(d.getFullYear(), d.getMonth()))
