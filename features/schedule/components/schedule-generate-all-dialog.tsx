@@ -276,7 +276,7 @@ export function ScheduleGenerateAllDialog({
                       {r.entries} занять
                       {r.warnings.length > 0 && (
                         <span className="block text-warning">
-                          {r.entries === 0 && r.semesterNumber === 0
+                          {r.entries === 0 && r.planSemesterNumber === 0
                             ? r.warnings[0]
                             : `${r.warnings.length} попереджень`}
                         </span>

@@ -154,6 +154,9 @@ function isSemester2Passed(academicYear: string): boolean {
   return new Date() > semester2End
 }
 
+/** Семестр навчального року для наскрізного: непарний — 1-й (осінній), парний — 2-й. */
+const termOf = (planSemester: number): number => (planSemester % 2 === 1 ? 1 : 2)
+
 export function ScheduleBuilderClient() {
   const user = useUser()
   const canManage = !!user && DISPATCHER_ROLES.includes(user.role)
@@ -177,10 +180,12 @@ export function ScheduleBuilderClient() {
   const selectedGroup = groups.find((g) => g.groupId === groupId)
   const isAllGroups = groupId === ALL_GROUPS_SENTINEL
 
-  // Семестри з РНП обраної групи.
-  const semesterOptions = selectedGroup?.semesterNumbers ?? []
-  const effectiveSemester =
-    semester ?? semesterOptions[0] ?? 1
+  // Розклад складається на 1-й (осінній) і 2-й (весняний) семестр навчального
+  // року; наскрізний семестр групи (3, 4…) з її РНП — лише довідково.
+  const planSemesters = selectedGroup?.planSemesterNumbers ?? []
+  const semesterOptions = [1, 2].filter((t) => planSemesters.some((n) => termOf(n) === t))
+  const effectiveSemester = semester ?? semesterOptions[0] ?? 1
+  const planSemester = planSemesters.find((n) => termOf(n) === effectiveSemester) ?? null
 
   // Блокування змін після завершення 2-го семестру.
   const semesterLocked = isSemester2Passed(academicYear)
@@ -309,7 +314,7 @@ export function ScheduleBuilderClient() {
   )
 
   // Позиція семестру в році для денної сітки: 1 = осінь, 2 = весна.
-  const dayTerm = effectiveSemester % 2 === 1 ? 1 : 2
+  const dayTerm = effectiveSemester
   const { data: daySchedule, isLoading: dayLoading } = useDaySchedule(
     { academicYear, term: dayTerm, dayOfWeek, weekParity: parityView },
     isAllGroups && allGroupsMode === 'day',
@@ -667,11 +672,14 @@ export function ScheduleBuilderClient() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {semesterOptions.map((s) => (
-                  <SelectItem key={s} value={String(s)}>
-                    {s} семестр
-                  </SelectItem>
-                ))}
+                {semesterOptions.map((t) => {
+                  const plan = planSemesters.find((n) => termOf(n) === t)
+                  return (
+                    <SelectItem key={t} value={String(t)}>
+                      {t} семестр{plan !== undefined ? ` (${plan}-й навчання)` : ''}
+                    </SelectItem>
+                  )
+                })}
               </SelectContent>
             </Select>
           </div>
@@ -736,7 +744,7 @@ export function ScheduleBuilderClient() {
           groupId={groupId}
           groupName={selectedGroup.groupName}
           academicYear={academicYear}
-          semesterNumber={effectiveSemester}
+          planSemesterNumber={planSemester ?? 0}
           periods={practicePeriods}
           canEdit={canManage && !semesterLocked}
           maxSlot={bellsForShift(selectedGroup.shift).length}
@@ -1455,23 +1463,21 @@ function AllGroupsView({
 
   const dialogGroupId = addForGroup ?? editEntry?.groupId ?? ''
   const dialogGroup = groups.find((g) => g.groupId === dialogGroupId)
-  const dialogRealSemester = dialogGroup?.semesterNumbers[selectedSemester - 1] ?? selectedSemester
 
   const { data: subjects = [] } = useAvailableSubjects(
     dialogGroupId,
     academicYear,
-    dialogRealSemester,
+    selectedSemester,
     dialogOpen && (!!addForGroup || !!editEntry),
   )
 
+  // semesterNumber розкладу — семестр навчального року (1 / 2), як і selectedSemester.
   const activeGroups = useMemo(() => {
-    const positionIndex = selectedSemester - 1
     const groupIds = new Set<string>()
     for (const g of groups) {
-      const realSemester = g.semesterNumbers[positionIndex]
-      if (realSemester === undefined) continue
       const hasSchedule = allSchedules.some(
-        (s) => s.groupId === g.groupId && s.semesterNumber === realSemester && s.entries.length > 0,
+        (s) =>
+          s.groupId === g.groupId && s.semesterNumber === selectedSemester && s.entries.length > 0,
       )
       if (hasSchedule) groupIds.add(g.groupId)
     }
@@ -1479,18 +1485,15 @@ function AllGroupsView({
   }, [groups, allSchedules, selectedSemester])
 
   const flatEntries = useMemo<FlatEntry[]>(() => {
-    const positionIndex = selectedSemester - 1
     const result: FlatEntry[] = []
     for (const s of allSchedules) {
-      const g = groups.find((gr) => gr.groupId === s.groupId)
-      const realSemester = g?.semesterNumbers[positionIndex]
-      if (realSemester === undefined || s.semesterNumber !== realSemester) continue
+      if (s.semesterNumber !== selectedSemester) continue
       for (const e of s.entries) {
         result.push({ ...e, groupId: s.groupId, groupName: s.groupName })
       }
     }
     return result
-  }, [allSchedules, selectedSemester, groups])
+  }, [allSchedules, selectedSemester])
 
   // Клітинка група×день×пара може містити кілька занять — по одному на підгрупу.
   const entryIndex = useMemo(() => {
@@ -1512,14 +1515,10 @@ function AllGroupsView({
 
   // Розклади обраного семестру (з заняттями) — саме їх видно в таблиці.
   const semesterSchedules = useMemo(() => {
-    const positionIndex = selectedSemester - 1
-    return allSchedules.filter((s) => {
-      const g = groups.find((gr) => gr.groupId === s.groupId)
-      return (
-        g?.semesterNumbers[positionIndex] === s.semesterNumber && s.entries.length > 0
-      )
-    })
-  }, [allSchedules, groups, selectedSemester])
+    return allSchedules.filter(
+      (s) => s.semesterNumber === selectedSemester && s.entries.length > 0,
+    )
+  }, [allSchedules, selectedSemester])
   const drafts = semesterSchedules.filter((s) => s.status !== 'PUBLISHED')
   const publishedCount = semesterSchedules.length - drafts.length
 
@@ -1846,10 +1845,8 @@ function AllGroupsView({
                 {HOMEROOM_BELL.end}
               </td>
               {activeGroups.map((g) => {
-                const positionIndex = selectedSemester - 1
-                const realSemester = g.semesterNumbers[positionIndex]
                 const schedule = allSchedules.find(
-                  (s) => s.groupId === g.groupId && s.semesterNumber === realSemester,
+                  (s) => s.groupId === g.groupId && s.semesterNumber === selectedSemester,
                 )
                 const homeroomDay = schedule?.homeroomDayOfWeek
                 return (
@@ -1883,7 +1880,7 @@ function AllGroupsView({
           context={{
             groupId: contextGroup.groupId,
             academicYear,
-            semesterNumber: dialogRealSemester,
+            semesterNumber: selectedSemester,
             shift: contextGroup.shift,
           }}
           subjects={subjects}

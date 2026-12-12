@@ -28,7 +28,8 @@ interface Props {
   groupId: string
   groupName: string
   academicYear: string
-  semesterNumber: number
+  /** Наскрізний семестр групи (3, 4…); 0 — немає. */
+  planSemesterNumber: number
   /** Періоди практики групи за рік (той самий запит, що й для сітки). */
   periods: PracticePeriodDto[]
   canEdit: boolean
@@ -52,7 +53,7 @@ export function SchedulePracticeBar({
   groupId,
   groupName,
   academicYear,
-  semesterNumber,
+  planSemesterNumber,
   periods,
   canEdit,
   maxSlot,
@@ -67,8 +68,8 @@ export function SchedulePracticeBar({
 
   const practices = options?.practices ?? []
   const rows = buildRows(
-    practices.filter((p) => p.semesterNumber === semesterNumber),
-    periods.filter((p) => p.semesterNumber === semesterNumber),
+    practices.filter((p) => p.planSemesterNumber === planSemesterNumber),
+    periods.filter((p) => p.planSemesterNumber === planSemesterNumber),
   )
   if (rows.length === 0) return null
 
