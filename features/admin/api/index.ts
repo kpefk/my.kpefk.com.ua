@@ -53,10 +53,20 @@ export function useAdminUser(id: string) {
 export function useCreateUser() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (data: CreateUserDto) => apiPost<AdminUserDto>(ENDPOINTS.ADMIN.USERS, data),
+    mutationFn: (data: CreateUserDto) =>
+      apiPost<AdminUserDto & { tempPasswordSent: boolean }>(ENDPOINTS.ADMIN.USERS, data),
     onSuccess: (user) => {
       queryClient.invalidateQueries({ queryKey: adminKeys.users() })
-      toast.success(`Акаунт для ${user.email} створено. Тимчасовий пароль надіслано на email.`)
+      if (user.tempPasswordSent) {
+        toast.success(`Акаунт для ${user.email} створено. Тимчасовий пароль надіслано на email.`)
+      } else {
+        // Пошта не відповіла: акаунт є, пароль доставимо скиданням пізніше.
+        toast.warning(
+          `Акаунт для ${user.email} створено, але лист із паролем не надіслано: пошта недоступна. ` +
+            'Пізніше відкрийте користувача й натисніть «Скинути пароль».',
+          { duration: 15_000 },
+        )
+      }
     },
   })
 }
