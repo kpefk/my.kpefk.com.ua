@@ -86,6 +86,7 @@ export function GroupDetailSheet({ group, open, onClose, onAssignCurator }: Grou
             <InfoField label="Курс" value={group.course} />
             <InfoField label="Форма навчання" value={group.educationFormName} />
             <InfoField label="Кваліфікація" value={group.qualificationGroupName} />
+            <InfoField label="Вступ на основі" value={group.baseQualificationName} />
             <InfoField label="Спеціальність" value={group.fullSpecialityName} span />
             <InfoField label="Освітня програма" value={group.studyProgramName} span />
             <InfoField label="Відділення" value={group.facultyName} span />

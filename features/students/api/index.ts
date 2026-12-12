@@ -9,7 +9,7 @@ import { type PaginatedResponse, apiErrorMessage } from '@/types/api'
 import { downloadBlob } from '@/lib/download'
 import { toActiveFilterValue, type ActiveFilterValue } from '@/lib/active-filter'
 
-import type { StudentDto, StudentFilters } from '../types'
+import type { StudentDto, StudentFilters, StudentStatusHistoryDto } from '../types'
 
 export interface BulkProvisionResult {
 	provisioned: number
@@ -34,7 +34,16 @@ export type StudentListStatus = ActiveFilterValue
 export const studentKeys = {
 	all: ['students'] as const,
 	list: (status: StudentListStatus) => [...studentKeys.all, 'list', status] as const,
-	detail: (id: string) => [...studentKeys.all, 'detail', id] as const
+	detail: (id: string) => [...studentKeys.all, 'detail', id] as const,
+	statusHistory: (id: string) => [...studentKeys.all, 'status-history', id] as const
+}
+
+/** Історія статусів картки з ЄДЕБО (від найновішого). */
+export function useStudentStatusHistory(id: string) {
+	return useQuery({
+		queryKey: studentKeys.statusHistory(id),
+		queryFn: () => apiGet<StudentStatusHistoryDto[]>(ENDPOINTS.STUDENTS.STATUS_HISTORY(id))
+	})
 }
 
 export function useStudents(filters: StudentFilters) {

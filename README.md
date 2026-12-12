@@ -308,7 +308,7 @@ bun run typecheck
 | `USERS` | `/users/` | Профіль, зміна паролю та email |
 | `ADMIN` | `/admin/` | Адміністративне керування |
 | `NOTIFICATIONS` | `/notifications/` | Стрічка, непрочитані, налаштування |
-| `STUDENTS` | `/students/` | Список студентів |
+| `STUDENTS` | `/students/` | Список студентів, історія статусів ЄДЕБО (`/students/:id/status-history`) |
 | `STAFF` | `/staff/`, `/attestations/` | Викладачі, підвищення кваліфікації, атестація, публічні профілі |
 | `GROUPS` | `/groups/` | Групи, призначення куратора |
 | `GROUP_LEADER` | `/group-leader/` | Робоче місце куратора |

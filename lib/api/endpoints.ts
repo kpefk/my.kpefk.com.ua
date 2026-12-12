@@ -73,6 +73,7 @@ export const ENDPOINTS = {
   },
   STUDENTS: {
     LIST: '/students',
+    STATUS_HISTORY: (id: string) => `/students/${id}/status-history`,
     PROVISION_ALL_EMAILS: '/students/provision-all-emails',
   },
   GROUPS: {

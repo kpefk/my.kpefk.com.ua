@@ -18,6 +18,7 @@ import { AcademicCertificatesPanel } from '@/features/academic-certificates/comp
 import { ApiError } from '@/types/api'
 
 import { formatDate, isStudentActive, studentStatus, type StudentDto } from '../types'
+import { StudentStatusHistory } from './student-status-history'
 
 /** Видача академічної довідки — заступник директора і вище. */
 const CERTIFICATE_ISSUE_ROLES = ['DEPUTY_DIRECTOR', 'DIRECTOR', 'ADMINISTRATOR'] as const
@@ -78,9 +79,13 @@ function PersonalTab({ student }: { student: StudentDto }) {
         <InfoField label="Структурний підрозділ" value={student.facultyName} span />
         <InfoField label="Спеціальність" value={student.fullSpecialityName} span />
         <InfoField label="Освітня програма" value={student.studyProgramName} span />
+        {student.specializationName && (
+          <InfoField label="Спеціалізація" value={student.specializationName} span />
+        )}
         <InfoField label="Кваліфікація" value={student.professionInfo} span />
         <InfoField label="Освітній ступінь" value={student.qualificationGroupName} />
         <InfoField label="Форма навчання" value={student.educationFormName} />
+        <InfoField label="Вступ на основі" value={student.baseQualificationName} />
         <InfoField label="Джерело фінансування" value={student.personEducationPaymentTypeName} />
         <InfoField label="Курс" value={student.courseName} />
         <InfoField label="Група" value={student.groupName} />
@@ -92,6 +97,9 @@ function PersonalTab({ student }: { student: StudentDto }) {
             value={new Date(student.educationDateBegin).getFullYear()}
           />
         )}
+        {student.enrollInfo && (
+          <InfoField label="Наказ про зарахування" value={student.enrollInfo} span />
+        )}
         {educationFlags && (
           <InfoField label="Особливості" value={educationFlags} span />
         )}
@@ -99,6 +107,17 @@ function PersonalTab({ student }: { student: StudentDto }) {
 
       {(!active || student.expelEducationTypeName || student.academicLeaveTypeName) && (
         <InfoSection title="Статус навчання">
+          {student.historyTypeName && (
+            <InfoField
+              label="Статус у ЄДЕБО"
+              value={
+                student.dateBegin
+                  ? `${student.historyTypeName} (з ${formatDate(student.dateBegin)})`
+                  : student.historyTypeName
+              }
+              span
+            />
+          )}
           {studentStatus(student) === 'COMPLETED' && (
             <InfoField
               label="Статус"
@@ -114,6 +133,13 @@ function PersonalTab({ student }: { student: StudentDto }) {
           )}
         </InfoSection>
       )}
+
+      <div className="space-y-2">
+        <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+          Історія статусів (ЄДЕБО)
+        </h3>
+        <StudentStatusHistory studentId={student.id} />
+      </div>
 
       {(student.foreignTypeName || student.budgetTransferCategoryName) && (
         <InfoSection title="Додаткові відомості">

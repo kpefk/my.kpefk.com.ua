@@ -29,11 +29,21 @@ export interface StudentDto {
   fullSpecialityName: string | null
   studyProgramName: string | null
   professionInfo: string | null
+  /** Вступ на основі (9 / 11 класів, КР, ФМБ…) */
+  baseQualificationName: string | null
+  specializationName: string | null
+  /** Наказ про зарахування (номер, дата) */
+  enrollInfo: string | null
   courseId: number | null
   courseName: string | null
   groupName: string | null
 
   // Статус
+  historyTypeId: number
+  /** Назва статусу навчання з ЄДЕБО */
+  historyTypeName: string | null
+  /** З якої дати діє поточний статус (напр. дата відрахування) */
+  dateBegin: string | null
   expelEducationTypeName: string | null
   academicLeaveTypeName: string | null
 
@@ -45,6 +55,28 @@ export interface StudentDto {
 
   // Службові
   createdAt: string
+  modifyDate: string | null
+}
+
+/** Запис історії статусів картки з ЄДЕБО (`GET /students/:id/status-history`). */
+export interface StudentStatusHistoryDto {
+  id: string
+  educationHistoryId: number
+  historyTypeId: number
+  historyTypeName: string | null
+  dateBegin: string | null
+  dateEnd: string | null
+  isBlocked: boolean
+  educationFormName: string | null
+  paymentTypeName: string | null
+  specialityName: string | null
+  studyProgramName: string | null
+  cancelEducationTypeId: number | null
+  expelEducationTypeName: string | null
+  academicLeaveTypeId: number | null
+  academicLeaveTypeName: string | null
+  description: string | null
+  reinstatementReason: string | null
   modifyDate: string | null
 }
 

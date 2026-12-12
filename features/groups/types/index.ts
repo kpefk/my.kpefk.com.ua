@@ -17,6 +17,8 @@ export interface GroupDto {
   qualificationGroupName: string | null
   fullSpecialityName: string | null
   studyProgramName: string | null
+  /** Вступ на основі (ЄДЕБО) — визначає, який навчальний план потрібен групі */
+  baseQualificationName: string | null
   studentsCount: number | null
 
   curatorId: string | null
