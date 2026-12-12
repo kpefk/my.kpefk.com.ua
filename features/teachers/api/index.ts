@@ -63,6 +63,16 @@ function useUpgradeMutation<TVars>(
   })
 }
 
+/** Чинна ставка викладача (ставка ЄДЕБО — лише підказка). */
+export function useUpdateTeacherRate() {
+  return useUpgradeMutation(
+    (vars: { teacherId: string; rate: number }) =>
+      apiPatch(ENDPOINTS.STAFF.RATE(vars.teacherId), { rate: vars.rate }),
+    'Ставку збережено',
+    'Не вдалося зберегти ставку',
+  )
+}
+
 export function useCreateQualificationUpgrade() {
   return useUpgradeMutation(
     ({ teacherId, ...payload }: QualificationUpgradePayload & { teacherId: string }) =>

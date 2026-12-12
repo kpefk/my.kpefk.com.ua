@@ -83,6 +83,7 @@ export const ENDPOINTS = {
   },
   STAFF: {
     LIST: '/staff',
+    RATE: (teacherId: string) => `/staff/${teacherId}/rate`,
     QUALIFICATION_UPGRADES: (teacherId: string) => `/staff/${teacherId}/qualification-upgrades`,
     QUALIFICATION_UPGRADE_ITEM: (teacherId: string, id: string) =>
       `/staff/${teacherId}/qualification-upgrades/${id}`,

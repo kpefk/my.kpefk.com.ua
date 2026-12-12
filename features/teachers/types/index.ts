@@ -23,6 +23,10 @@ export interface TeacherDto {
   positionName: string | null
   positionPluralityName: string | null
   positionPlace: string | null
+  /** Чинна ставка (Decimal рядком) — задає коледж, визначає ліміт 720 × ставка. */
+  rate: string
+  /** Ставка з картки ЄДЕБО — лише підказка, може бути не оновлена на поточний рік. */
+  edboStaffRate: string | null
 
   // Faculty
   universityFacultyId: number | null
