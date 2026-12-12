@@ -1,3 +1,5 @@
+import type { TermControlForm } from '@/features/academic-plans/types'
+
 export type IndividualPlanDeviationType =
   | 'ELECTIVE_SELECTION'
   | 'RETAKE'
@@ -70,6 +72,35 @@ export interface GenerateForGroupResult {
   created: number
   skipped: number
   total: number
+}
+
+// ── Друкована копія ІНП ──────────────────────────────────────────────
+
+export interface IndividualPlanDocumentRow {
+  semesterNumber: number
+  code: string | null
+  name: string
+  ects: number
+  hours: number | null
+  controlForm: TermControlForm | null
+  /** Відхилення від РНП групи (вибір ВК, перезарахування…), або порожньо. */
+  notes: string
+}
+
+export interface IndividualPlanDocumentDto {
+  planId: string
+  academicYear: string
+  approvedAt: string | null
+  student: {
+    fullName: string
+    group: string
+    speciality: string | null
+    program: string | null
+    educationForm: string | null
+    course: string | null
+  }
+  semesters: { semesterNumber: number; rows: IndividualPlanDocumentRow[]; totalEcts: number }[]
+  totalEcts: number
 }
 
 // ── Appendix print data types ────────────────────────────────────────

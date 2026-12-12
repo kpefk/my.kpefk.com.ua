@@ -167,6 +167,7 @@ export const ENDPOINTS = {
     GENERATE_FOR_GROUP: '/individual-plans/generate-for-group',
     BY_ID: (id: string) => `/individual-plans/${id}`,
     APPROVE: (id: string) => `/individual-plans/${id}/approve`,
+    DOCUMENT: (id: string) => `/individual-plans/${id}/document`,
     ADD_ITEM: (planId: string) => `/individual-plans/${planId}/items`,
     UPDATE_ITEM: (itemId: string) => `/individual-plans/items/${itemId}`,
     DELETE_ITEM: (itemId: string) => `/individual-plans/items/${itemId}`,
