@@ -12,6 +12,7 @@ import type {
   CreatePlanItemPayload,
   ElectiveThresholdResult,
   GenerateForGroupResult,
+  IndividualPlanDocumentDto,
   IndividualPlanDto,
   IndividualPlanItemDto,
   UpdatePlanItemPayload,
@@ -27,6 +28,7 @@ export const individualPlanKeys = {
     [...individualPlanKeys.all, 'appendix2', studentId, seasonId] as const,
   appendix3: (seasonId: string, groupId: string) =>
     [...individualPlanKeys.all, 'appendix3', seasonId, groupId] as const,
+  document: (planId: string) => [...individualPlanKeys.all, 'document', planId] as const,
   threshold: (versionId: string) =>
     [...individualPlanKeys.all, 'threshold', versionId] as const,
 }
@@ -43,6 +45,16 @@ export function useIndividualPlanByStudent(studentId: string, academicYear?: str
       }),
     enabled: !!studentId,
     staleTime: 60_000,
+  })
+}
+
+/** Зміст ІНП для друкованої копії. */
+export function useIndividualPlanDocument(planId: string) {
+  return useQuery({
+    queryKey: individualPlanKeys.document(planId),
+    queryFn: () =>
+      apiGet<IndividualPlanDocumentDto>(ENDPOINTS.INDIVIDUAL_PLANS.DOCUMENT(planId)),
+    enabled: !!planId,
   })
 }
 

@@ -138,7 +138,7 @@ app/
 │   ├── electives/          # + admin/
 │   ├── academic-plans/     # + [id]/, import/
 │   ├── teacher-load/
-│   ├── individual-plans/
+│   ├── individual-plans/       # [id]/ — друкована копія ІНП
 │   ├── diplomas/           # generate/, templates/, reports/
 │   ├── admissions/         # applications/, settings/
 │   ├── academic-groups/

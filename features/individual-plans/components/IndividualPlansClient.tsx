@@ -1,10 +1,12 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import {
   CheckCircle2,
   ClipboardPen,
   Loader2,
+  Printer,
   Trash2,
   Users,
 } from 'lucide-react'
@@ -241,6 +243,17 @@ export function IndividualPlansClient() {
                                 <CheckCircle2 className="h-4 w-4 text-success" />
                               </Button>
                             )}
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              title="Друкована копія"
+                              asChild
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <Link href={`/individual-plans/${plan.id}`}>
+                                <Printer className="h-4 w-4" />
+                              </Link>
+                            </Button>
                             <Button
                               size="icon"
                               variant="ghost"
