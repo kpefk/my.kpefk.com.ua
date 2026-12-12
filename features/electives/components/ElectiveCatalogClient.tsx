@@ -129,7 +129,7 @@ function BlockSection({
       <Table>
         <TableHeader>
           <TableRow className="bg-muted/20 hover:bg-muted/20">
-            <TableHead>Назва дисципліни</TableHead>
+            <TableHead>Освітній компонент</TableHead>
             <TableHead className="w-24 hidden md:table-cell text-center">ЄКТС / год.</TableHead>
             <TableHead className="w-24 hidden sm:table-cell">Силабус</TableHead>
             <TableHead className="w-32 text-right">Вибір</TableHead>
@@ -141,7 +141,7 @@ function BlockSection({
               <TableCell colSpan={4} className="text-center text-muted-foreground py-8">
                 <div className="flex flex-col items-center gap-2">
                   <BookMarked size={28} className="text-muted-foreground/40" />
-                  <span className="text-sm">Дисциплін ще немає</span>
+                  <span className="text-sm">ОК ще немає</span>
                 </div>
               </TableCell>
             </TableRow>

@@ -105,7 +105,7 @@ function TeacherGradesView() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Оцінки</h1>
           <p className="text-muted-foreground text-sm mt-0.5">
-            {selected ? selected.subjectName : 'Оберіть дисципліну'}
+            {selected ? selected.subjectName : 'Оберіть освітній компонент'}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -126,7 +126,7 @@ function TeacherGradesView() {
             onClick={() => setSelected(null)}
             className="text-sm text-primary hover:underline"
           >
-            &larr; До списку дисциплін
+            &larr; До списку освітніх компонентів
           </button>
           <GradeSheetTable
             componentTermId={selected.curriculumComponentTermId}
@@ -141,10 +141,10 @@ function TeacherGradesView() {
             onClick={() => setSelected(null)}
             className="text-sm text-primary hover:underline"
           >
-            &larr; До списку дисциплін
+            &larr; До списку освітніх компонентів
           </button>
           <p className="text-sm text-muted-foreground">
-            Для цієї дисципліни не визначена група. Зверніться до адміністратора.
+            Для цього ОК не визначена група. Зверніться до адміністратора.
           </p>
         </div>
       )}

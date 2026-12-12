@@ -827,7 +827,7 @@ function GlobalFooter({ sections, semesterCount, hoursExpanded, showZnoCol, canE
       values: semData.map((d) => d.hoursPerWeek || '—'),
     },
     {
-      label: 'Кількість дисциплін',
+      label: 'Кількість ОК',
       values: semData.map((d) => d.disciplines || '—'),
     },
     {
@@ -1014,8 +1014,8 @@ function ElectiveBlockDialog({
             {initial ? 'Блок ВК' : 'Новий блок ВК'} — {sectionName}
           </DialogTitle>
           <DialogDescription>
-            Блок об&apos;єднує дисципліни-варіанти вибіркового компонента. Вибір задається
-            кількістю дисциплін або обсягом у кредитах, якщо дисципліни мають різний обсяг.
+            Блок об&apos;єднує ОК-варіанти вибіркового компонента. Вибір задається
+            кількістю ОК або обсягом у кредитах, якщо ОК мають різний обсяг.
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-3 py-2">

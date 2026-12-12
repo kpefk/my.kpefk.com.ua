@@ -79,7 +79,7 @@ export function AllTeachersTable({ academicYear }: { academicYear: string }) {
             <TableHead>Викладач</TableHead>
             <TableHead>Кафедра / відділення</TableHead>
             <TableHead className="text-center w-20">Ставка</TableHead>
-            <TableHead className="text-center w-24">Дисциплін</TableHead>
+            <TableHead className="text-center w-24">ОК</TableHead>
             <TableHead className="text-center w-20">Планів</TableHead>
             <TableHead className="text-center w-28">Дипломні (факт/план)</TableHead>
             <TableHead className="text-right w-32">Години / ліміт</TableHead>

@@ -753,7 +753,7 @@ export function JournalGridTable({ gridKey }: { gridKey: JournalGridKey }) {
 
       {grid.columns.length === 0 ? (
         <p className="py-12 text-center text-sm text-muted-foreground">
-          З цієї дисципліни ще не відкрито жодного заняття.
+          З цього освітнього компонента ще не відкрито жодного заняття.
         </p>
       ) : (
         <div

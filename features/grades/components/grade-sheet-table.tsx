@@ -209,7 +209,7 @@ export function GradeSheetTable({
 
       {sheet.inJournal && (
         <p className="rounded-lg border border-border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
-          Семестровий контроль цієї дисципліни ведеться в{' '}
+          Семестровий контроль цього ОК ведеться в{' '}
           <Link href="/journal" className="font-medium text-foreground underline-offset-4 hover:underline">
             журналі групи
           </Link>

@@ -46,7 +46,7 @@ const STATUS_META: Record<TariffMatchStatus, { label: string; tone: Tone; hint: 
 	SUBGROUPS: {
 		label: 'Підгрупи / по групах',
 		tone: 'ok',
-		hint: 'Кілька викладачів однієї дисципліни — буде розкладено по підгрупах або групах'
+		hint: 'Кілька викладачів одного ОК — буде розкладено по підгрупах або групах'
 	},
 	SHARED: {
 		label: 'Кілька викладачів',
@@ -56,11 +56,11 @@ const STATUS_META: Record<TariffMatchStatus, { label: string; tone: Tone; hint: 
 	AMBIGUOUS: {
 		label: 'Неоднозначно',
 		tone: 'warn',
-		hint: 'Назва підходить до кількох дисциплін'
+		hint: 'Назва підходить до кількох ОК'
 	},
 	ALREADY_ASSIGNED: { label: 'Вже призначено', tone: 'muted', hint: 'Змін не потрібно' },
 	SECONDARY: {
-		label: 'Частина дисципліни',
+		label: 'Частина ОК',
 		tone: 'muted',
 		hint: 'Курсові/консультації/практичні при іншому основному викладачі'
 	},
@@ -95,7 +95,7 @@ const STATUS_META: Record<TariffMatchStatus, { label: string; tone: Tone; hint: 
 		tone: 'error',
 		hint: 'Для групи немає робочого плану на цей рік'
 	},
-	UNMATCHED: { label: 'Немає в РНП', tone: 'error', hint: 'У РНП груп немає такої дисципліни' },
+	UNMATCHED: { label: 'Немає в РНП', tone: 'error', hint: 'У РНП груп немає такого ОК' },
 	TEACHER_NOT_FOUND: { label: 'Викладача не знайдено', tone: 'error', hint: 'ПІБ не знайдено' },
 	GROUP_NOT_FOUND: { label: 'Групу не знайдено', tone: 'error', hint: 'Код групи не розпізнано' }
 }
@@ -503,8 +503,8 @@ export function TariffImportDialog({ open, onOpenChange, defaultAcademicYear }: 
 				<DialogHeader className='px-6 pt-6 pb-4'>
 					<DialogTitle>Імпорт тарифікації з Excel</DialogTitle>
 					<DialogDescription>
-						З файлу береться лише «хто яку дисципліну веде» та дипломне навантаження.
-						Години дисциплін система рахує сама за нормами Наказу МОН №686, а
+						З файлу береться лише «хто який ОК веде» та дипломне навантаження.
+						Години ОК система рахує сама за нормами Наказу МОН №686, а
 						підтверджені наказом записи не змінюються.
 					</DialogDescription>
 				</DialogHeader>
@@ -697,7 +697,7 @@ export function TariffImportDialog({ open, onOpenChange, defaultAcademicYear }: 
 										<Input
 											value={search}
 											onChange={e => setSearch(e.target.value)}
-											placeholder='Викладач, дисципліна, група'
+											placeholder='Викладач, ОК, група'
 											className='h-9 w-[260px] pl-8 text-sm'
 										/>
 									</div>
@@ -741,7 +741,7 @@ export function TariffImportDialog({ open, onOpenChange, defaultAcademicYear }: 
 														<th className='w-8 px-2 py-2' />
 														<th className='w-12 px-2 py-2'>Ряд.</th>
 														<th className='px-2 py-2'>Викладач</th>
-														<th className='px-2 py-2'>Дисципліна</th>
+														<th className='px-2 py-2'>Освітній компонент</th>
 														<th className='px-2 py-2'>Групи</th>
 														<th
 															className='px-2 py-2 text-right'

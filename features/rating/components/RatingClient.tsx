@@ -311,7 +311,7 @@ function RatingRow({
               type="button"
               onClick={onToggle}
               className="p-1 rounded hover:bg-muted/60 text-muted-foreground"
-              title="Оцінки по дисциплінах"
+              title="Оцінки за освітніми компонентами"
             >
               {expanded ? (
                 <ChevronDown className="w-3.5 h-3.5" />

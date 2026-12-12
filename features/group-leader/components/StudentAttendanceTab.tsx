@@ -87,7 +87,7 @@ export function StudentAttendanceTab({
       </div>
 
       <section className="space-y-2">
-        <h3 className="text-sm font-medium">За дисциплінами</h3>
+        <h3 className="text-sm font-medium">За освітніми компонентами</h3>
         <ul className="divide-y rounded-lg border">
           {data.subjects.map((s) => (
             <li key={s.subjectName} className="flex items-center gap-4 px-3 py-2">

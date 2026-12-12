@@ -9,7 +9,10 @@ import type {
   AdminAssignV2Payload,
   CampaignProgressDto,
   ConfirmGroupSelectionPayload,
+  AssignInstitutionBlockPayload,
+  AssignInstitutionBlockResult,
   ConfirmGroupSelectionResult,
+  InstitutionBlocksDto,
   CreateCampaignPayload,
   ElectiveCampaignDetailDto,
   ElectiveCampaignDto,
@@ -34,6 +37,8 @@ import type {
 
 export const electiveKeys = {
   all: ['electives'] as const,
+  institutionBlocks: (groupId: string) =>
+    ['electives', 'institution-blocks', groupId] as const,
   // Deprecated (ElectiveComponent/Registration)
   catalog: (oppCode: string, academicYear: string) =>
     [...electiveKeys.all, 'catalog', oppCode, academicYear] as const,
@@ -557,6 +562,39 @@ export function useConfirmSelectionsV2() {
     mutationFn: (academicYear: string) =>
       apiPost<{ confirmed: number }>(
         `${ENDPOINTS.ELECTIVES.ADMIN_CONFIRM_SELECTIONS}?academicYear=${encodeURIComponent(academicYear)}`,
+      ),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: electiveKeys.all })
+    },
+  })
+}
+
+// ── Блоки «за вибором закладу» (наказ директора) ────────────────────────────
+
+export function useInstitutionBlocks(groupId: string) {
+  return useQuery({
+    queryKey: electiveKeys.institutionBlocks(groupId),
+    queryFn: () =>
+      apiGet<InstitutionBlocksDto>(ENDPOINTS.ELECTIVES.ADMIN_INSTITUTION_BLOCKS(groupId)),
+    enabled: !!groupId,
+  })
+}
+
+export function useAssignInstitutionBlock() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      blockId,
+      groupId,
+      data,
+    }: {
+      blockId: string
+      groupId: string
+      data: AssignInstitutionBlockPayload
+    }) =>
+      apiPost<AssignInstitutionBlockResult>(
+        ENDPOINTS.ELECTIVES.ADMIN_INSTITUTION_BLOCK_ASSIGN(blockId, groupId),
+        data,
       ),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: electiveKeys.all })

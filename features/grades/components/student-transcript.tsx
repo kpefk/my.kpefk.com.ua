@@ -75,7 +75,7 @@ export function StudentTranscript({
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Дисципліна</TableHead>
+                  <TableHead>Освітній компонент</TableHead>
                   <TableHead className="w-28 text-center">Оцінка</TableHead>
                   <TableHead className="w-36 text-center">Нац. шкала</TableHead>
                   <TableHead className="w-24 text-center">ECTS</TableHead>

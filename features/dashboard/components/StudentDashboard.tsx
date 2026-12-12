@@ -28,7 +28,7 @@ const QUICK_LINKS = [
   { href: '/schedule', label: 'Розклад занять', icon: CalendarDays },
   { href: '/grades', label: 'Успішність', icon: GraduationCap },
   { href: '/attendance', label: 'Відвідуваність', icon: UserCheck },
-  { href: '/electives', label: 'Вибіркові дисципліни', icon: BookMarked },
+  { href: '/electives', label: 'Вибіркові ОК', icon: BookMarked },
   { href: '/surveys', label: 'Опитування', icon: MessageSquareText },
   { href: '/assignments', label: 'Завдання', icon: ClipboardList },
 ]
@@ -120,7 +120,7 @@ export function StudentDashboard({ userId }: { userId: string }) {
         <StatCard
           label="Кредитів ЄКТС"
           value={gradeStats.ects || '—'}
-          hint="За оціненими дисциплінами"
+          hint="За оціненими освітніми компонентами"
           href="/grades"
           isLoading={gradesLoading}
         />
@@ -218,7 +218,7 @@ export function StudentDashboard({ userId }: { userId: string }) {
             )}
           </DashboardSection>
 
-          {/* Відвідуваність по дисциплінах */}
+          {/* Відвідуваність за освітніми компонентами */}
           <DashboardSection
             title="Відвідуваність"
             description={`${semester} семестр`}
