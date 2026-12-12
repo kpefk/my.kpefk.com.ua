@@ -28,8 +28,11 @@ import {
 } from '../types'
 import { AttestationDialog } from './attestation-dialog'
 import { QualificationUpgradesSection } from './qualification-upgrades-section'
+import { TeacherRateField } from './teacher-rate-field'
 
 const MANAGE_ROLES = ['HEAD_OF_DEPARTMENT', 'DEPUTY_DIRECTOR', 'DIRECTOR', 'ADMINISTRATOR']
+/** Ставку змінює керівництво (бекенд — PATCH /staff/:id/rate). */
+const RATE_EDIT_ROLES = ['DEPUTY_DIRECTOR', 'DIRECTOR', 'ADMINISTRATOR']
 
 // ── Reusable primitives ───────────────────────────────────────────
 
@@ -142,6 +145,13 @@ export function TeacherDetailSheet({ teacher, open, onClose }: TeacherDetailShee
             <InfoField label="Посада" value={teacher.positionName} />
             <InfoField label="Трудовий статус" value={teacher.positionPluralityName} />
             <InfoField label="Місце основної роботи" value={teacher.positionPlace} />
+            <TeacherRateField
+              key={teacher.id}
+              teacherId={teacher.id}
+              rate={teacher.rate}
+              edboStaffRate={teacher.edboStaffRate}
+              canEdit={!!user && RATE_EDIT_ROLES.includes(user.role)}
+            />
           </InfoSection>
 
           <InfoSection title="Кваліфікація">
