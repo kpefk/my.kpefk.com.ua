@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   ClipboardPen,
   Loader2,
-  Printer,
   Trash2,
   Users,
 } from 'lucide-react'

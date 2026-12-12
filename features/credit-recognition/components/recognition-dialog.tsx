@@ -26,7 +26,6 @@ import { useGroups } from '@/features/groups/api'
 import { DEFAULT_GROUP_FILTERS } from '@/features/groups/types'
 import { useGroupWorkingCurriculum } from '@/features/academic-plans/api'
 import { useStudents } from '@/features/students/api'
-import { cn } from '@/lib/utils'
 import { getCurrentAcademicYear } from '@/lib/academic-year'
 
 import { useCreateCreditRecognition } from '../api'

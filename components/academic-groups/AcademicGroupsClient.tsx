@@ -26,11 +26,6 @@ export function AcademicGroupsClient() {
   const [dialogGroup, setDialogGroup] = useState<GroupDto | null>(null)
   const [dialogOpen, setDialogOpen] = useState(false)
 
-  const handleOpenAssignDialog = (group: GroupDto) => {
-    setDialogGroup(group)
-    setDialogOpen(true)
-  }
-
   const { data: groups = [], isLoading } = useGroups(filters)
   const { data: teachers = [] } = useTeachers(DEFAULT_TEACHER_FILTERS)
 

@@ -25,6 +25,9 @@ import {
   type CrossScheduleEntryDto,
 } from '../types'
 
+/** Стабільний порожній масив: `?? []` давав би новий масив на кожному рендері й скидав useMemo. */
+const NO_ENTRIES: CrossScheduleEntryDto[] = []
+
 type Mode = 'teacher' | 'classroom'
 
 const YEAR_OPTIONS: string[] = (() => {
@@ -56,7 +59,7 @@ export function ScheduleResourceViewClient() {
     semester,
   )
   const active = mode === 'teacher' ? teacherView : classroomView
-  const entries = active.data ?? []
+  const entries = active.data ?? NO_ENTRIES
 
   const options: ComboboxOption[] =
     mode === 'teacher'

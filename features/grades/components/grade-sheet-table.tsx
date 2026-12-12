@@ -17,7 +17,6 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { cn } from '@/lib/utils'
 
 import {
   downloadJournal,
@@ -27,11 +26,9 @@ import {
 } from '../api'
 import { gradeRange, isCredit, nationalGradeBadgeVariant } from '../lib/grade-scale'
 import type {
-  GradeScale,
   GradeSheetStudentDto,
   NationalGrade,
   StudentGradeInput,
-  TermControlForm,
 } from '../types'
 import {
   CONTROL_FORM_LABELS,

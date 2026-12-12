@@ -12,7 +12,6 @@ import { ClassroomsTable } from '@/features/classrooms/components/classrooms-tab
 import {
   DEFAULT_CLASSROOM_FILTERS,
   getTeacherFullName,
-  type ClassroomDto,
   type ClassroomFilters,
 } from '@/features/classrooms/types'
 

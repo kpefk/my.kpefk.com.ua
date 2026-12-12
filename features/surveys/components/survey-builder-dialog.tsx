@@ -549,7 +549,6 @@ export function SurveyBuilderDialog({
             {questions.map((question, index) => {
               const error =
                 question.text.trim() !== '' ? questionError(question) : null
-              const Icon = TYPE_ICONS[question.type]
 
               return (
                 <div

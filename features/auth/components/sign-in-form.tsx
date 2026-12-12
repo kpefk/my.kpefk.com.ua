@@ -239,7 +239,12 @@ export function SignInForm({ className, ...props }: React.ComponentProps<'form'>
           variant="outline"
           type="button"
           className="w-full"
-          onClick={() => { window.location.href = GOOGLE_OAUTH_URL }}
+          onClick={() => {
+            // Абсолютна адреса бекенду (OAuth), а не сторінка Next.js: правило
+            // бачить лише порожній початок шаблонного рядка й вважає URL відносним.
+            // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+            window.location.href = GOOGLE_OAUTH_URL
+          }}
         >
           <Image src="/google.svg" alt="Google" width={16} height={16} />
           Увійти через Google

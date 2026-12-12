@@ -88,6 +88,7 @@ export function TotpSetupDialog({ open, onClose }: TotpSetupDialogProps) {
                     <Loader2 size={32} className="animate-spin text-muted-foreground" />
                   </div>
                 ) : (
+                  // eslint-disable-next-line @next/next/no-img-element -- data: URL QR-коду, next/image його не оптимізує
                   <img
                     src={setupData.qrCodeDataUrl}
                     alt="TOTP QR Code"

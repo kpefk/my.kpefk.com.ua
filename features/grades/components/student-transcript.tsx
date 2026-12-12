@@ -15,7 +15,6 @@ import { useStudentTranscript } from '../api'
 import { nationalGradeBadgeVariant } from '../lib/grade-scale'
 import {
   CONTROL_FORM_LABELS,
-  GRADE_SCALE_LABELS,
   NATIONAL_GRADE_LABELS,
 } from '../types'
 

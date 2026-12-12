@@ -134,6 +134,9 @@ const NO_PRACTICES: PracticePeriodDto[] = []
  * Область розкладу з власною прокруткою: отримує фокус (клік або Tab), після
  * чого стрілки клавіатури гортають таблицю, а не всю сторінку.
  */
+/** Стабільний порожній масив: `?? []` давав би новий масив на кожному рендері й скидав useMemo. */
+const NO_ENTRIES: ScheduleEntryDto[] = []
+
 const SCROLL_REGION_CLASS =
   'overflow-auto max-h-[calc(100vh-12rem)] rounded-lg border border-border outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
 
@@ -188,7 +191,7 @@ export function ScheduleBuilderClient() {
     effectiveSemester,
   )
   const schedule = response?.schedule ?? null
-  const entries = schedule?.entries ?? []
+  const entries = schedule?.entries ?? NO_ENTRIES
 
   // Тижні періоду дії: навігація показує сітку тієї парності, до якої належить
   // обраний тиждень, і дати в заголовках днів.
