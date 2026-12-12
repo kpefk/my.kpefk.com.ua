@@ -295,9 +295,9 @@ export function ScheduleEntryDialog({
         </DialogHeader>
 
         <div className="space-y-3 max-h-[70vh] overflow-y-auto pr-1">
-          {/* Дисципліна */}
+          {/* Освітній компонент */}
           <div className="space-y-1">
-            <Label>Дисципліна</Label>
+            <Label>Освітній компонент</Label>
             {isEdit ? (
               <div className="text-sm rounded-md border border-border bg-muted/40 px-3 py-2">
                 {entry?.componentCode ? `${entry.componentCode}. ` : ''}
@@ -308,8 +308,8 @@ export function ScheduleEntryDialog({
                 options={subjectOptions}
                 value={termId}
                 onChange={applySubject}
-                placeholder="Оберіть дисципліну…"
-                emptyText="Немає дисциплін у РНП на цей семестр"
+                placeholder="Оберіть ОК…"
+                emptyText="Немає ОК у РНП на цей семестр"
                 required
               />
             )}

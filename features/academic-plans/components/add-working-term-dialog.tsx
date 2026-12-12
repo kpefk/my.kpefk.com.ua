@@ -120,7 +120,7 @@ function AddTermForm({ onClose, wc }: { onClose: () => void; wc: WorkingCurricul
       <DialogHeader>
         <DialogTitle>Додати семестр за РНП</DialogTitle>
         <DialogDescription>
-          Для дисципліни, якої в цьому семестрі немає в навчальному плані, але яку передбачає РНП
+          Для ОК, якого в цьому семестрі немає в навчальному плані, але який передбачає РНП
           (зміни МОН, рішення педради). Затверджений план не змінюється.
         </DialogDescription>
       </DialogHeader>

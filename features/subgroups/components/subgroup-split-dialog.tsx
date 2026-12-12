@@ -143,7 +143,7 @@ export function SubgroupSplitDialog({
           <DialogHeader>
             <DialogTitle>Підгрупи{split ? ` · ${split.componentName}` : ''}</DialogTitle>
             <DialogDescription>
-              Група {groupName}. Поділ діє для всіх занять цієї дисципліни — журнал
+              Група {groupName}. Поділ діє для всіх занять цього ОК — журнал
               підгрупи показує лише її студентів.
             </DialogDescription>
           </DialogHeader>
@@ -152,7 +152,7 @@ export function SubgroupSplitDialog({
             <Skeleton className="h-64 w-full" />
           ) : subgroupCount < 2 ? (
             <p className="text-sm text-muted-foreground">
-              За робочим навчальним планом ця дисципліна не ділиться на підгрупи.
+              За робочим навчальним планом цей освітній компонент не ділиться на підгрупи.
               Щоб її поділити, вкажіть кількість підгруп у РНП групи.
             </p>
           ) : (

@@ -64,12 +64,11 @@ import {
 import type {
   CampaignProgressRowDto,
   CatalogStatus,
-  ConfirmGroupSelectionResult,
   ElectiveCampaignDetailDto,
   ElectiveCampaignDto,
   ElectiveOfferingDto,
 } from '../types'
-import { CATALOG_STATUS_LABELS, controlFormLabel } from '../types'
+import { CATALOG_STATUS_LABELS, WC_PROPAGATION_LABELS, controlFormLabel } from '../types'
 
 /** Мінімальна форма block-сезону, з якою працюють панелі каталогу кампанії */
 type CampaignBlockSeason = ElectiveCampaignDetailDto['blockSeasons'][number]
@@ -77,14 +76,6 @@ type CampaignBlockSeason = ElectiveCampaignDetailDto['blockSeasons'][number]
 // ── helpers ───────────────────────────────────────────────────────────────────
 
 const STATUS_FLOW: CatalogStatus[] = ['DRAFT', 'OPEN', 'LATE', 'CLOSED']
-
-const WC_PROPAGATION_LABELS: Record<ConfirmGroupSelectionResult['workingCurriculum']['status'], string> = {
-  ADDED: 'додано до робочого плану',
-  ALREADY_PRESENT: 'вже в робочому плані',
-  NO_WORKING_CURRICULUM: 'робочий план ще не створено',
-  APPROVED_LOCKED: 'робочий план затверджено — внесіть зміни вручну',
-  SEMESTER_NOT_COVERED: 'семестр не охоплений робочим планом',
-}
 
 function StatusBadge({ status }: { status: CatalogStatus }) {
   const styles: Record<CatalogStatus, string> = {
@@ -178,7 +169,7 @@ function AddOfferingDialog({
       { componentId, syllabusUrl: syllabusUrl.trim() || undefined, isHigherEd },
       {
         onSuccess: () => {
-          toast.success('Дисципліну додано')
+          toast.success('ОК додано')
           setComponentId('')
           setSyllabusUrl('')
           setIsHigherEd(false)
@@ -192,11 +183,11 @@ function AddOfferingDialog({
     <Dialog open={open} onOpenChange={v => !v && onClose()}>
       <DialogContent className="max-w-md overflow-visible">
         <DialogHeader>
-          <DialogTitle>Додати дисципліну до «{season.block.name}»</DialogTitle>
+          <DialogTitle>Додати ОК до «{season.block.name}»</DialogTitle>
         </DialogHeader>
         <div className="space-y-4 py-2">
           <div className="space-y-1.5">
-            <Label>Навчальна дисципліна *</Label>
+            <Label>Освітній компонент *</Label>
             <Combobox
               options={available.map(c => {
                 const term = c.terms.find(t => t.semesterNumber === season.block.semesterNumber)
@@ -208,11 +199,11 @@ function AddOfferingDialog({
               value={componentId}
               onChange={setComponentId}
               loading={isLoading}
-              placeholder={available.length === 0 && !isLoading ? 'Усі дисципліни вже додані' : 'Оберіть дисципліну…'}
+              placeholder={available.length === 0 && !isLoading ? 'Усі ОК вже додані' : 'Оберіть ОК…'}
               emptyText="Нічого не знайдено"
             />
             <p className="text-xs text-muted-foreground">
-              Лише навчальні дисципліни, заплановані на {season.block.semesterNumber} семестр.
+              Лише ОК, заплановані на {season.block.semesterNumber} семестр.
             </p>
           </div>
           <div className="space-y-1.5">
@@ -256,19 +247,19 @@ function OfferingsPanel({ season }: { season: CampaignBlockSeason }) {
 
   const handleRemove = (o: ElectiveOfferingDto) => {
     if (!confirm(`Видалити «${o.component.name}» з каталогу?`)) return
-    remove.mutate(o.id, { onSuccess: () => toast.success('Дисципліну видалено') })
+    remove.mutate(o.id, { onSuccess: () => toast.success('ОК видалено') })
   }
 
   return (
     <div className="border-t border-border bg-muted/20 px-4 py-3 space-y-2">
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-          Дисципліни ({offerings.length})
+          Освітні компоненти ({offerings.length})
         </p>
         {season.catalogStatus === 'DRAFT' && (
           <Button size="sm" variant="outline" className="h-6 text-xs gap-1" onClick={() => setAddOpen(true)}>
             <Plus size={11} />
-            Додати дисципліну
+            Додати ОК
           </Button>
         )}
       </div>
@@ -280,7 +271,7 @@ function OfferingsPanel({ season }: { season: CampaignBlockSeason }) {
       )}
 
       {!isLoading && offerings.length === 0 && (
-        <p className="text-xs text-muted-foreground italic">Дисциплін ще немає</p>
+        <p className="text-xs text-muted-foreground italic">ОК ще немає</p>
       )}
 
       {!isLoading && offerings.map(o => {
@@ -324,7 +315,7 @@ function OfferingsPanel({ season }: { season: CampaignBlockSeason }) {
                 className="h-6 w-6 shrink-0 text-destructive hover:text-destructive/90"
                 onClick={() => handleRemove(o)}
                 disabled={remove.isPending}
-                title="Видалити дисципліну"
+                title="Видалити ОК"
               >
                 <Trash2 size={12} />
               </Button>
@@ -381,7 +372,7 @@ function BlockSeasonsSection({ campaignId }: { campaignId: string }) {
 
   return (
     <div className="space-y-3">
-      <span className="text-sm font-semibold">Каталог дисциплін за блоками</span>
+      <span className="text-sm font-semibold">Каталог ОК за блоками</span>
       {groups.map(([groupLabel, seasons]) => (
         <div key={groupLabel} className="rounded-xl border border-border overflow-hidden">
           <div className="px-4 py-2 border-b border-border bg-muted/50 flex items-center gap-2">
@@ -398,7 +389,7 @@ function BlockSeasonsSection({ campaignId }: { campaignId: string }) {
                 <TableHead className="w-8"></TableHead>
                 <TableHead>Блок ВК</TableHead>
                 <TableHead className="w-16 text-center hidden sm:table-cell">Сем.</TableHead>
-                <TableHead className="w-24 hidden md:table-cell text-center">Дисципліни</TableHead>
+                <TableHead className="w-24 hidden md:table-cell text-center">ОК</TableHead>
                 <TableHead className="w-44">Статус</TableHead>
                 <TableHead className="w-10"></TableHead>
               </TableRow>
@@ -490,10 +481,15 @@ function ConfirmGroupDialog({
   onClose: () => void
 }) {
   const confirm = useConfirmGroupSelection()
+  const [componentId, setComponentId] = useState(row.topComponent?.id ?? row.season.offerings[0]?.id ?? '')
   const [orderNumber, setOrderNumber] = useState('')
   const [orderDate, setOrderDate] = useState('')
 
-  const needsOrder = !row.quorumReached
+  // Кворум рахується лише за ОК-лідером; інший ОК — тільки наказом.
+  const quorumApplies = row.quorumReached && componentId === row.topComponent?.id
+  // §3.4: без кворуму ОК призначається наказом; так само — тим, хто не подав заяви.
+  const needsOrder = !quorumApplies || row.withoutSelectionCount > 0
+  const dissenters = quorumApplies ? row.voluntaryCount - (row.topComponent?.count ?? 0) : 0
 
   const submit = () => {
     confirm.mutate(
@@ -501,8 +497,8 @@ function ConfirmGroupDialog({
         seasonId: row.season.id,
         groupId: row.group.id,
         data: {
-          ...(row.topComponent && !row.quorumReached ? { componentId: row.topComponent.id } : {}),
-          ...(orderNumber && { orderNumber }),
+          componentId,
+          ...(orderNumber.trim() && { orderNumber: orderNumber.trim() }),
           ...(orderDate && { orderDate }),
         },
       },
@@ -510,8 +506,8 @@ function ConfirmGroupDialog({
         onSuccess: result => {
           toast.success(
             `«${result.componentName}»: підтверджено ${result.confirmedVoluntary}, ` +
-              `призначено ${result.assignedByOrder}` +
-              (result.dissenting > 0 ? `, розбіжних виборів: ${result.dissenting} (§3.7)` : '') +
+              `призначено наказом ${result.assignedByOrder}` +
+              (result.reassigned > 0 ? `, отримали ОК групи замість обраного: ${result.reassigned}` : '') +
               ` · РНП: ${WC_PROPAGATION_LABELS[result.workingCurriculum.status]}`,
           )
           onClose()
@@ -533,7 +529,7 @@ function ConfirmGroupDialog({
           {row.topComponent ? (
             <p>
               Лідер вибору: <span className="font-medium">«{row.topComponent.name}»</span> —{' '}
-              {row.topComponent.count} з {row.group.studentCount} студентів
+              {row.topComponent.count} з {row.group.studentCount} здобувачів
               {row.quorumReached ? (
                 <Badge variant="success" className="ml-2 text-[10px]">
                   Кворум 75% ✓
@@ -545,13 +541,31 @@ function ConfirmGroupDialog({
               )}
             </p>
           ) : (
-            <p className="text-muted-foreground">Добровільних виборів у групі ще немає.</p>
+            <p className="text-muted-foreground">Заяв у групі немає — ОК призначається наказом.</p>
           )}
+
+          <div className="space-y-1.5">
+            <Label className="text-xs">Освітній компонент для групи</Label>
+            <Select value={componentId} onValueChange={setComponentId}>
+              <SelectTrigger className="h-8 text-xs">
+                <SelectValue placeholder="Оберіть ОК" />
+              </SelectTrigger>
+              <SelectContent>
+                {row.season.offerings.map(o => (
+                  <SelectItem key={o.id} value={o.id} className="text-xs">
+                    {o.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
 
           {needsOrder && (
             <div className="rounded-lg border border-warning/30 bg-warning-soft p-3 space-y-2">
               <p className="text-xs text-warning">
-                §3.4 Положення: без кворуму заявами підсумок фіксується наказом — вкажіть реквізити.
+                {!quorumApplies
+                  ? '§3.4 Положення: без кворуму заявами ОК призначається групі наказом директора — вкажіть реквізити.'
+                  : `${row.withoutSelectionCount} здобувач(ів) не подали заяв — ОК їм призначається наказом директора (§3.4). Вкажіть реквізити.`}
               </p>
               <div className="grid grid-cols-2 gap-2">
                 <Input value={orderNumber} onChange={e => setOrderNumber(e.target.value)} placeholder="№ наказу" />
@@ -561,16 +575,16 @@ function ConfirmGroupDialog({
           )}
 
           <p className="text-xs text-muted-foreground">
-            Після фіксації ВК стає обов’язковим для групи (§3.9): добровільні вибори переможної
-            дисципліни підтверджуються, студенти без вибору — допризначаються, дисципліна вноситься
-            до робочого навчального плану (§3.10).
+            Після фіксації ОК стає обов’язковим для всієї групи (§3.9): заяви на нього підтверджуються,
+            {dissenters > 0 ? ` ${dissenters} здобувач(ів), що обрали інший ОК, отримують ОК групи,` : ''}{' '}
+            решті він призначається наказом, а ОК вноситься до робочого навчального плану (§3.10).
           </p>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Скасувати</Button>
           <Button
             onClick={submit}
-            disabled={confirm.isPending || !row.topComponent || (needsOrder && !orderNumber.trim())}
+            disabled={confirm.isPending || !componentId || (needsOrder && !orderNumber.trim())}
           >
             {confirm.isPending && <Loader2 size={14} className="animate-spin mr-1.5" />}
             Зафіксувати підсумок

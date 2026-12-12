@@ -92,7 +92,7 @@ export function JournalGridClient({ fixedGroupId }: JournalGridClientProps = {})
           <div className="flex flex-col gap-1">
             <h1 className="text-2xl font-semibold tracking-tight">Журнал групи</h1>
             <p className="text-sm text-muted-foreground">
-              Відвідуваність і поточні оцінки з дисципліни за семестр — ті самі дані, що й на
+              Відвідуваність і поточні оцінки з освітнього компонента за семестр — ті самі дані, що й на
               сторінці «Відвідуваність».
             </p>
           </div>
@@ -142,14 +142,14 @@ export function JournalGridClient({ fixedGroupId }: JournalGridClientProps = {})
         )}
 
         <label className="flex min-w-72 flex-1 flex-col gap-1.5 sm:max-w-md">
-          <span className="text-xs text-muted-foreground">Дисципліна</span>
+          <span className="text-xs text-muted-foreground">Освітній компонент</span>
           <Select
             value={selected ? effectiveDisciplineKey : ''}
             onValueChange={setDisciplineKey}
             disabled={disciplines.length === 0}
           >
             <SelectTrigger className="w-full">
-              <SelectValue placeholder="Оберіть дисципліну" />
+              <SelectValue placeholder="Оберіть ОК" />
             </SelectTrigger>
             <SelectContent>
               {disciplines.map((o) => (
@@ -167,7 +167,7 @@ export function JournalGridClient({ fixedGroupId }: JournalGridClientProps = {})
       {isError ? (
         <div className="flex items-center gap-4 text-sm text-muted-foreground">
           <CloudOff className="size-4" />
-          <span>Не вдалося завантажити перелік дисциплін</span>
+          <span>Не вдалося завантажити перелік освітніх компонентів</span>
           <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
             {isFetching ? <Loader2 className="animate-spin" /> : <RotateCw />}
             Спробувати ще раз
@@ -180,7 +180,7 @@ export function JournalGridClient({ fixedGroupId }: JournalGridClientProps = {})
       ) : options.length === 0 ? (
         <EmptyState text="У цьому навчальному році немає занять у журналі, доступних вам. Заняття з'являються тут, щойно викладач відкриє їх на сторінці «Відвідуваність»." />
       ) : !gridKey ? (
-        <EmptyState text="Оберіть групу й дисципліну, щоб побачити журнал." />
+        <EmptyState text="Оберіть групу й освітній компонент, щоб побачити журнал." />
       ) : (
         <>
           {!embedded && (

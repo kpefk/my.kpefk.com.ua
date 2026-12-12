@@ -435,7 +435,7 @@ export const TERM_CONTROL_FORM_LABELS: Record<TermControlForm, string> = {
 }
 
 export const COMPONENT_KIND_LABELS: Record<CurriculumComponentKind, string> = {
-  REGULAR: 'Звичайна дисципліна',
+  REGULAR: 'Звичайний ОК',
   PRACTICE: 'Практика',
   ATTESTATION: 'Атестація / ЗНО',
   ELECTIVE_GROUP: 'Вибіркова група',

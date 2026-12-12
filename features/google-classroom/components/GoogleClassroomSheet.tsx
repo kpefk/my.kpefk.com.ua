@@ -145,7 +145,7 @@ function GoogleClassroomSheet({
         <SheetHeader className="border-b">
           <SheetTitle>Google Classroom</SheetTitle>
           <SheetDescription>
-            Курси дисциплін груп на навчальний рік за підтвердженим навантаженням. Склад студентів
+            Курси освітніх компонентів груп на навчальний рік за підтвердженим навантаженням. Склад студентів
             синхронізується щоночі: відраховані й переведені зникають із курсу автоматично.
           </SheetDescription>
         </SheetHeader>
@@ -192,7 +192,7 @@ function GoogleClassroomSheet({
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Група, дисципліна або викладач"
+                placeholder="Група, ОК або викладач"
                 className="pl-8"
               />
             </div>
@@ -228,7 +228,7 @@ function GoogleClassroomSheet({
             <p className="px-4 py-16 text-center text-sm text-muted-foreground">
               {data?.rows.length
                 ? 'Нічого не знайдено за фільтром.'
-                : 'Немає дисциплін у підтвердженому навантаженні цього навчального року, доступних вам.'}
+                : 'Немає ОК у підтвердженому навантаженні цього навчального року, доступних вам.'}
             </p>
           ) : (
             <Table>
@@ -243,7 +243,7 @@ function GoogleClassroomSheet({
                       />
                     )}
                   </TableHead>
-                  <TableHead>Дисципліна</TableHead>
+                  <TableHead>Освітній компонент</TableHead>
                   <TableHead>Група</TableHead>
                   <TableHead>Викладачі</TableHead>
                   <TableHead>Стан</TableHead>

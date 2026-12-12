@@ -107,12 +107,12 @@ export function GroupAttendancePanel({
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-base font-medium">За дисциплінами</h2>
+        <h2 className="text-base font-medium">За освітніми компонентами</h2>
         <div className="rounded-lg border">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Дисципліна</TableHead>
+                <TableHead>Освітній компонент</TableHead>
                 <TableHead className="w-24 text-right">Занять</TableHead>
                 <TableHead className="hidden w-28 text-right sm:table-cell">Пропусків</TableHead>
                 <TableHead className="w-48">Відвідуваність</TableHead>

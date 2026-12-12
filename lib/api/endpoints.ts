@@ -144,6 +144,10 @@ export const ENDPOINTS = {
     ADMIN_CAMPAIGN_PROGRESS: (id: string) => `/electives/admin/campaigns/${id}/progress`,
     ADMIN_GROUP_CONFIRM: (seasonId: string, groupId: string) =>
       `/electives/admin/seasons/${seasonId}/groups/${groupId}/confirm`,
+    ADMIN_INSTITUTION_BLOCKS: (groupId: string) =>
+      `/electives/admin/groups/${groupId}/institution-blocks`,
+    ADMIN_INSTITUTION_BLOCK_ASSIGN: (blockId: string, groupId: string) =>
+      `/electives/admin/blocks/${blockId}/groups/${groupId}/assign`,
     // Print data (Додатки Положення)
     ADMIN_APPENDIX2: '/electives/admin/appendix2',
     ADMIN_APPENDIX3: '/electives/admin/appendix3',

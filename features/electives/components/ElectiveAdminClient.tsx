@@ -73,6 +73,7 @@ import type { Appendix3Data } from '@/features/individual-plans/types'
 
 import { ElectiveCampaignPanel } from './ElectiveCampaignPanel'
 import { ElectiveCatalogAdminPanel } from './ElectiveCatalogAdminPanel'
+import { InstitutionBlocksPanel } from './InstitutionBlocksPanel'
 
 const CURRENT_ACADEMIC_YEAR = getCurrentAcademicYear()
 
@@ -108,7 +109,7 @@ function GroupStatsTab({ academicYear }: { academicYear: string }) {
         <Table>
           <TableHeader>
             <TableRow className="bg-muted/40 hover:bg-muted/40">
-              <TableHead>Назва дисципліни</TableHead>
+              <TableHead>Освітній компонент</TableHead>
               <TableHead className="w-16 text-center hidden sm:table-cell">Сем.</TableHead>
               <TableHead className="w-36">Вибрали</TableHead>
               <TableHead className="w-24 text-right">Кворум</TableHead>
@@ -232,10 +233,10 @@ function AssignDialog({
           </div>
           {seasonId && (
             <div className="space-y-1.5">
-              <Label>Навчальна дисципліна</Label>
+              <Label>Освітній компонент</Label>
               <Select value={componentId} onValueChange={setComponentId} disabled={offeringsLoading}>
                 <SelectTrigger className="bg-background">
-                  <SelectValue placeholder={offeringsLoading ? 'Завантаження...' : 'Оберіть дисципліну...'} />
+                  <SelectValue placeholder={offeringsLoading ? 'Завантаження...' : 'Оберіть ОК...'} />
                 </SelectTrigger>
                 <SelectContent>
                   {offerings.map(o => (
@@ -324,7 +325,7 @@ function AutoAssignBulkDialog({
             </p>
           </div>
           <div className="space-y-1.5">
-            <Label>Дисципліна для призначення</Label>
+            <Label>ОК для призначення</Label>
             <Select value={componentId} onValueChange={setComponentId}>
               <SelectTrigger className="bg-background">
                 <SelectValue placeholder="Автоматично (найпопулярніша)" />
@@ -341,7 +342,7 @@ function AutoAssignBulkDialog({
               </SelectContent>
             </Select>
             <p className="text-xs text-muted-foreground">
-              Якщо не обрано — призначається дисципліна з найбільшою кількістю заяв від групи.
+              Якщо не обрано — призначається ОК з найбільшою кількістю заяв від групи.
             </p>
           </div>
           <div className="space-y-1.5">
@@ -361,7 +362,7 @@ function AutoAssignBulkDialog({
             />
             {componentId && !overrideReason.trim() && (
               <p className="text-xs text-destructive">
-                При ручному виборі дисципліни підстава є обов&apos;язковою.
+                При ручному виборі ОК підстава є обов&apos;язковою.
               </p>
             )}
           </div>
@@ -552,7 +553,7 @@ function EnrollmentListTab({ academicYear }: { academicYear: string }) {
         {seasonId && !showAppendix3 && (
           <Select value={componentId} onValueChange={setComponentId}>
             <SelectTrigger className="w-[260px] bg-background">
-              <SelectValue placeholder="Оберіть дисципліну..." />
+              <SelectValue placeholder="Оберіть ОК..." />
             </SelectTrigger>
             <SelectContent>
               {offerings.map(o => (
@@ -620,7 +621,7 @@ function EnrollmentListTab({ academicYear }: { academicYear: string }) {
               {!isLoading && rows.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={4} className="text-center text-muted-foreground py-10">
-                    {seasonId && componentId ? 'Немає записів' : 'Оберіть каталог та дисципліну ВК'}
+                    {seasonId && componentId ? 'Немає записів' : 'Оберіть каталог та ОК'}
                   </TableCell>
                 </TableRow>
               )}
@@ -870,6 +871,7 @@ export function ElectiveAdminClient({ academicYear = CURRENT_ACADEMIC_YEAR }: Ad
           <TabsTrigger value="campaign">Кампанія</TabsTrigger>
           <TabsTrigger value="stats">Вибір по групах</TabsTrigger>
           <TabsTrigger value="assign">Призначення</TabsTrigger>
+          <TabsTrigger value="institution">Блоки закладу</TabsTrigger>
           <TabsTrigger value="list">
             Списки
             <Badge variant="secondary" className="ml-1.5 text-[10px] px-1.5">Дод. 3</Badge>
@@ -887,6 +889,9 @@ export function ElectiveAdminClient({ academicYear = CURRENT_ACADEMIC_YEAR }: Ad
         </TabsContent>
         <TabsContent value="assign" className="mt-4">
           <AssignTab academicYear={academicYear} />
+        </TabsContent>
+        <TabsContent value="institution" className="mt-4">
+          <InstitutionBlocksPanel />
         </TabsContent>
         <TabsContent value="list" className="mt-4">
           <EnrollmentListTab academicYear={academicYear} />

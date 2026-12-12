@@ -119,7 +119,7 @@ function validGrade(n: number, max: number): boolean {
 }
 
 function gradeError(max: number): ParseResult {
-  return { ok: false, error: `Оцінка з цієї дисципліни — від 1 до ${max}` }
+  return { ok: false, error: `Оцінка з цього ОК — від 1 до ${max}` }
 }
 
 // ─── Тематичні оцінки / проміжні атестації ───────────────────────────────────
@@ -144,7 +144,7 @@ export function parseThematicInput(raw: string, min: number, max: number): Thema
   if (/^\d{1,2}$/.test(text)) {
     const n = Number(text)
     if (n >= min && n <= max) return { ok: true, value: { value: n, notAttested: false } }
-    return { ok: false, error: `Оцінка атестації з цієї дисципліни — від ${min} до ${max}` }
+    return { ok: false, error: `Оцінка атестації з цього ОК — від ${min} до ${max}` }
   }
   return { ok: false, error: 'Введіть оцінку атестації або «н/а»' }
 }

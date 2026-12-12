@@ -233,7 +233,7 @@ export function useJournalGrid(key: JournalGridKey | null) {
   return useQuery({
     queryKey: key ? attendanceKeys.grid(key) : [...attendanceKeys.all, 'grid', 'none'],
     queryFn: () => {
-      if (!key) throw new Error('Не обрано дисципліну')
+      if (!key) throw new Error('Не обрано освітній компонент')
       const params = new URLSearchParams({
         groupId: key.groupId,
         componentTermId: key.componentTermId,

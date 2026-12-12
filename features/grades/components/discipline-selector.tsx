@@ -39,9 +39,9 @@ export function DisciplineSelector({
           <BookOpen size={24} className="text-muted-foreground" />
         </div>
         <div className="space-y-1 max-w-sm">
-          <p className="font-semibold">Немає дисциплін</p>
+          <p className="font-semibold">Немає освітніх компонентів</p>
           <p className="text-sm text-muted-foreground">
-            За обраний навчальний рік немає призначених дисциплін для оцінювання.
+            За обраний навчальний рік немає призначених освітніх компонентів для оцінювання.
           </p>
         </div>
       </div>

@@ -122,7 +122,7 @@ export function LessonJournal({ sessionId }: { sessionId: string }) {
       (r) => r.grade.trim() !== '' && parseGrade(r.grade, max) === null,
     )
     if (invalid) {
-      toast.error(`Поточна оцінка з цієї дисципліни — ціле число від 1 до ${max}`)
+      toast.error(`Поточна оцінка з цього ОК — ціле число від 1 до ${max}`)
       return
     }
     saveMut.mutate({
@@ -311,7 +311,7 @@ export function LessonJournal({ sessionId }: { sessionId: string }) {
                   <div className="flex flex-col items-center gap-2">
                     <span>
                       У {session.subgroupNumber} підгрупі немає студентів — імовірно, групу ще не
-                      поділено на підгрупи з цієї дисципліни
+                      поділено на підгрупи з цього освітнього компонента
                     </span>
                     {canSplit ? (
                       <Button size="sm" onClick={() => setSubgroupsOpen(true)}>

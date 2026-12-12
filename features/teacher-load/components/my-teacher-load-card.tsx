@@ -83,7 +83,7 @@ function MyLoadBody({ data }: { data: NonNullable<ReturnType<typeof useMyTeacher
       />
 
       <div className="flex gap-4 text-xs text-muted-foreground">
-        <span>Дисциплін: <strong className="text-foreground">{data.disciplineCount}</strong></span>
+        <span>ОК: <strong className="text-foreground">{data.disciplineCount}</strong></span>
         <span>Планів: <strong className="text-foreground">{data.plans.length}</strong></span>
       </div>
 

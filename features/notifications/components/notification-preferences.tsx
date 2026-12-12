@@ -109,7 +109,7 @@ export function NotificationPreferences() {
               <PrefSwitch
                 prefs={prefs}
                 name="electives"
-                label="Вибіркові дисципліни"
+                label="Вибіркові освітні компоненти"
                 description="Старт і завершення вибору, результати"
                 onChange={set}
               />

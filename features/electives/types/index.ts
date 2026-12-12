@@ -345,8 +345,12 @@ export interface CampaignProgressRowDto {
     blockName: string
     semesterNumber: number
     catalogStatus: CatalogStatus
+    /** ОК каталогу цього блоку */
+    offerings: Array<{ id: string; name: string }>
   }
   voluntaryCount: number
+  /** Не подали заяви — ОК їм призначається наказом директора */
+  withoutSelectionCount: number
   topComponent: { id: string; name: string; count: number } | null
   quorumReached: boolean
   outcome: { componentId: string; componentName: string; orderNumber: string | null } | null
@@ -369,7 +373,8 @@ export interface ConfirmGroupSelectionResult {
   quorumReached: boolean
   confirmedVoluntary: number
   assignedByOrder: number
-  dissenting: number
+  /** Обрали інший ОК — отримали ОК групи (кворум 75 % або наказ) */
+  reassigned: number
   workingCurriculum: {
     status:
       | 'ADDED'
@@ -378,4 +383,48 @@ export interface ConfirmGroupSelectionResult {
       | 'APPROVED_LOCKED'
       | 'SEMESTER_NOT_COVERED'
   }
+}
+
+// ── Блоки «за вибором закладу» ──────────────────────────────────────────────
+
+export interface InstitutionBlockDto {
+  id: string
+  name: string
+  semesterNumber: number
+  selectionEcts: string | null
+  /** Навчальний рік, у якому група вивчає семестр блоку */
+  academicYear: string
+  options: Array<{ id: string; code: string | null; name: string; totalEcts: string }>
+  selection: {
+    componentId: string
+    orderNumber: string | null
+    orderDate: string | null
+    selectedAt: string
+  } | null
+}
+
+export interface InstitutionBlocksDto {
+  group: { id: string; name: string }
+  blocks: InstitutionBlockDto[]
+}
+
+export interface AssignInstitutionBlockPayload {
+  componentId: string
+  orderNumber: string
+  orderDate?: string
+}
+
+export interface AssignInstitutionBlockResult {
+  componentId: string
+  componentName: string
+  academicYear: string
+  workingCurriculum: ConfirmGroupSelectionResult['workingCurriculum']
+}
+
+export const WC_PROPAGATION_LABELS: Record<ConfirmGroupSelectionResult['workingCurriculum']['status'], string> = {
+  ADDED: 'додано до робочого плану',
+  ALREADY_PRESENT: 'вже в робочому плані',
+  NO_WORKING_CURRICULUM: 'робочий план ще не створено — ОК потрапить туди при ініціалізації',
+  APPROVED_LOCKED: 'робочий план затверджено — внесіть зміни вручну',
+  SEMESTER_NOT_COVERED: 'семестр не охоплений робочим планом',
 }

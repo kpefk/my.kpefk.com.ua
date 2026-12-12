@@ -105,7 +105,7 @@ export function GradeEntryDialog({
           </div>
 
           <div>
-            <p className="text-sm text-muted-foreground">Дисципліна</p>
+            <p className="text-sm text-muted-foreground">Освітній компонент</p>
             <p className="font-medium">{subjectName}</p>
           </div>
 
