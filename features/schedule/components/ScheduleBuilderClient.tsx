@@ -110,6 +110,7 @@ import { ScheduleClearDialog } from './schedule-clear-dialog'
 import { ScheduleCopyDialog } from './schedule-copy-dialog'
 import { ScheduleCopyWeekDialog } from './schedule-copy-week-dialog'
 import { SchedulePeriodBar } from './schedule-period-bar'
+import { ScheduleSessionPeriodPrompt } from './schedule-session-period-prompt'
 import { SchedulePracticeBar } from './schedule-practice-bar'
 import { PracticeCellShade, PracticeDayBadge } from './schedule-practice-marks'
 import { ScheduleDayGrid } from './schedule-day-grid'
@@ -727,6 +728,21 @@ export function ScheduleBuilderClient() {
           </Button>
         )}
       </div>
+
+      {!isAllGroups &&
+        groupId &&
+        selectedGroup?.hasWorkingCurriculum &&
+        selectedGroup.educationForm === 'PART_TIME' &&
+        !schedule?.period?.isCustom && (
+          <ScheduleSessionPeriodPrompt
+            key={`${groupId}:${academicYear}:${effectiveSemester}`}
+            groupId={groupId}
+            groupName={selectedGroup.groupName}
+            academicYear={academicYear}
+            semesterNumber={effectiveSemester}
+            canEdit={canManage && !semesterLocked}
+          />
+        )}
 
       {/* period відсутній, якщо бекенд ще старої версії — тоді панель просто не показуємо. */}
       {!isAllGroups && schedule?.period && (

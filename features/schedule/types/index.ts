@@ -1,3 +1,4 @@
+import type { EducationForm } from '@/features/academic-plans/types'
 // ─── Schedule DTOs (mirror of backend src/schedule/dto/schedule.dto.ts) ───────
 
 import {
@@ -324,6 +325,8 @@ export interface EligibleGroupDto {
   planSemesterNumbers: number[]
   /** Зміна навчання групи: 1 = ранкова, 2 = післяобідня. */
   shift: number
+  /** Форма навчання; заочній (PART_TIME) розклад складають на період сесії. */
+  educationForm: EducationForm
   /** Курс (паралель): з ЄДЕБО, за відсутності — з назви групи. */
   course: number | null
 }
