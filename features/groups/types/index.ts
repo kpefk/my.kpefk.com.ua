@@ -19,6 +19,11 @@ export interface GroupDto {
   studyProgramName: string | null
   /** Вступ на основі (ЄДЕБО) — визначає, який навчальний план потрібен групі */
   baseQualificationName: string | null
+  /** Рік вступу когорти (= рік вступу навчального плану) */
+  entryYear: number | null
+  /** ОПП і спеціальність системи (за освітньою програмою студентів у ЄДЕБО); null — ОПП не внесено */
+  educationalProgram: { id: string; name: string } | null
+  specialty: { id: string; code: string; name: string } | null
   studentsCount: number | null
 
   curatorId: string | null

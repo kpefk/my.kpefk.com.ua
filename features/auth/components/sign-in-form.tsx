@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button'
 import { useSetupStatus } from '@/features/setup/api'
 import { Field, FieldDescription, FieldGroup, FieldLabel, FieldSeparator } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { safeNextPath } from '@/lib/auth-redirect'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/store/auth.store'
 import { ApiError } from '@/types/api'
@@ -43,6 +44,7 @@ export function SignInForm({ className, ...props }: React.ComponentProps<'form'>
   const [showPassword, setShowPassword] = useState(false)
   const { isTwoFactorRequired, twoFactorMessage } = useAuthStore()
   const login = useLogin()
+  const afterSignIn = safeNextPath(searchParams.get('next')) ?? '/dashboard'
   // Після Google-входу акаунта з 2FA бекенд повертає на ?two_factor=email|totp:
   // сесії ще немає, її видасть лише вірний код.
   const [oauthTwoFactor, setOAuthTwoFactor] = useState<OAuthTwoFactorMethod | null>(() => {
@@ -88,7 +90,7 @@ export function SignInForm({ className, ...props }: React.ComponentProps<'form'>
 
         if ('message' in result) return
 
-        router.push('/dashboard')
+        router.push(afterSignIn)
       } catch {
         // Помилку вже показав глобальний onError мутацій (app/providers.tsx);
         // власний toast тут дублював би повідомлення.
@@ -102,7 +104,7 @@ export function SignInForm({ className, ...props }: React.ComponentProps<'form'>
         method={oauthTwoFactor}
         className={className}
         onCancel={() => setOAuthTwoFactor(null)}
-        onSuccess={() => router.push('/dashboard')}
+        onSuccess={() => router.push(afterSignIn)}
       />
     )
   }

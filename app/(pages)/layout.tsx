@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { DashboardShell } from '@/components/dashboard/dashboard-shell'
 import { Preloader } from '@/components/preloader'
 import { useMe } from '@/features/auth/api'
+import { signInUrl } from '@/lib/auth-redirect'
 import { useAuthStore } from '@/store/auth.store'
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -21,7 +22,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   // Redirect when the session is gone (logout, expired cookie, etc.)
   useEffect(() => {
     if (!isLoading && isError) {
-      router.replace('/sign-in')
+      // Повертаємо туди, звідки прийшли (напр. /device?code=… з MCP-сервера).
+      router.replace(signInUrl(window.location.pathname + window.location.search))
     }
   }, [isLoading, isError, router])
 

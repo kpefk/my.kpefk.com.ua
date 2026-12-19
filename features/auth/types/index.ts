@@ -60,3 +60,25 @@ export interface ResetPasswordPayload {
 export interface NewPasswordPayload {
   password: string
 }
+
+// ── Доступ застосунків (MCP) ─────────────────────────────────────────────────
+
+export type DeviceRequestStatus = 'PENDING' | 'APPROVED' | 'DENIED' | 'CONSUMED'
+
+/** Запит застосунку на доступ (GET /auth/device/requests/:userCode). */
+export interface DeviceRequestDto {
+  userCode: string
+  clientName: string
+  status: DeviceRequestStatus
+  createdAt: string
+  expiresAt: string
+}
+
+/** Чинний токен застосунку (GET /auth/api-tokens). */
+export interface ApiTokenDto {
+  id: string
+  name: string
+  createdAt: string
+  expiresAt: string
+  lastUsedAt: string | null
+}

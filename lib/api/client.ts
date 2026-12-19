@@ -2,6 +2,7 @@ import axios, { AxiosRequestConfig } from 'axios'
 
 import { ApiError } from '@/types/api'
 import { getRecaptchaToken, isRecaptchaProtected } from '@/lib/recaptcha'
+import { signInUrl } from '@/lib/auth-redirect'
 import { ENDPOINTS } from './endpoints'
 
 declare module 'axios' {
@@ -79,8 +80,7 @@ api.interceptors.response.use(
         if (!originalRequest?.skipAuthRedirect) {
           // Інтерцептор живе поза React — router недоступний; повне перезавантаження
           // ще й скидає кеш TanStack Query попередньої сесії.
-          // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-          window.location.href = '/sign-in'
+          window.location.href = signInUrl(window.location.pathname + window.location.search)
         }
       }
       return Promise.reject(new ApiError('Сесія завершена', 401))
