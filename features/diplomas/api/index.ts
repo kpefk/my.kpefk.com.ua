@@ -167,7 +167,7 @@ export function useAutofillBatch() {
       const result = await apiPost<AutofillResult>(ENDPOINTS.DIPLOMAS.BATCH_AUTOFILL(batchId))
       // Документи про вступ — окремо: це запити до ЄДЕБО на кожного здобувача,
       // і їхня помилка не має приховати вже заповнені компоненти й оцінки.
-      const documents = await apiPost<{ updated: number; skipped: number }>(
+      const documents = await apiPost<{ updated: number; skipped: number; failed: number }>(
         `${ENDPOINTS.DIPLOMAS.BATCH_SYNC_ENTRY_DOCS(batchId)}?onlyMissing=true`,
       ).catch(() => null)
       return { result, documents }
@@ -175,11 +175,17 @@ export function useAutofillBatch() {
     onSuccess: ({ result, documents }) => {
       toast.success(
         `Заповнено дипломів: ${result.updated}, оцінок: ${result.gradesFilled}` +
-          (result.skippedReady > 0 ? `. Готові не змінено: ${result.skippedReady}` : ''),
+          (result.skippedReady > 0 ? `. Готові не змінено: ${result.skippedReady}` : '') +
+          (result.notInSystem > 0 ? `. Немає серед здобувачів: ${result.notInSystem}` : ''),
       )
-      if (!result.programsSynced || documents === null) {
+      if (
+        !result.programsSynced ||
+        result.cardsFailed > 0 ||
+        documents === null ||
+        documents.failed > 0
+      ) {
         toast.warning(
-          'ЄДЕБО не відповів: акредитація або документи про вступ могли не оновитися. Повторіть пізніше.',
+          'ЄДЕБО віддав не все: акредитація, картки або документи про вступ могли не оновитися. Натисніть «Заповнити автоматично» пізніше.',
         )
       }
     },

@@ -128,6 +128,9 @@ export interface AutofillResult {
   skippedReady: number
   componentsCreated: number
   gradesFilled: number
+  notInSystem: number
+  cardsFilled: number
+  cardsFailed: number
   programsSynced: boolean
   review: { diplomaId: string; fullName: string; notes: string[] }[]
 }
@@ -222,6 +225,8 @@ export interface ImportPreview {
     specialtyCode: string | null
     specialityName: string | null
     studyGroupName: string | null
+    /** Як знайдено серед здобувачів; null — у системі немає. */
+    studentMatch: 'CODE' | 'NAME' | null
   }[]
 }
 

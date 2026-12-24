@@ -27,7 +27,7 @@ import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useUser } from '@/store/auth.store'
 
-import { downloadBulk, useBatches, useDeleteBatch, useDiplomas } from '../api'
+import { downloadBulk, useAutofillBatch, useBatches, useDeleteBatch, useDiplomas } from '../api'
 import { VARIANT_LABELS } from '../types'
 import { DiplomaDataDialog } from './DiplomaDataDialog'
 import { DiplomaImportDialog } from './DiplomaImportDialog'
@@ -55,6 +55,7 @@ export function DiplomasClient() {
     batchId || undefined,
   )
   const deleteBatchMut = useDeleteBatch()
+  const autofillMut = useAutofillBatch()
 
   if (!canManage) {
     return (
@@ -218,7 +219,12 @@ export function DiplomasClient() {
       </div>
 
       {batchId && diplomas.length > 0 && (
-        <DiplomaReadinessPanel key={batchId} batchId={batchId} onOpenDiploma={setEditorId} />
+        <DiplomaReadinessPanel
+          key={batchId}
+          batchId={batchId}
+          autofill={autofillMut}
+          onOpenDiploma={setEditorId}
+        />
       )}
 
       {/* List */}
@@ -298,7 +304,10 @@ export function DiplomasClient() {
       <DiplomaImportDialog
         open={importOpen}
         onOpenChange={setImportOpen}
-        onImported={setBatchId}
+        onImported={(id) => {
+          setBatchId(id)
+          autofillMut.mutate(id)
+        }}
       />
       {adding && (
         <DiplomaDataDialog

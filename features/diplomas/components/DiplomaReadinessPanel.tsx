@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 
-import { useAutofillBatch, useBatchReadiness } from '../api'
+import { type useAutofillBatch, useBatchReadiness } from '../api'
 import type { BatchReadiness, ReadinessIssue } from '../types'
 import { ComponentNamesDialog } from './ComponentNamesDialog'
 
@@ -52,17 +52,23 @@ const GROUP_TITLES: Record<string, string> = {
 
 interface DiplomaReadinessPanelProps {
   batchId: string
+  /** Спільне зі сторінкою: після імпорту заповнення запускається саме. */
+  autofill: ReturnType<typeof useAutofillBatch>
   onOpenDiploma: (id: string) => void
 }
 
-export function DiplomaReadinessPanel({ batchId, onOpenDiploma }: DiplomaReadinessPanelProps) {
+export function DiplomaReadinessPanel({
+  batchId,
+  autofill,
+  onOpenDiploma,
+}: DiplomaReadinessPanelProps) {
   const { data, isLoading, isError } = useBatchReadiness(batchId)
-  const autofillMut = useAutofillBatch()
+  const isFilling = autofill.isPending && autofill.variables === batchId
   const [expanded, setExpanded] = useState<string | null>(null)
   const [translating, setTranslating] = useState(false)
 
   const groups = useMemo(() => (data ? groupIssues(data) : []), [data])
-  const review = autofillMut.data?.result.review ?? []
+  const review = (autofill.variables === batchId && autofill.data?.result.review) || []
 
   return (
     <section
@@ -72,7 +78,12 @@ export function DiplomaReadinessPanel({ batchId, onOpenDiploma }: DiplomaReadine
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-semibold">Готовність до друку</h2>
-          {isLoading ? (
+          {isFilling ? (
+            <p className="text-sm text-muted-foreground" role="status">
+              Підтягуємо дані здобувачів, оцінки та свідоцтва з ЄДЕБО. Це може тривати кілька
+              хвилин.
+            </p>
+          ) : isLoading ? (
             <Skeleton className="h-4 w-56 mt-1" />
           ) : isError ? (
             <p className="text-sm text-destructive">Не вдалося перевірити дані партії</p>
@@ -86,15 +97,15 @@ export function DiplomaReadinessPanel({ batchId, onOpenDiploma }: DiplomaReadine
         </div>
         <Button
           size="sm"
-          onClick={() => autofillMut.mutate(batchId)}
-          disabled={autofillMut.isPending}
+          onClick={() => autofill.mutate(batchId)}
+          disabled={autofill.isPending}
         >
-          {autofillMut.isPending ? (
+          {isFilling ? (
             <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
           ) : (
             <WandSparkles className="w-4 h-4 mr-1.5" />
           )}
-          {autofillMut.isPending ? 'Заповнення…' : 'Заповнити автоматично'}
+          {isFilling ? 'Заповнення…' : 'Заповнити автоматично'}
         </Button>
       </div>
 

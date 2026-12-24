@@ -18,6 +18,51 @@ import { Label } from '@/components/ui/label'
 import { useImportCommit, useImportPreview } from '../api'
 import type { ImportPreview } from '../types'
 
+type ImportItem = ImportPreview['items'][number]
+
+/** Кого з файлу знайдено серед здобувачів: від цього залежить, чи будуть оцінки. */
+function ImportMatches({ items }: { items: readonly ImportItem[] }) {
+  const byName = items.filter((i) => i.studentMatch === 'NAME')
+  const missing = items.filter((i) => i.studentMatch === null)
+  return (
+    <div className="space-y-2 text-sm">
+      <p>
+        Є серед здобувачів: {items.length - missing.length} з {items.length}
+      </p>
+      {byName.length > 0 && (
+        <NameList
+          title="Знайдено за ПІБ і датою народження, перевірте"
+          items={byName}
+        />
+      )}
+      {missing.length > 0 && (
+        <NameList
+          title="Немає в системі: дані візьмемо з ЄДЕБО, відомість треба ввести"
+          items={missing}
+        />
+      )}
+    </div>
+  )
+}
+
+function NameList({ title, items }: { title: string; items: readonly ImportItem[] }) {
+  return (
+    <div>
+      <p className="text-muted-foreground">
+        {title} ({items.length})
+      </p>
+      <ul className="max-h-28 overflow-y-auto">
+        {items.map((i, index) => (
+          <li key={index}>
+            {i.lastNameUk} {i.firstNameUk}
+            {i.studyGroupName && `, ${i.studyGroupName}`}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 interface Props {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -116,6 +161,7 @@ export function DiplomaImportDialog({ open, onOpenChange, onImported }: Props) {
                   </span>
                 ))}
               </div>
+              <ImportMatches items={preview.items} />
             </div>
           )}
 
