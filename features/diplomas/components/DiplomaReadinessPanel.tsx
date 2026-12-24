@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils'
 
 import { useAutofillBatch, useBatchReadiness } from '../api'
 import type { BatchReadiness, ReadinessIssue } from '../types'
+import { ComponentNamesDialog } from './ComponentNamesDialog'
 
 interface IssueGroup extends ReadinessIssue {
   students: { id: string; fullName: string; hint: string; message: string }[]
@@ -45,6 +46,7 @@ const GROUP_TITLES: Record<string, string> = {
   grades: 'Освітні компоненти без оцінки',
   ects: 'Сума кредитів відрізняється від плану',
   professionalQualification: 'Професійна кваліфікація з ЄДЕБО',
+  componentNamesEn: 'Освітні компоненти без англійської назви',
   specializationEn: 'Спеціалізація без англійської назви',
 }
 
@@ -57,6 +59,7 @@ export function DiplomaReadinessPanel({ batchId, onOpenDiploma }: DiplomaReadine
   const { data, isLoading, isError } = useBatchReadiness(batchId)
   const autofillMut = useAutofillBatch()
   const [expanded, setExpanded] = useState<string | null>(null)
+  const [translating, setTranslating] = useState(false)
 
   const groups = useMemo(() => (data ? groupIssues(data) : []), [data])
   const review = autofillMut.data?.result.review ?? []
@@ -131,6 +134,16 @@ export function DiplomaReadinessPanel({ batchId, onOpenDiploma }: DiplomaReadine
                     className={cn('w-4 h-4 mt-0.5 transition-transform', isOpen && 'rotate-180')}
                   />
                 </button>
+                {g.code === 'componentNamesEn' && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="mt-2 ml-6"
+                    onClick={() => setTranslating(true)}
+                  >
+                    Внести назви
+                  </Button>
+                )}
                 {isOpen && (
                   <ul className="mt-2 ml-6 flex flex-col gap-1">
                     {g.students.map((s) => (
@@ -182,6 +195,9 @@ export function DiplomaReadinessPanel({ batchId, onOpenDiploma }: DiplomaReadine
             ))}
           </ul>
         </details>
+      )}
+      {translating && (
+        <ComponentNamesDialog batchId={batchId} onClose={() => setTranslating(false)} />
       )}
     </section>
   )

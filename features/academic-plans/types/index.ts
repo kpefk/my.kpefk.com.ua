@@ -97,9 +97,19 @@ export interface EducationalProgramDto {
   accrInstitutionName: string | null
   /** П. 4.2 додатка до диплома, вводиться вручну. */
   learningOutcomes: string | null
+  learningOutcomesEn: string | null
+  /** П. 5.2 додатка: «код назва» за ДК 003:2010, по одній у рядку. */
+  occupationsUk: string | null
+  occupationsEn: string | null
   createdAt: string
   updatedAt: string
 }
+
+/** Тексти ОПП, які друкуються в додатку до диплома. */
+export type ProgramDiplomaTexts = Record<
+  'learningOutcomes' | 'learningOutcomesEn' | 'occupationsUk' | 'occupationsEn',
+  string
+>
 
 export interface CurriculumListItemDto {
   id: string

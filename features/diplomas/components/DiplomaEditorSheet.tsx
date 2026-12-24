@@ -153,7 +153,7 @@ export function DiplomaEditorSheet({ diplomaId, onOpenChange }: Props) {
               </p>
               {!diploma.template && (
                 <p className="text-xs text-muted-foreground">
-                  Без шаблону документи формуються за формою наказу МОН № 466, а відомість
+                  Без шаблону документи формуються за вбудованим шаблоном коледжу, а відомість
                   заповнює кнопка «Заповнити автоматично» на сторінці партії.
                 </p>
               )}

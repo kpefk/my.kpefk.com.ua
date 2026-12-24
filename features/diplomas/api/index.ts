@@ -11,6 +11,7 @@ import { downloadBlob } from '@/lib/download'
 import type {
   AutofillResult,
   BatchReadiness,
+  ComponentName,
   CreateTemplatePayload,
   DiplomaBatch,
   DiplomaDetail,
@@ -35,6 +36,7 @@ export const diplomaKeys = {
   gradeSheet: (batchId?: string) => [...diplomaKeys.all, 'grade-sheet', batchId ?? ''] as const,
   detail: (id: string) => [...diplomaKeys.all, 'detail', id] as const,
   readiness: (batchId: string) => [...diplomaKeys.all, 'readiness', batchId] as const,
+  componentNames: (batchId: string) => [...diplomaKeys.all, 'component-names', batchId] as const,
   templates: () => ['diploma-templates'] as const,
   template: (id: string) => ['diploma-templates', id] as const,
 }
@@ -122,6 +124,33 @@ export function useBatchReadiness(batchId: string) {
     enabled: !!batchId,
     // Готовність залежить і від даних поза модулем (ОПП, плани, оцінки).
     staleTime: 0,
+  })
+}
+
+export function useComponentNames(batchId: string) {
+  return useQuery({
+    queryKey: diplomaKeys.componentNames(batchId),
+    queryFn: () => apiGet<ComponentName[]>(ENDPOINTS.DIPLOMAS.BATCH_COMPONENT_NAMES(batchId)),
+    staleTime: 0,
+  })
+}
+
+export function useSetComponentNames() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      batchId,
+      names,
+    }: {
+      batchId: string
+      names: { nameUk: string; nameEn: string }[]
+    }) =>
+      apiPatch<{ updated: number }>(ENDPOINTS.DIPLOMAS.BATCH_COMPONENT_NAMES(batchId), { names }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: diplomaKeys.all })
+      toast.success('Англійські назви збережено')
+    },
+    onError: (e) => toast.error(apiErrorMessage(e, 'Помилка збереження назв')),
   })
 }
 

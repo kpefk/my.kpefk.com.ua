@@ -152,6 +152,11 @@ export interface BatchReadiness {
   items: DiplomaReadiness[]
 }
 
+export interface ComponentName {
+  nameUk: string
+  nameEn: string | null
+}
+
 // ─── Accreditation (ЄДЕБО lookup) ─────────────────────────────────────────────
 
 export interface EdboAccreditationRecord {

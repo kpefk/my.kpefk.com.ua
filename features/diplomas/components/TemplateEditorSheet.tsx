@@ -86,8 +86,32 @@ const PLACEHOLDER_GROUPS: PlaceholderGroup[] = [
       { token: '{qualificationNameEn2}', label: 'Кваліфікація р.2 (англ.)' },
       { token: '{degreeNameUk}', label: 'Ступінь (укр.)' },
       { token: '{degreeNameEn}', label: 'Ступінь (англ.)' },
+      { token: '{specialityFullUk}', label: 'Код і спеціальність (укр.)' },
+      { token: '{specialityFullEn}', label: 'Код і спеціальність (англ.)' },
+      { token: '{qualificationFullUk}', label: 'Кваліфікація повністю §2.1 (укр.)' },
+      { token: '{qualificationFullEn}', label: 'Кваліфікація повністю §2.1 (англ.)' },
+      { token: '{programLengthUk}', label: 'Кредити й тривалість §3.2 (укр.)' },
+      { token: '{programLengthEn}', label: 'Кредити й тривалість §3.2 (англ.)' },
+      { token: '{admissionRequirementsUk}', label: 'Вимоги для вступу §3.3 (укр.)' },
+      { token: '{admissionRequirementsEn}', label: 'Вимоги для вступу §3.3 (англ.)' },
+      { token: '{educationFormName}', label: 'Форма здобуття освіти §4.1 (укр.)' },
+      { token: '{educationFormNameEn}', label: 'Форма здобуття освіти §4.1 (англ.)' },
       { token: '{studyPeriod}', label: 'Період навчання §7.1' },
       { token: '{groupName}', label: 'Академічна група' },
+    ],
+  },
+  {
+    title: 'Тексти ОПП §4.2 і §5.2 (для абзаців: {#…List}, {.}, {/…List} — кожен тег окремим абзацом)',
+    items: [
+      { token: '{learningOutcomesUk}', label: 'Результати навчання (укр.)' },
+      { token: '{learningOutcomesEn}', label: 'Результати навчання (англ.)' },
+      { token: '{occupationsUk}', label: 'Перелік професій (укр.)' },
+      { token: '{occupationsEn}', label: 'Перелік професій (англ.)' },
+      { token: '{#occupationsUkList}', label: 'Професії: початок циклу (укр.)' },
+      { token: '{.}', label: 'Рядок циклу' },
+      { token: '{/occupationsUkList}', label: 'Професії: кінець циклу (укр.)' },
+      { token: '{#hasOccupations}', label: 'Початок блоку, якщо перелік є' },
+      { token: '{/hasOccupations}', label: 'Кінець блоку' },
     ],
   },
   {
@@ -101,6 +125,7 @@ const PLACEHOLDER_GROUPS: PlaceholderGroup[] = [
     title: 'Акредитація',
     items: [
       { token: '{accreditationText}', label: 'Готовий рядок сертифіката (серія № … протокол № … від ДД/ММ/РРРР)' },
+      { token: '{accreditationTextEn}', label: 'Готовий рядок сертифіката (англ.)' },
       { token: '{accrCertSeries}', label: 'Серія сертифіката' },
       { token: '{accrCertNumber}', label: 'Номер сертифіката' },
       { token: '{accrCertDate}', label: 'Дата сертифіката (ДД/ММ/РРРР)' },
@@ -126,6 +151,7 @@ const PLACEHOLDER_GROUPS: PlaceholderGroup[] = [
     items: [
       { token: '{#components}', label: 'Початок циклу (1-ша комірка рядка)' },
       { token: '{code}', label: 'Код ОК' },
+      { token: '{codeLatin}', label: 'Код ОК латиницею (EC1, SC1)' },
       { token: '{nameUk}', label: 'Назва ОК (укр.)' },
       { token: '{nameEn}', label: 'Назва ОК (англ.)' },
       { token: '{ects}', label: 'Кредити ЄКТС' },
@@ -277,7 +303,7 @@ export function TemplateEditorSheet({ templateId, onOpenChange }: Props) {
             <div className="space-y-2">
               <Label>Файли шаблону (.docx з плейсхолдерами)</Label>
               <p className="text-xs text-muted-foreground">
-                Необов’язково: без файлу діє вбудована форма наказу МОН № 466. Щоб змінити
+                Необов’язково: без файлу діє вбудований шаблон коледжу. Щоб змінити
                 оформлення, завантажте її, відредагуйте у Word і додайте тут:{' '}
                 <button
                   type="button"

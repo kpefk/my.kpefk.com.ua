@@ -22,7 +22,7 @@ import { useUser } from '@/store/auth.store'
 import type { SortState as TableSortState } from '@/types/table'
 
 import { type EducationalProgramDto } from '../types'
-import { LearningOutcomesDialog } from './learning-outcomes-dialog'
+import { ProgramDiplomaTextsDialog } from './program-diploma-texts-dialog'
 
 // ─── Sort ─────────────────────────────────────────────────────────────────────
 
@@ -64,6 +64,11 @@ function sortPrograms(
 
 const SKELETON_ROWS = 8
 const MANAGE_ROLES = ['DIRECTOR', 'DEPUTY_DIRECTOR', 'ADMINISTRATOR']
+
+function filledTexts(p: EducationalProgramDto): number {
+  return [p.learningOutcomes, p.learningOutcomesEn, p.occupationsUk, p.occupationsEn].filter(Boolean)
+    .length
+}
 
 function AccreditationCell({ program }: { program: EducationalProgramDto }) {
   const number = [program.accrCertSeries, program.accrCertNumber].filter(Boolean).join(' № ')
@@ -132,7 +137,7 @@ export function EducationalProgramsTable({
               ЄДЕБО ID
             </TableHead>
             <TableHead className="hidden md:table-cell whitespace-nowrap">Акредитація</TableHead>
-            <TableHead className="whitespace-nowrap">Результати навчання</TableHead>
+            <TableHead className="whitespace-nowrap">Тексти для диплома</TableHead>
             <TableHead>Статус</TableHead>
           </TableRow>
         </TableHeader>
@@ -241,16 +246,16 @@ export function EducationalProgramsTable({
                   <AccreditationCell program={program} />
                 </TableCell>
 
-                {/* Learning outcomes — п. 4.2 додатка до диплома */}
+                {/* Тексти додатка до диплома: п. 4.2 і 5.2, двома мовами */}
                 <TableCell>
                   {canManage ? (
                     <Button variant="ghost" size="sm" onClick={() => setEditing(program)}>
                       <ListChecks className="w-4 h-4 mr-1.5" />
-                      {program.learningOutcomes ? 'Змінити' : 'Додати'}
+                      {filledTexts(program) === 0 ? 'Додати' : `Заповнено ${filledTexts(program)} з 4`}
                     </Button>
                   ) : (
                     <span className="text-sm text-muted-foreground">
-                      {program.learningOutcomes ? 'Є' : '—'}
+                      {filledTexts(program) === 0 ? '—' : `${filledTexts(program)} з 4`}
                     </span>
                   )}
                 </TableCell>
@@ -272,7 +277,7 @@ export function EducationalProgramsTable({
         </TableBody>
       </Table>
       {editing && (
-        <LearningOutcomesDialog
+        <ProgramDiplomaTextsDialog
           key={editing.id}
           program={editing}
           onClose={() => setEditing(null)}

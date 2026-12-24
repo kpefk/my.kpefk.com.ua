@@ -19,6 +19,7 @@ import type {
   CurriculumVersionDetailDto,
   CurriculumVersionSummaryDto,
   EducationalProgramDto,
+  ProgramDiplomaTexts,
   ElectiveBlockDto,
   ElectiveBlockPayload,
   ExamFormat,
@@ -117,11 +118,11 @@ export function useCurriculumVersion(versionId: string | null) {
 export function useUpdateEducationalProgram() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, learningOutcomes }: { id: string; learningOutcomes: string }) =>
-      apiPatch<EducationalProgramDto>(ENDPOINTS.CURRICULUM.PROGRAM(id), { learningOutcomes }),
+    mutationFn: ({ id, ...texts }: { id: string } & ProgramDiplomaTexts) =>
+      apiPatch<EducationalProgramDto>(ENDPOINTS.CURRICULUM.PROGRAM(id), texts),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['educational-programs'] })
-      toast.success('Програмні результати навчання збережено')
+      toast.success('Тексти для додатка до диплома збережено')
     },
     onError: (error: unknown) => toast.error(apiErrorMessage(error, 'Помилка збереження')),
   })

@@ -395,6 +395,7 @@ export const ENDPOINTS = {
     BATCH_SYNC_ENTRY_DOCS: (id: string) => `/diplomas/batches/${id}/sync-entry-documents`,
     BATCH_AUTOFILL: (id: string) => `/diplomas/batches/${id}/autofill`,
     BATCH_READINESS: (id: string) => `/diplomas/batches/${id}/readiness`,
+    BATCH_COMPONENT_NAMES: (id: string) => `/diplomas/batches/${id}/component-names`,
     GRADE_SHEET: '/diplomas/grade-sheet',
     EDBO_ACCREDITATION: '/diplomas/edbo/accreditation',
     EDBO_ACCREDITATION_SYNC: '/diplomas/edbo/accreditation/sync',
