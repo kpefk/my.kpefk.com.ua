@@ -74,10 +74,16 @@ export interface DeviceRequestDto {
   expiresAt: string
 }
 
-/** Чинний токен застосунку (GET /auth/api-tokens). */
+/** APP — застосунок, підтверджений через /device; PERSONAL — ключ зі сторінки «API-ключі». */
+export type ApiTokenKind = 'APP' | 'PERSONAL'
+
+/** Чинний токен застосунку або персональний ключ (GET /auth/api-tokens). */
 export interface ApiTokenDto {
   id: string
+  kind: ApiTokenKind
   name: string
+  /** Права персонального ключа (`schedule:read`); для APP порожньо. */
+  scopes: string[]
   createdAt: string
   expiresAt: string
   lastUsedAt: string | null

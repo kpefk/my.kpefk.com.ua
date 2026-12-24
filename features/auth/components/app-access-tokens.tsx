@@ -1,24 +1,13 @@
 'use client'
 
-import { KeyRound, Loader2 } from 'lucide-react'
+import { KeyRound } from 'lucide-react'
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@/components/ui/alert-dialog'
-import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAuthStore } from '@/store/auth.store'
 
-import { useApiTokens, useRevokeApiToken } from '../api/app-access'
+import { useApiTokens } from '../api/app-access'
 import type { ApiTokenDto } from '../types'
+import { RevokeTokenButton } from './revoke-token-button'
 
 const dateTime = new Intl.DateTimeFormat('uk-UA', {
   day: '2-digit',
@@ -30,8 +19,6 @@ const dateTime = new Intl.DateTimeFormat('uk-UA', {
 const date = new Intl.DateTimeFormat('uk-UA', { day: '2-digit', month: '2-digit', year: 'numeric' })
 
 function TokenRow({ token }: { token: ApiTokenDto }) {
-  const revoke = useRevokeApiToken()
-
   return (
     <li className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3">
       <div className="flex min-w-0 items-start gap-3">
@@ -48,27 +35,11 @@ function TokenRow({ token }: { token: ApiTokenDto }) {
         </div>
       </div>
 
-      <AlertDialog>
-        <AlertDialogTrigger asChild>
-          <Button variant="outline" size="sm" disabled={revoke.isPending}>
-            {revoke.isPending && <Loader2 size={16} strokeWidth={1.5} className="animate-spin" />}
-            Відкликати
-          </Button>
-        </AlertDialogTrigger>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Відкликати доступ «{token.name}»?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Застосунок одразу втратить доступ до вашого акаунта. Щоб підключити його знову, доведеться ще раз
-              підтвердити запит у браузері.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Скасувати</AlertDialogCancel>
-            <AlertDialogAction onClick={() => revoke.mutate(token.id)}>Відкликати</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <RevokeTokenButton
+        tokenId={token.id}
+        title={`Відкликати доступ «${token.name}»?`}
+        description="Застосунок одразу втратить доступ до вашого акаунта. Щоб підключити його знову, доведеться ще раз підтвердити запит у браузері."
+      />
     </li>
   )
 }
@@ -76,7 +47,9 @@ function TokenRow({ token }: { token: ApiTokenDto }) {
 /** Застосунки (MCP-сервери, скрипти), яким користувач дозволив діяти від свого імені. */
 export function AppAccessTokens() {
   const role = useAuthStore((s) => s.user?.role)
-  const { data: tokens, isLoading } = useApiTokens()
+  const { data, isLoading } = useApiTokens()
+  // Персональні ключі мають власну сторінку /api-keys.
+  const tokens = data?.filter((token) => token.kind !== 'PERSONAL')
 
   // Студентам підключати застосунки не можна (бекенд відхиляє запит), тож і секція їм ні до чого.
   if (role === 'STUDENT') return null

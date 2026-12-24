@@ -51,7 +51,7 @@ export function useRevokeApiToken() {
     mutationFn: (id: string) => apiDelete<void>(ENDPOINTS.APP_ACCESS.TOKEN(id)),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: appAccessKeys.tokens() })
-      toast.success('Доступ застосунку відкликано')
+      toast.success('Доступ відкликано')
     },
   })
 }

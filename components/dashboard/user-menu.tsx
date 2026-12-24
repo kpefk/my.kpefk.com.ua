@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { ChevronDown, Settings, User, type LucideIcon } from "lucide-react"
+import { ChevronDown, KeyRound, Settings, User, type LucideIcon } from "lucide-react"
 import { useState, type ReactNode } from "react"
 import {
   DropdownMenu,
@@ -121,6 +121,9 @@ export function UserMenu({ name, subtitle, photoUrl }: UserMenuProps) {
         </UserMenuItem>
         <UserMenuItem href="/profile/settings" icon={Settings}>
           Перейти до налаштувань
+        </UserMenuItem>
+        <UserMenuItem href="/api-keys" icon={KeyRound}>
+          API-ключі
         </UserMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -13,13 +13,16 @@ export const ENDPOINTS = {
     /** Завершення входу через Google кодом 2FA (після ?two_factor=… на /sign-in). */
     OAUTH_TWO_FACTOR: '/auth/oauth/two-factor',
   },
-  /** Доступ застосунків (MCP): підтвердження запиту в браузері і власні токени. */
+  /** Доступ застосунків (MCP) через підтвердження в браузері та персональні API-ключі. */
   APP_ACCESS: {
     DEVICE_REQUEST: (userCode: string) => `/auth/device/requests/${encodeURIComponent(userCode)}`,
     DEVICE_APPROVE: (userCode: string) => `/auth/device/requests/${encodeURIComponent(userCode)}/approve`,
     DEVICE_DENY: (userCode: string) => `/auth/device/requests/${encodeURIComponent(userCode)}/deny`,
     TOKENS: '/auth/api-tokens',
     TOKEN: (id: string) => `/auth/api-tokens/${id}`,
+    /** Права, доступні ключам поточної ролі, з маршрутами. */
+    SCOPES: '/auth/api-tokens/scopes',
+    OPENAPI: '/auth/api-tokens/openapi',
   },
   PASSWORD_RECOVERY: {
     RESET: '/auth/password-recovery/reset',
