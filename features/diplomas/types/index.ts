@@ -120,6 +120,38 @@ export interface DiplomaBatch {
   createdAt: string
 }
 
+// ─── Автозаповнення і готовність до друку ─────────────────────────────────────
+
+export interface AutofillResult {
+  updated: number
+  skippedReady: number
+  componentsCreated: number
+  gradesFilled: number
+  programsSynced: boolean
+  review: { diplomaId: string; fullName: string; notes: string[] }[]
+}
+
+export interface ReadinessIssue {
+  code: string
+  /** missing — у документі лишиться порожнє місце; check — варто перевірити. */
+  level: 'missing' | 'check'
+  message: string
+  hint: string
+}
+
+export interface DiplomaReadiness {
+  diplomaId: string
+  fullName: string
+  groupName: string | null
+  issues: ReadinessIssue[]
+}
+
+export interface BatchReadiness {
+  total: number
+  ready: number
+  items: DiplomaReadiness[]
+}
+
 // ─── Accreditation (ЄДЕБО lookup) ─────────────────────────────────────────────
 
 export interface EdboAccreditationRecord {

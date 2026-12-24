@@ -112,6 +112,21 @@ export function useCurriculumVersion(versionId: string | null) {
   })
 }
 
+// ─── Educational programs mutations ───────────────────────────────────────────
+
+export function useUpdateEducationalProgram() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, learningOutcomes }: { id: string; learningOutcomes: string }) =>
+      apiPatch<EducationalProgramDto>(ENDPOINTS.CURRICULUM.PROGRAM(id), { learningOutcomes }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['educational-programs'] })
+      toast.success('Програмні результати навчання збережено')
+    },
+    onError: (error: unknown) => toast.error(apiErrorMessage(error, 'Помилка збереження')),
+  })
+}
+
 // ─── Curricula mutations ──────────────────────────────────────────────────────
 
 export function useSyncStudyPrograms() {

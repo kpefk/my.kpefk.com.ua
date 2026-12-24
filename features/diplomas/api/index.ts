@@ -9,6 +9,8 @@ import { ENDPOINTS } from '@/lib/api/endpoints'
 import { downloadBlob } from '@/lib/download'
 
 import type {
+  AutofillResult,
+  BatchReadiness,
   CreateTemplatePayload,
   DiplomaBatch,
   DiplomaDetail,
@@ -32,6 +34,7 @@ export const diplomaKeys = {
   list: (batchId?: string) => [...diplomaKeys.all, 'list', batchId ?? ''] as const,
   gradeSheet: (batchId?: string) => [...diplomaKeys.all, 'grade-sheet', batchId ?? ''] as const,
   detail: (id: string) => [...diplomaKeys.all, 'detail', id] as const,
+  readiness: (batchId: string) => [...diplomaKeys.all, 'readiness', batchId] as const,
   templates: () => ['diploma-templates'] as const,
   template: (id: string) => ['diploma-templates', id] as const,
 }
@@ -109,6 +112,44 @@ export function useSyncEntryDocuments() {
       toast.success(`ЄДЕБО синхронізовано — ${parts.join(', ')}`)
     },
     onError: (e) => toast.error(apiErrorMessage(e, 'Помилка синхронізації з ЄДЕБО')),
+  })
+}
+
+export function useBatchReadiness(batchId: string) {
+  return useQuery({
+    queryKey: diplomaKeys.readiness(batchId),
+    queryFn: () => apiGet<BatchReadiness>(ENDPOINTS.DIPLOMAS.BATCH_READINESS(batchId)),
+    enabled: !!batchId,
+    // Готовність залежить і від даних поза модулем (ОПП, плани, оцінки).
+    staleTime: 0,
+  })
+}
+
+export function useAutofillBatch() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (batchId: string) => {
+      const result = await apiPost<AutofillResult>(ENDPOINTS.DIPLOMAS.BATCH_AUTOFILL(batchId))
+      // Документи про вступ — окремо: це запити до ЄДЕБО на кожного здобувача,
+      // і їхня помилка не має приховати вже заповнені компоненти й оцінки.
+      const documents = await apiPost<{ updated: number; skipped: number }>(
+        `${ENDPOINTS.DIPLOMAS.BATCH_SYNC_ENTRY_DOCS(batchId)}?onlyMissing=true`,
+      ).catch(() => null)
+      return { result, documents }
+    },
+    onSuccess: ({ result, documents }) => {
+      toast.success(
+        `Заповнено дипломів: ${result.updated}, оцінок: ${result.gradesFilled}` +
+          (result.skippedReady > 0 ? `. Готові не змінено: ${result.skippedReady}` : ''),
+      )
+      if (!result.programsSynced || documents === null) {
+        toast.warning(
+          'ЄДЕБО не відповів: акредитація або документи про вступ могли не оновитися. Повторіть пізніше.',
+        )
+      }
+    },
+    onError: (e) => toast.error(apiErrorMessage(e, 'Помилка автозаповнення')),
+    onSettled: () => void qc.invalidateQueries({ queryKey: diplomaKeys.all }),
   })
 }
 
@@ -271,6 +312,13 @@ export async function downloadBulk(
     { responseType: 'blob' },
   )
   downloadBlob(blob, doc === 'diploma' ? 'Дипломи.zip' : 'Додатки.zip')
+}
+
+export async function downloadOfficialTemplate(doc: 'diploma' | 'addendum'): Promise<void> {
+  const blob = await apiGet<Blob>(ENDPOINTS.DIPLOMA_TEMPLATES.OFFICIAL(doc), {
+    responseType: 'blob',
+  })
+  downloadBlob(blob, doc === 'diploma' ? 'Шаблон_диплом.docx' : 'Шаблон_додаток.docx')
 }
 
 // ─── Templates ────────────────────────────────────────────────────────────────

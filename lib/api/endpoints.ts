@@ -393,6 +393,8 @@ export const ENDPOINTS = {
     BATCH_TEMPLATE: (id: string) => `/diplomas/batches/${id}/template`,
     BATCH_DELETE: (id: string) => `/diplomas/batches/${id}`,
     BATCH_SYNC_ENTRY_DOCS: (id: string) => `/diplomas/batches/${id}/sync-entry-documents`,
+    BATCH_AUTOFILL: (id: string) => `/diplomas/batches/${id}/autofill`,
+    BATCH_READINESS: (id: string) => `/diplomas/batches/${id}/readiness`,
     GRADE_SHEET: '/diplomas/grade-sheet',
     EDBO_ACCREDITATION: '/diplomas/edbo/accreditation',
     EDBO_ACCREDITATION_SYNC: '/diplomas/edbo/accreditation/sync',
@@ -462,5 +464,6 @@ export const ENDPOINTS = {
     COMPONENTS: (id: string) => `/diploma-templates/${id}/components`,
     FILE: (id: string, kind: 'diploma' | 'addendum') =>
       `/diploma-templates/${id}/files/${kind}`,
+    OFFICIAL: (kind: 'diploma' | 'addendum') => `/diploma-templates/official/${kind}`,
   },
 } as const

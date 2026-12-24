@@ -30,6 +30,7 @@ import { downloadBulk, useBatches, useDeleteBatch, useDiplomas } from '../api'
 import { VARIANT_LABELS } from '../types'
 import { DiplomaImportDialog } from './DiplomaImportDialog'
 import { DiplomaEditorSheet } from './DiplomaEditorSheet'
+import { DiplomaReadinessPanel } from './DiplomaReadinessPanel'
 
 const MANAGE_ROLES = ['DIRECTOR', 'DEPUTY_DIRECTOR', 'ADMINISTRATOR']
 
@@ -93,7 +94,7 @@ export function DiplomasClient() {
             Генерація дипломів
           </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Імпорт XML ЄДЕБО, призначення шаблонів, генерація документів
+            Імпорт XML ЄДЕБО, автозаповнення, генерація документів у Word
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -210,6 +211,10 @@ export function DiplomasClient() {
         )}
       </div>
 
+      {batchId && diplomas.length > 0 && (
+        <DiplomaReadinessPanel key={batchId} batchId={batchId} onOpenDiploma={setEditorId} />
+      )}
+
       {/* List */}
       {diplomasLoading ? (
         <Skeleton className="h-[420px] w-full" />
@@ -261,9 +266,7 @@ export function DiplomasClient() {
                         </span>
                       </span>
                     ) : (
-                      <Badge variant="warning">
-                        без шаблону
-                      </Badge>
+                      <span className="text-xs text-muted-foreground">Форма МОН</span>
                     )}
                   </td>
                   <td className="px-3 py-2 text-center tabular-nums text-muted-foreground">

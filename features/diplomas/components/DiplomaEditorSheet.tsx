@@ -152,8 +152,9 @@ export function DiplomaEditorSheet({ diplomaId, onOpenChange }: Props) {
                   : `Застосовується до всієї групи${diploma.studyGroupName ? ` ${diploma.studyGroupName}` : ''}.`}
               </p>
               {!diploma.template && (
-                <p className="text-xs text-warning">
-                  Призначте шаблон, щоб заповнити зведену відомість.
+                <p className="text-xs text-muted-foreground">
+                  Без шаблону документи формуються за формою наказу МОН № 466, а відомість
+                  заповнює кнопка «Заповнити автоматично» на сторінці партії.
                 </p>
               )}
             </div>
@@ -269,7 +270,7 @@ export function DiplomaEditorSheet({ diplomaId, onOpenChange }: Props) {
                 variant="outline"
                 size="sm"
                 onClick={() => handleDownload('diploma')}
-                disabled={!diploma.template || downloading !== null}
+                disabled={downloading !== null}
               >
                 {downloading === 'diploma' ? (
                   <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
@@ -282,7 +283,7 @@ export function DiplomaEditorSheet({ diplomaId, onOpenChange }: Props) {
                 variant="outline"
                 size="sm"
                 onClick={() => handleDownload('addendum')}
-                disabled={!diploma.template || downloading !== null}
+                disabled={downloading !== null}
               >
                 {downloading === 'addendum' ? (
                   <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />

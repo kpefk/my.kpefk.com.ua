@@ -1,10 +1,12 @@
 'use client'
 
-import { BookMarked } from 'lucide-react'
+import { useState } from 'react'
+import { BookMarked, ListChecks } from 'lucide-react'
 
 import { SortIcon } from '@/components/common/sort-icon'
 import { useTableSort } from '@/hooks/use-table-sort'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
   Table,
@@ -14,9 +16,13 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { cn } from '@/lib/utils'
+import { formatDate } from '@/lib/format'
+import { useUser } from '@/store/auth.store'
 import type { SortState as TableSortState } from '@/types/table'
 
 import { type EducationalProgramDto } from '../types'
+import { LearningOutcomesDialog } from './learning-outcomes-dialog'
 
 // ─── Sort ─────────────────────────────────────────────────────────────────────
 
@@ -57,6 +63,27 @@ function sortPrograms(
 // ─── Component ────────────────────────────────────────────────────────────────
 
 const SKELETON_ROWS = 8
+const MANAGE_ROLES = ['DIRECTOR', 'DEPUTY_DIRECTOR', 'ADMINISTRATOR']
+
+function AccreditationCell({ program }: { program: EducationalProgramDto }) {
+  const number = [program.accrCertSeries, program.accrCertNumber].filter(Boolean).join(' № ')
+  if (!number && !program.accrInstitutionName) {
+    return <span className="text-muted-foreground/40 text-xs">—</span>
+  }
+  const expired =
+    !!program.accrCertEndDate && new Date(program.accrCertEndDate) < new Date()
+  return (
+    <div className="flex flex-col gap-0.5" title={program.accrInstitutionName ?? undefined}>
+      <span className="text-sm">{number || 'Рішення без сертифіката'}</span>
+      {program.accrCertEndDate && (
+        <span className={cn('text-xs', expired ? 'text-destructive' : 'text-muted-foreground')}>
+          {expired ? 'сплила ' : 'до '}
+          {formatDate(program.accrCertEndDate)}
+        </span>
+      )}
+    </div>
+  )
+}
 
 interface EducationalProgramsTableProps {
   programs: EducationalProgramDto[]
@@ -68,6 +95,10 @@ export function EducationalProgramsTable({
   isLoading,
 }: EducationalProgramsTableProps) {
   const [sort, handleSort] = useTableSort<SortColumn>({ column: 'name', direction: 'asc' })
+
+  const user = useUser()
+  const canManage = !!user && MANAGE_ROLES.includes(user.role)
+  const [editing, setEditing] = useState<EducationalProgramDto | null>(null)
 
   const sorted = sortPrograms(programs, sort)
 
@@ -94,12 +125,14 @@ export function EducationalProgramsTable({
             >
               Рівень <SortIcon column="qualificationLevel" sort={sort} />
             </TableHead>
-            <TableHead className="hidden lg:table-cell whitespace-nowrap">
+            <TableHead className="hidden 2xl:table-cell whitespace-nowrap">
               Спеціалізація
             </TableHead>
             <TableHead className="text-center hidden sm:table-cell whitespace-nowrap">
               ЄДЕБО ID
             </TableHead>
+            <TableHead className="hidden md:table-cell whitespace-nowrap">Акредитація</TableHead>
+            <TableHead className="whitespace-nowrap">Результати навчання</TableHead>
             <TableHead>Статус</TableHead>
           </TableRow>
         </TableHeader>
@@ -118,11 +151,17 @@ export function EducationalProgramsTable({
                 <TableCell className="hidden md:table-cell">
                   <Skeleton className="h-4 w-44" />
                 </TableCell>
-                <TableCell className="hidden lg:table-cell">
+                <TableCell className="hidden 2xl:table-cell">
                   <Skeleton className="h-4 w-32" />
                 </TableCell>
                 <TableCell className="hidden sm:table-cell">
                   <Skeleton className="h-4 w-16 mx-auto" />
+                </TableCell>
+                <TableCell className="hidden md:table-cell">
+                  <Skeleton className="h-4 w-24" />
+                </TableCell>
+                <TableCell>
+                  <Skeleton className="h-4 w-20" />
                 </TableCell>
                 <TableCell>
                   <Skeleton className="h-5 w-20 rounded-full" />
@@ -133,7 +172,7 @@ export function EducationalProgramsTable({
           {/* Empty */}
           {!isLoading && sorted.length === 0 && (
             <TableRow>
-              <TableCell colSpan={6}>
+              <TableCell colSpan={8}>
                 <div className="flex flex-col items-center justify-center py-16 gap-3 text-center">
                   <BookMarked size={48} className="text-muted-foreground/40" />
                   <p className="font-semibold text-foreground">
@@ -182,7 +221,7 @@ export function EducationalProgramsTable({
                 </TableCell>
 
                 {/* Specialization */}
-                <TableCell className="text-sm text-muted-foreground hidden lg:table-cell">
+                <TableCell className="text-sm text-muted-foreground hidden 2xl:table-cell">
                   {program.specializationName ?? '—'}
                 </TableCell>
 
@@ -194,6 +233,25 @@ export function EducationalProgramsTable({
                     </span>
                   ) : (
                     <span className="text-muted-foreground/40 text-xs">—</span>
+                  )}
+                </TableCell>
+
+                {/* Accreditation */}
+                <TableCell className="hidden md:table-cell">
+                  <AccreditationCell program={program} />
+                </TableCell>
+
+                {/* Learning outcomes — п. 4.2 додатка до диплома */}
+                <TableCell>
+                  {canManage ? (
+                    <Button variant="ghost" size="sm" onClick={() => setEditing(program)}>
+                      <ListChecks className="w-4 h-4 mr-1.5" />
+                      {program.learningOutcomes ? 'Змінити' : 'Додати'}
+                    </Button>
+                  ) : (
+                    <span className="text-sm text-muted-foreground">
+                      {program.learningOutcomes ? 'Є' : '—'}
+                    </span>
                   )}
                 </TableCell>
 
@@ -213,6 +271,13 @@ export function EducationalProgramsTable({
             ))}
         </TableBody>
       </Table>
+      {editing && (
+        <LearningOutcomesDialog
+          key={editing.id}
+          program={editing}
+          onClose={() => setEditing(null)}
+        />
+      )}
     </div>
   )
 }

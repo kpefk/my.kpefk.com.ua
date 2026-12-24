@@ -23,7 +23,12 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 
-import { useTemplate, useUpdateTemplate, useUploadTemplateFile } from '../api'
+import {
+  downloadOfficialTemplate,
+  useTemplate,
+  useUpdateTemplate,
+  useUploadTemplateFile,
+} from '../api'
 import { VARIANT_LABELS, type DiplomaVariant } from '../types'
 
 const VARIANTS: DiplomaVariant[] = ['EXAM', 'EDKI', 'DIPLOMA_WORK', 'DIPLOMA_PROJECT']
@@ -271,6 +276,25 @@ export function TemplateEditorSheet({ templateId, onOpenChange }: Props) {
             {/* Файли .docx */}
             <div className="space-y-2">
               <Label>Файли шаблону (.docx з плейсхолдерами)</Label>
+              <p className="text-xs text-muted-foreground">
+                Необов’язково: без файлу діє вбудована форма наказу МОН № 466. Щоб змінити
+                оформлення, завантажте її, відредагуйте у Word і додайте тут:{' '}
+                <button
+                  type="button"
+                  className="underline underline-offset-2 hover:text-foreground"
+                  onClick={() => void downloadOfficialTemplate('diploma')}
+                >
+                  диплом
+                </button>
+                ,{' '}
+                <button
+                  type="button"
+                  className="underline underline-offset-2 hover:text-foreground"
+                  onClick={() => void downloadOfficialTemplate('addendum')}
+                >
+                  додаток
+                </button>
+              </p>
               <div className="flex flex-wrap gap-2">
                 <input
                   ref={diplomaInput}

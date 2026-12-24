@@ -90,6 +90,13 @@ export interface EducationalProgramDto {
   universitySpecializationId: number | null
   specializationName: string | null
   syncedAt: string | null
+  accrCertSeries: string | null
+  accrCertNumber: string | null
+  accrCertDate: string | null
+  accrCertEndDate: string | null
+  accrInstitutionName: string | null
+  /** П. 4.2 додатка до диплома, вводиться вручну. */
+  learningOutcomes: string | null
   createdAt: string
   updatedAt: string
 }
