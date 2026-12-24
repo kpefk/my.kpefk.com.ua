@@ -403,6 +403,11 @@ export const ENDPOINTS = {
     BY_ID: (id: string) => `/diplomas/${id}`,
     ASSIGN_TEMPLATE: (id: string) => `/diplomas/${id}/template`,
     GRADES: (id: string) => `/diplomas/${id}/grades`,
+    FORM_OPTIONS: '/diplomas/form-options',
+    SHEET: (id: string) => `/diplomas/${id}/sheet`,
+    SHEET_SOURCES: (id: string) => `/diplomas/${id}/sheet-sources`,
+    SHEET_SOURCE_ROWS: (kind: string, sourceId: string) =>
+      `/diplomas/sheet-sources/${kind}/${sourceId}`,
     GENERATE: (id: string) => `/diplomas/${id}/generate`,
     GENERATE_BULK: '/diplomas/generate-bulk',
   },

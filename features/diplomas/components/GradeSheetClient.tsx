@@ -56,18 +56,7 @@ import {
   type GradeSheetRow,
   type TemplateComponent,
 } from '../types'
-
-// ── Grade scales & keyboard mapping ─────────────────────────────────────────────
-
-// Диференційована шкала: 5 → Відмінно, 4 → Добре, 3 → Задовільно.
-const DIFF_KEY_TO_GRADE: Record<string, DiplomaGrade> = {
-  '5': 'EXCELLENT',
-  '4': 'GOOD',
-  '3': 'SATISFACTORY',
-}
-// Зараховано: клавіші «з»/«z»/«+».
-const CREDIT_KEYS = new Set(['з', 'З', 'z', 'Z', '+'])
-const CLEAR_KEYS = new Set(['0', 'Backspace', 'Delete'])
+import { CLEAR_KEYS, CREDIT_KEYS, DIFF_KEY_TO_GRADE, GRADE_CELL_STYLE } from '../lib/grades'
 
 /** Клік по комірці циклічно змінює оцінку у межах шкали ОК. */
 function cycleGrade(current: DiplomaGrade | null, credit: boolean): DiplomaGrade | null {
@@ -76,12 +65,6 @@ function cycleGrade(current: DiplomaGrade | null, credit: boolean): DiplomaGrade
   return order[(order.indexOf(current) + 1) % order.length] ?? null
 }
 
-const GRADE_CELL_STYLE: Record<DiplomaGrade, string> = {
-  EXCELLENT:    'bg-success-soft text-success',
-  GOOD:         'bg-info-soft text-info',
-  SATISFACTORY: 'bg-warning-soft text-warning',
-  PASSED:       'bg-violet-100 text-violet-800 dark:bg-violet-900/40 dark:text-violet-300',
-}
 const GRADE_ABBR: Record<DiplomaGrade, string> = {
   EXCELLENT: '5', GOOD: '4', SATISFACTORY: '3', PASSED: 'Зар',
 }
@@ -564,7 +547,7 @@ function GroupSection({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-lg font-semibold flex items-center gap-2">
-            Група {group.groupName}
+            {group.isIndividual ? 'Окрема відомість' : 'Група'} {group.groupName}
             <Badge variant="secondary" className="font-normal">{group.specialityName ?? '—'}</Badge>
           </h2>
           <p className="text-xs text-muted-foreground mt-0.5">
@@ -579,7 +562,17 @@ function GroupSection({
         )}
       </div>
 
-      <OkEditorSection batchId={batchId} groupName={group.groupName} templateId={group.templateId} />
+      {group.isIndividual ? (
+        <p className="text-sm text-muted-foreground">
+          Перелік компонентів змінюється в картці диплома, кнопка «Змінити відомість».
+        </p>
+      ) : (
+        <OkEditorSection
+          batchId={batchId}
+          groupName={group.groupName}
+          templateId={group.templateId}
+        />
+      )}
 
       {columns.length === 0 ? (
         <div className="rounded-lg border border-dashed border-border p-6 text-center text-muted-foreground text-sm">
@@ -798,7 +791,7 @@ export function GradeSheetClient() {
       ) : (
         sheet.groups.map((g, i) => (
           <GroupSection
-            key={g.groupName}
+            key={g.isIndividual ? `own-${g.rows[0]?.diplomaId}` : g.groupName}
             group={g}
             index={i}
             batchId={selectedBatchId}

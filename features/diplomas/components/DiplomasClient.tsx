@@ -12,6 +12,7 @@ import {
   Settings2,
   Trash2,
   Upload,
+  UserPlus,
 } from 'lucide-react'
 
 import {
@@ -28,6 +29,7 @@ import { useUser } from '@/store/auth.store'
 
 import { downloadBulk, useBatches, useDeleteBatch, useDiplomas } from '../api'
 import { VARIANT_LABELS } from '../types'
+import { DiplomaDataDialog } from './DiplomaDataDialog'
 import { DiplomaImportDialog } from './DiplomaImportDialog'
 import { DiplomaEditorSheet } from './DiplomaEditorSheet'
 import { DiplomaReadinessPanel } from './DiplomaReadinessPanel'
@@ -41,6 +43,7 @@ export function DiplomasClient() {
 
   const [pickedBatchId, setBatchId] = useState('')
   const [importOpen, setImportOpen] = useState(false)
+  const [adding, setAdding] = useState(false)
   const [editorId, setEditorId] = useState<string | null>(null)
   const [bulk, setBulk] = useState<string | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -97,11 +100,14 @@ export function DiplomasClient() {
             Імпорт XML ЄДЕБО, автозаповнення, генерація документів у Word
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" asChild>
             <Link href="/diplomas/templates">
               <Settings2 className="w-4 h-4 mr-1.5" /> Шаблони
             </Link>
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => setAdding(true)}>
+            <UserPlus className="w-4 h-4 mr-1.5" /> Додати вручну
           </Button>
           <Button size="sm" onClick={() => setImportOpen(true)}>
             <Upload className="w-4 h-4 mr-1.5" /> Імпорт XML
@@ -117,7 +123,7 @@ export function DiplomasClient() {
             <Skeleton className="h-9 w-[260px]" />
           ) : batches.length === 0 ? (
             <span className="text-sm text-muted-foreground py-2">
-              Немає партій — імпортуйте XML
+              Немає партій: імпортуйте XML або додайте випускника вручну
             </span>
           ) : (
             <Select value={batchId || undefined} onValueChange={setBatchId}>
@@ -251,9 +257,14 @@ export function DiplomasClient() {
                     {d.isHonors && (
                       <Award className="inline w-3.5 h-3.5 ml-1.5 text-warning" />
                     )}
+                    {d.isManual && (
+                      <Badge variant="outline" className="ml-1.5 font-normal">
+                        вручну
+                      </Badge>
+                    )}
                   </td>
                   <td className="px-3 py-2 tabular-nums whitespace-nowrap">
-                    {d.documentSeries} № {d.documentNumber}
+                    {d.documentNumber ? `${d.documentSeries ?? ''} № ${d.documentNumber}` : '—'}
                   </td>
                   <td className="px-3 py-2">{d.specialityName ?? '—'}</td>
                   <td className="px-3 py-2">{d.studyGroupName ?? '—'}</td>
@@ -266,7 +277,7 @@ export function DiplomasClient() {
                         </span>
                       </span>
                     ) : (
-                      <span className="text-xs text-muted-foreground">Форма МОН</span>
+                      <span className="text-xs text-muted-foreground">Шаблон коледжу</span>
                     )}
                   </td>
                   <td className="px-3 py-2 text-center tabular-nums text-muted-foreground">
@@ -289,6 +300,17 @@ export function DiplomasClient() {
         onOpenChange={setImportOpen}
         onImported={setBatchId}
       />
+      {adding && (
+        <DiplomaDataDialog
+          batches={batches}
+          batchId={batchId}
+          onClose={() => setAdding(false)}
+          onCreated={(created) => {
+            setBatchId(created.batchId)
+            setEditorId(created.id)
+          }}
+        />
+      )}
       <DiplomaEditorSheet
         diplomaId={editorId}
         onOpenChange={(o) => !o && setEditorId(null)}

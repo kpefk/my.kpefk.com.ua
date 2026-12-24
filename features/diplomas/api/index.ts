@@ -12,14 +12,18 @@ import type {
   AutofillResult,
   BatchReadiness,
   ComponentName,
+  CreateDiplomaPayload,
   CreateTemplatePayload,
   DiplomaBatch,
   DiplomaDetail,
+  DiplomaFormOptions,
   DiplomaSummary,
   EdboAccreditationRecord,
   GradeSheetData,
   ImportPreview,
   SetGradesPayload,
+  SheetRowInput,
+  SheetSource,
   TemplateComponent,
   TemplateDetail,
   TemplateSummary,
@@ -35,6 +39,8 @@ export const diplomaKeys = {
   list: (batchId?: string) => [...diplomaKeys.all, 'list', batchId ?? ''] as const,
   gradeSheet: (batchId?: string) => [...diplomaKeys.all, 'grade-sheet', batchId ?? ''] as const,
   detail: (id: string) => [...diplomaKeys.all, 'detail', id] as const,
+  formOptions: (batchId?: string) => [...diplomaKeys.all, 'form-options', batchId ?? ''] as const,
+  sheetSources: (id: string) => [...diplomaKeys.all, 'sheet-sources', id] as const,
   readiness: (batchId: string) => [...diplomaKeys.all, 'readiness', batchId] as const,
   componentNames: (batchId: string) => [...diplomaKeys.all, 'component-names', batchId] as const,
   templates: () => ['diploma-templates'] as const,
@@ -273,8 +279,81 @@ export function useUpdateDiploma() {
     onSuccess: (d) => {
       qc.setQueryData(diplomaKeys.detail(d.id), d)
       void qc.invalidateQueries({ queryKey: [...diplomaKeys.all, 'list'] })
+      void qc.invalidateQueries({ queryKey: [...diplomaKeys.all, 'readiness'] })
     },
     onError: (e) => toast.error(apiErrorMessage(e, 'Помилка оновлення диплома')),
+  })
+}
+
+// ─── Випускник, якого немає в системі ─────────────────────────────────────────
+
+export function useDiplomaFormOptions(batchId?: string) {
+  return useQuery({
+    queryKey: diplomaKeys.formOptions(batchId),
+    queryFn: () =>
+      apiGet<DiplomaFormOptions>(
+        ENDPOINTS.DIPLOMAS.FORM_OPTIONS +
+          (batchId ? `?batchId=${encodeURIComponent(batchId)}` : ''),
+      ),
+  })
+}
+
+export function useCreateDiploma() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (data: CreateDiplomaPayload) =>
+      apiPost<{ id: string; batchId: string }>(ENDPOINTS.DIPLOMAS.LIST, data),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: diplomaKeys.all })
+      toast.success('Випускника додано. Тепер введіть відомість')
+    },
+    onError: (e) => toast.error(apiErrorMessage(e, 'Помилка додавання диплома')),
+  })
+}
+
+export function useDeleteDiploma() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => apiDelete(ENDPOINTS.DIPLOMAS.BY_ID(id)),
+    onSuccess: (_, id) => {
+      qc.removeQueries({ queryKey: diplomaKeys.detail(id) })
+      void qc.invalidateQueries({ queryKey: diplomaKeys.all })
+      toast.success('Диплом видалено')
+    },
+    onError: (e) => toast.error(apiErrorMessage(e, 'Помилка видалення диплома')),
+  })
+}
+
+export function useSheetSources(diplomaId: string) {
+  return useQuery({
+    queryKey: diplomaKeys.sheetSources(diplomaId),
+    queryFn: () => apiGet<SheetSource[]>(ENDPOINTS.DIPLOMAS.SHEET_SOURCES(diplomaId)),
+  })
+}
+
+export function useLoadSheetSource() {
+  return useMutation({
+    mutationFn: async ({ kind, id }: Pick<SheetSource, 'kind' | 'id'>) => {
+      const rows = await apiGet<Omit<SheetRowInput, 'grade'>[]>(
+        ENDPOINTS.DIPLOMAS.SHEET_SOURCE_ROWS(kind, id),
+      )
+      return rows.map((row): SheetRowInput => ({ ...row, grade: null }))
+    },
+    onError: (e) => toast.error(apiErrorMessage(e, 'Не вдалося взяти перелік компонентів')),
+  })
+}
+
+export function useSaveSheet() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, components }: { id: string; components: SheetRowInput[] }) =>
+      apiPut<DiplomaDetail>(ENDPOINTS.DIPLOMAS.SHEET(id), { components }),
+    onSuccess: (d) => {
+      void qc.invalidateQueries({ queryKey: diplomaKeys.all })
+      qc.setQueryData(diplomaKeys.detail(d.id), d)
+      toast.success('Відомість збережено')
+    },
+    onError: (e) => toast.error(apiErrorMessage(e, 'Помилка збереження відомості')),
   })
 }
 

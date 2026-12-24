@@ -1,5 +1,6 @@
 // ─── Diploma DTOs (mirror backend src/diploma) ────────────────────────────────
 
+import type { AdmissionBasis } from '@/features/academic-plans/types'
 import type { TermControlForm } from '@/types/academic'
 
 export type { TermControlForm }
@@ -198,6 +199,8 @@ export interface GradeSheetRow {
 /** Окрема відомість однієї академічної групи. */
 export interface GradeSheetGroup {
   groupName: string
+  /** Відомість введено окремо для цих випускників: шаблон групи її не змінює. */
+  isIndividual: boolean
   specialityName: string | null
   templateId: string | null
   columns: GradeSheetColumn[]
@@ -232,6 +235,7 @@ export interface DiplomaSummary {
   studyGroupName: string | null
   status: DiplomaStatus
   isHonors: boolean
+  isManual: boolean
   template: { id: string; name: string; variant: DiplomaVariant } | null
   componentCount: number
 }
@@ -243,33 +247,82 @@ export interface DiplomaComponent {
   nameEn: string | null
   ects: number | null
   type: DiplomaComponentType
+  controlForm: TermControlForm | null
   orderIndex: number
   grade: DiplomaGrade | null
 }
 
-export interface DiplomaDetail {
-  id: string
-  batchId: string | null
-  template: { id: string; name: string; variant: DiplomaVariant } | null
+/** Дані диплома, які для випускника не із системи вносять у формі. */
+export interface DiplomaFields {
   lastNameUk: string
   firstNameUk: string
   lastNameEn: string | null
   firstNameEn: string | null
   birthday: string | null
-  edeboPersonCode: string | null
-  personEducationId: number | null
+  sexName: string | null
+  personId: number | null
   documentSeries: string | null
   documentNumber: string | null
   supplementId: number | null
   graduateDate: string | null
   issueDate: string | null
+  programId: string | null
   specialityName: string | null
   specialityNameEn: string | null
-  qualificationName: string | null
   studyProgramName: string | null
+  studyProgramNameEn: string | null
   studyGroupName: string | null
-  bossFio: string | null
+  educationFormName: string | null
+  admissionBasis: AdmissionBasis | null
+  programDurationMonths: number | null
+  studyDateBegin: string | null
+  studyDateEnd: string | null
+  entryDocumentUk: string | null
+  entryDocumentEn: string | null
+  universityPrintName: string | null
+  universityPrintNameEn: string | null
   bossPost: string | null
+  bossPostEn: string | null
+  bossFio: string | null
+  bossFioEn: string | null
+}
+
+export interface DiplomaFormOptions {
+  programs: {
+    id: string
+    name: string
+    nameEn: string | null
+    isActive: boolean
+    specialityName: string
+    specialityNameEn: string | null
+  }[]
+  /** Реквізити з уже внесених дипломів, однакові для всього випуску. */
+  defaults: Partial<DiplomaFields> | null
+}
+
+export type CreateDiplomaPayload = DiplomaFields & { batchId?: string; batchName?: string }
+
+export type SheetSourceKind = 'plan' | 'template' | 'diploma'
+
+export interface SheetSource {
+  kind: SheetSourceKind
+  id: string
+  label: string
+  suggested: boolean
+}
+
+/** Рядок відомості, який вводять у таблиці диплома. */
+export type SheetRowInput = Omit<DiplomaComponent, 'id' | 'orderIndex'>
+
+export interface DiplomaDetail extends DiplomaFields {
+  id: string
+  isManual: boolean
+  hasOwnSheet: boolean
+  batchId: string | null
+  template: { id: string; name: string; variant: DiplomaVariant } | null
+  edeboPersonCode: string | null
+  personEducationId: number | null
+  qualificationName: string | null
   qualificationWorkTitleUk: string | null
   qualificationWorkTitleEn: string | null
   isHonors: boolean
@@ -279,7 +332,7 @@ export interface DiplomaDetail {
   components: DiplomaComponent[]
 }
 
-export interface UpdateDiplomaPayload {
+export interface UpdateDiplomaPayload extends Partial<DiplomaFields> {
   templateId?: string | null
   qualificationWorkTitleUk?: string | null
   qualificationWorkTitleEn?: string | null

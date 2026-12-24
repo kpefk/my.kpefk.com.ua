@@ -2,7 +2,17 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { Award, Download, FileText, ListChecks, Loader2, Save } from 'lucide-react'
+import {
+  Award,
+  Download,
+  FileText,
+  ListChecks,
+  Loader2,
+  Pencil,
+  Save,
+  TableProperties,
+  Trash2,
+} from 'lucide-react'
 
 import {
   Sheet,
@@ -29,6 +39,7 @@ import {
 import {
   downloadDiplomaDoc,
   useAssignTemplate,
+  useDeleteDiploma,
   useDiploma,
   useTemplates,
   useUpdateDiploma,
@@ -41,6 +52,8 @@ import {
   formatEcts,
   type DiplomaStatus,
 } from '../types'
+import { DiplomaDataDialog } from './DiplomaDataDialog'
+import { DiplomaSheetDialog } from './DiplomaSheetDialog'
 
 interface Props {
   diplomaId: string | null
@@ -52,11 +65,14 @@ export function DiplomaEditorSheet({ diplomaId, onOpenChange }: Props) {
   const { data: templates = [] } = useTemplates()
   const updateMut = useUpdateDiploma()
   const assignMut = useAssignTemplate()
+  const deleteMut = useDeleteDiploma()
 
   const [titleUk, setTitleUk] = useState('')
   const [titleEn, setTitleEn] = useState('')
   const [honors, setHonors] = useState(false)
   const [status, setStatus] = useState<DiplomaStatus>('DRAFT')
+  const [dialog, setDialog] = useState<'data' | 'sheet' | null>(null)
+  const [confirmDelete, setConfirmDelete] = useState(false)
   const [downloading, setDownloading] = useState<string | null>(null)
 
   // Засів локального стану форми з завантаженого диплома — під час рендеру
@@ -68,7 +84,11 @@ export function DiplomaEditorSheet({ diplomaId, onOpenChange }: Props) {
     setTitleEn(diploma.qualificationWorkTitleEn ?? '')
     setHonors(diploma.isHonors)
     setStatus(diploma.status)
+    setConfirmDelete(false)
   }
+
+  // Випускник не із групи: шаблон і перелік компонентів стосуються лише його.
+  const isStandalone = !!diploma && (diploma.isManual || diploma.hasOwnSheet)
 
   const templateOptions: ComboboxOption[] = templates.map((t) => ({
     id: t.id,
@@ -78,8 +98,13 @@ export function DiplomaEditorSheet({ diplomaId, onOpenChange }: Props) {
 
   function assignTemplate(templateId: string) {
     if (!diploma || templateId === (diploma.template?.id ?? '')) return
-    // Застосовуємо шаблон до всієї групи (студенти однієї групи мають один план).
-    assignMut.mutate({ id: diploma.id, templateId: templateId || null, applyToGroup: true })
+    // Шаблон — на всю групу (студенти однієї групи мають один план), крім
+    // випускників з окремою відомістю.
+    assignMut.mutate({
+      id: diploma.id,
+      templateId: templateId || null,
+      applyToGroup: !isStandalone,
+    })
   }
 
   async function handleSave() {
@@ -125,7 +150,13 @@ export function DiplomaEditorSheet({ diplomaId, onOpenChange }: Props) {
           <SheetDescription>
             {isLoading || !diploma
               ? <span className="inline-block h-4 w-64 animate-pulse rounded-md bg-muted align-middle" />
-              : <>{diploma.documentSeries} № {diploma.documentNumber} • {diploma.specialityName}{diploma.studyGroupName ? ` • ${diploma.studyGroupName}` : ''}</>}
+              : [
+                  diploma.documentNumber && `${diploma.documentSeries ?? ''} № ${diploma.documentNumber}`,
+                  diploma.specialityName,
+                  diploma.studyGroupName,
+                ]
+                  .filter(Boolean)
+                  .join(' • ')}
           </SheetDescription>
         </SheetHeader>
 
@@ -135,6 +166,16 @@ export function DiplomaEditorSheet({ diplomaId, onOpenChange }: Props) {
           </div>
         ) : (
           <div className="flex flex-col gap-5 p-5">
+
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-fit"
+              onClick={() => setDialog('data')}
+            >
+              <Pencil className="w-4 h-4 mr-1.5" />
+              Дані для диплома
+            </Button>
 
             {/* Шаблон */}
             <div className="space-y-1">
@@ -148,18 +189,36 @@ export function DiplomaEditorSheet({ diplomaId, onOpenChange }: Props) {
               />
               <p className="text-xs text-muted-foreground">
                 {assignMut.isPending
-                  ? 'Застосування до групи…'
-                  : `Застосовується до всієї групи${diploma.studyGroupName ? ` ${diploma.studyGroupName}` : ''}.`}
+                  ? 'Застосування…'
+                  : diploma.hasOwnSheet
+                    ? 'Шаблон визначає лише файли Word, введена відомість не зміниться.'
+                    : diploma.isManual
+                      ? 'Застосовується лише до цього випускника.'
+                      : `Застосовується до всієї групи${diploma.studyGroupName ? ` ${diploma.studyGroupName}` : ''}.`}
               </p>
               {!diploma.template && (
                 <p className="text-xs text-muted-foreground">
-                  Без шаблону документи формуються за вбудованим шаблоном коледжу, а відомість
-                  заповнює кнопка «Заповнити автоматично» на сторінці партії.
+                  Без шаблону документи формуються за вбудованим шаблоном коледжу.
+                  {!isStandalone &&
+                    ' Відомість заповнює кнопка «Заповнити автоматично» на сторінці партії.'}
                 </p>
               )}
             </div>
 
-            {/* Зведена відомість (тільки перегляд — оцінки виставляються на /diplomas/reports) */}
+            {diploma.components.length === 0 && (
+              <div className="flex flex-col items-start gap-2 rounded-lg border border-dashed border-border p-4">
+                <p className="text-sm text-muted-foreground">
+                  Відомості ще немає. Перелік можна взяти з навчального плану чи іншого диплома або
+                  вставити з Excel чи Word.
+                </p>
+                <Button size="sm" onClick={() => setDialog('sheet')}>
+                  <TableProperties className="w-4 h-4 mr-1.5" />
+                  Ввести відомість
+                </Button>
+              </div>
+            )}
+
+            {/* Зведена відомість (перегляд; оцінки групи виставляються на /diplomas/reports) */}
             {diploma.components.length > 0 && (
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
@@ -205,12 +264,20 @@ export function DiplomaEditorSheet({ diplomaId, onOpenChange }: Props) {
                     </tbody>
                   </table>
                 </div>
-                <Button variant="outline" size="sm" className="w-fit" asChild>
-                  <Link href="/diplomas/reports">
-                    <ListChecks className="w-4 h-4 mr-1.5" />
-                    Виставити оцінки у зведеній відомості
-                  </Link>
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                  {!isStandalone && (
+                    <Button variant="outline" size="sm" asChild>
+                      <Link href="/diplomas/reports">
+                        <ListChecks className="w-4 h-4 mr-1.5" />
+                        Виставити оцінки у зведеній відомості
+                      </Link>
+                    </Button>
+                  )}
+                  <Button variant="outline" size="sm" onClick={() => setDialog('sheet')}>
+                    <TableProperties className="w-4 h-4 mr-1.5" />
+                    {isStandalone ? 'Змінити відомість' : 'Ввести окрему відомість'}
+                  </Button>
+                </div>
               </div>
             )}
 
@@ -293,7 +360,52 @@ export function DiplomaEditorSheet({ diplomaId, onOpenChange }: Props) {
                 Додаток
               </Button>
             </div>
+
+            {diploma.isManual && (
+              <div className="flex flex-wrap items-center gap-2">
+                {confirmDelete ? (
+                  <>
+                    <span className="text-sm text-destructive">
+                      Видалити диплом разом із відомістю? Відновити його не можна.
+                    </span>
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      disabled={deleteMut.isPending}
+                      onClick={() =>
+                        deleteMut.mutate(diploma.id, { onSuccess: () => onOpenChange(false) })
+                      }
+                    >
+                      Так, видалити
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={() => setConfirmDelete(false)}>
+                      Скасувати
+                    </Button>
+                  </>
+                ) : (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="text-destructive"
+                    onClick={() => setConfirmDelete(true)}
+                  >
+                    <Trash2 className="w-4 h-4 mr-1.5" />
+                    Видалити доданий вручну диплом
+                  </Button>
+                )}
+              </div>
+            )}
           </div>
+        )}
+        {diploma && dialog === 'data' && (
+          <DiplomaDataDialog diploma={diploma} onClose={() => setDialog(null)} />
+        )}
+        {diploma && dialog === 'sheet' && (
+          <DiplomaSheetDialog
+            diploma={diploma}
+            onClose={() => setDialog(null)}
+            onSaved={(saved) => setHonors(saved.isHonors)}
+          />
         )}
       </SheetContent>
     </Sheet>
